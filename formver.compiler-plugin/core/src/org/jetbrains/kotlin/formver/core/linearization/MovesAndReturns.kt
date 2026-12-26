@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Exp
 internal fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
     is Invocation -> when (val target = exp.target) {
         is InvocationTarget.Method -> target.callable.callableType.returnsUnique && !target.callable.sharesConstructed
-        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
+        is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
     }
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
@@ -51,7 +51,7 @@ internal fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignorin
     is Block -> exp.exps.lastOrNull()?.hasNothingCallArm() ?: false
     is Invocation -> when (exp.target) {
         is InvocationTarget.Method -> exp.returnsNothing()
-        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
+        is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
     }
     is FunctionCall, is InlineCall -> exp.returnsNothing()
     is RepresentationObserverCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,

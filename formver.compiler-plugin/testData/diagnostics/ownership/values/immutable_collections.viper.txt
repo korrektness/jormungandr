@@ -481,10 +481,10 @@ method unchangedByUnknownCall(spec: Ref, run: Ref) returns (v_ret_0: Ref)
 {
   var n: Ref
   var had: Ref
-  var anon_6: Ref
+  var anon_3: Ref
   n := immutable_SetModel_g_size(items(spec))
   had := immutable_f_contains(items(spec), intToRef(3))
-  inhale isSubtype(typeOf(anon_6), unitType())
+  inhale isSubtype(typeOf(anon_3), unitType())
   assert intFromRef(immutable_SetModel_g_size(items(spec))) ==
     intFromRef(n)
   assert boolFromRef(immutable_f_contains(items(spec), intToRef(3))) ==

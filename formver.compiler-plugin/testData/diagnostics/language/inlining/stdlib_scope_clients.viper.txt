@@ -231,55 +231,55 @@ method throwingCallbackAccess(callback: Ref, reversed: Ref)
   evaluatedReceiver := boolToRef(false)
   if (boolFromRef(reversed)) {
     var anon_1: Ref
-    var anon_5: Ref
+    var anon_7: Ref
     var anon_0: Ref
     var anon_2: Ref
     var v_ret_3: Ref
-    var anon_7: Ref
-    var anon_8: Ref
+    var anon_9: Ref
+    var anon_3: Ref
     anon_0 := callback
     if (isSubtype(typeOf(anon_0), ScopeCallback())) {
       inhale isSubtype(typeOf(anon_0), ScopeCallback())
-      anon_5 := anon_0
+      anon_7 := anon_0
     } else {
-      var anon_6: Ref
-      if (boolFromRef(anon_6)) {
+      var anon_8: Ref
+      if (boolFromRef(anon_8)) {
         goto catch
       }
       inhale false
     }
-    anon_1 := block(anon_5)
+    anon_1 := block(anon_7)
     evaluatedReceiver := boolToRef(true)
     v_ret_3 := intToRef(7)
     goto lbl_ret_3
     label lbl_ret_3
     anon_2 := v_ret_3
-    if (boolFromRef(anon_8)) {
-      var anon_9: Ref
+    if (boolFromRef(anon_9)) {
       var anon_10: Ref
-      if (boolFromRef(anon_10)) {
+      var anon_11: Ref
+      if (boolFromRef(anon_11)) {
         goto catch
       }
       inhale false
     }
-    inhale isSubtype(typeOf(anon_7), unitType())
+    inhale isSubtype(typeOf(anon_3), unitType())
   } else {
-    var anon_4: Ref
+    var anon_5: Ref
     var v_ret_5: Ref
-    var anon_11: Ref
     var anon_12: Ref
     var anon_13: Ref
-    var anon_3: Ref
+    var anon_4: Ref
     var anon_15: Ref
+    var anon_6: Ref
     evaluatedReceiver := boolToRef(true)
     v_ret_5 := intToRef(7)
     goto lbl_ret_5
     label lbl_ret_5
-    anon_4 := v_ret_5
-    anon_3 := callback
-    if (isSubtype(typeOf(anon_3), ScopeCallback())) {
-      inhale isSubtype(typeOf(anon_3), ScopeCallback())
-      anon_13 := anon_3
+    anon_5 := v_ret_5
+    anon_4 := callback
+    if (isSubtype(typeOf(anon_4), ScopeCallback())) {
+      inhale isSubtype(typeOf(anon_4), ScopeCallback())
+      anon_13 := anon_4
     } else {
       var anon_14: Ref
       if (boolFromRef(anon_14)) {
@@ -296,7 +296,7 @@ method throwingCallbackAccess(callback: Ref, reversed: Ref)
       }
       inhale false
     }
-    inhale isSubtype(typeOf(anon_11), unitType())
+    inhale isSubtype(typeOf(anon_6), unitType())
   }
   goto tryExit
   label catch

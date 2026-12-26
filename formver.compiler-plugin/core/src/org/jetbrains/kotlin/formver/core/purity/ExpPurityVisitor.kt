@@ -115,7 +115,7 @@ internal open class ExprPurityVisitor(
     override fun visitLambdaExp(e: LambdaExp) = false
     override fun visitCallableReferenceValue(e: CallableReferenceValue) = false
     override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
-        InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
+        is InvocationTarget.Method, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
         is InvocationTarget.Unmodelled ->
             target.effect.evidence != Evidence.LIBRARY_CODE && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
     }

@@ -732,11 +732,11 @@ method lambdaBetween(par_r: Ref, par_low: Ref, par_high: Ref, action: Ref)
       { sel(sharedRoot().shared_bf_high, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) &&
       isSubtype(typeOf(sharedObject), Range()) ==>
-      boolFromRef((let anon_2_0 ==
+      boolFromRef((let anon_3_0 ==
         (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
-        (let anon_3_0 ==
+        (let anon_4_0 ==
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
-          leInts(anon_2_0, anon_3_0)))))
+          leInts(anon_3_0, anon_4_0)))))
   requires inn(sharedRoot().shared_published, par_r)
   requires isSubtype(typeOf(par_r), Range())
   requires isSubtype(typeOf(par_low), intType())
@@ -751,19 +751,19 @@ method lambdaBetween(par_r: Ref, par_low: Ref, par_high: Ref, action: Ref)
       { sel(sharedRoot().shared_bf_high, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) &&
       isSubtype(typeOf(sharedObject), Range()) ==>
-      boolFromRef((let anon_2_0 ==
+      boolFromRef((let anon_3_0 ==
         (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
-        (let anon_3_0 ==
+        (let anon_4_0 ==
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
-          leInts(anon_2_0, anon_3_0)))))
+          leInts(anon_3_0, anon_4_0)))))
   ensures (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
       inn(sharedRoot().shared_published, holder))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_4: Ref
   var anon_5: Published
+  var anon_0: Ref
   inhale inn(sharedRoot().shared_published, par_r)
   sharedRoot().shared_bf_low := upd(sharedRoot().shared_bf_low, par_r, par_low)
   assert (forall sharedObject: Ref ::
@@ -771,11 +771,11 @@ method lambdaBetween(par_r: Ref, par_low: Ref, par_high: Ref, action: Ref)
       { sel(sharedRoot().shared_bf_high, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) &&
       isSubtype(typeOf(sharedObject), Range()) ==>
-      boolFromRef((let anon_2_0 ==
+      boolFromRef((let anon_3_0 ==
         (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
-        (let anon_3_0 ==
+        (let anon_4_0 ==
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
-          leInts(anon_2_0, anon_3_0)))))
+          leInts(anon_3_0, anon_4_0)))))
   anon_5 := sharedRoot().shared_published
   exhale acc(sharedRoot().shared_bf_low, write) &&
     acc(sharedRoot().shared_bf_high, write) &&
@@ -788,15 +788,15 @@ method lambdaBetween(par_r: Ref, par_low: Ref, par_high: Ref, action: Ref)
       { sel(sharedRoot().shared_bf_high, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) &&
       isSubtype(typeOf(sharedObject), Range()) ==>
-      boolFromRef((let anon_2_0 ==
+      boolFromRef((let anon_3_0 ==
         (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
-        (let anon_3_0 ==
+        (let anon_4_0 ==
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
-          leInts(anon_2_0, anon_3_0)))))
+          leInts(anon_3_0, anon_4_0)))))
   inhale (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(anon_5, holder) ==> inn(sharedRoot().shared_published, holder))
-  inhale isSubtype(typeOf(anon_4), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   inhale inn(sharedRoot().shared_published, par_r)
   sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, par_high)
   label lbl_ret_0
@@ -806,11 +806,11 @@ method lambdaBetween(par_r: Ref, par_low: Ref, par_high: Ref, action: Ref)
       { sel(sharedRoot().shared_bf_high, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) &&
       isSubtype(typeOf(sharedObject), Range()) ==>
-      boolFromRef((let anon_2_0 ==
+      boolFromRef((let anon_3_0 ==
         (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
-        (let anon_3_0 ==
+        (let anon_4_0 ==
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
-          leInts(anon_2_0, anon_3_0)))))
+          leInts(anon_3_0, anon_4_0)))))
 }
 
 /shared_laws.kt: info: Generated Viper text for throwingCallBetween:

@@ -903,19 +903,19 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var anon_1: Ref
-  var v_ret_3: Ref
-  var anon_4: Ref
-  var anon_5: Ref
-  var anon_3: Ref
   var anon_2: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_5: Ref
+  var anon_4: Ref
+  var anon_3: Ref
   var anon_7: Ref
   var anon_8: Ref
   var anon_9: Ref
   var anon_10: Ref
   unfold acc(Pair_unique(p), write)
-  anon_0 := p.left
+  anon_1 := p.left
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
   fold acc(Pair_unique(p), write)
@@ -923,7 +923,7 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   inhale acc(Pair_unique(p), write)
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_4), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   unfold acc(Pair_unique(p), write)
   anon_5 := p.right
   fold acc(Pair_unique(p), write)
@@ -943,14 +943,14 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   v_ret_3 := intToRef(1)
   goto lbl_ret_3
   label lbl_ret_3
-  anon_1 := v_ret_3
+  anon_2 := v_ret_3
   exhale acc(Pair_unique(p), write)
   inhale acc(Pair_unique(p), write)
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_2), intType())
-  anon_3 := anon_2
-  anon_8 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  inhale isSubtype(typeOf(anon_3), intType())
+  anon_4 := anon_3
+  anon_8 := firstOfTwoModel(anon_1, anon_2, anon_4)
   anon_7 := anon_8
   unfold acc(Pair_unique(p), write)
   anon_10 := p.right

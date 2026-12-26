@@ -328,8 +328,8 @@ method invokes(f: Ref, x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_0: Ref
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
     assert old(throws_invokes(f, x))
@@ -3700,8 +3700,8 @@ method runsStored(f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_0: Ref
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
     assert old(throws_runsStored(f))

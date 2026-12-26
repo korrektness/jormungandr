@@ -1184,14 +1184,14 @@ method staleAfterCall(c: Ref, f: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var before: Ref
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_0: Ref
   var anon_2: Ref
-  anon_0 := trusted(c)
-  before := anon_0
+  anon_1 := trusted(c)
+  before := anon_1
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_1), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   anon_2 := trusted(c)
   assert intFromRef(anon_2) == intFromRef(before)
   label lbl_ret_0

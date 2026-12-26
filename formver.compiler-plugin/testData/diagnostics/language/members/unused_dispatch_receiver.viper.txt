@@ -500,13 +500,13 @@ method encodeInLambda(v_this: Ref, v_this_extension: Ref, n: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var touch: Ref
-  var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_0), functionType(0))
-  touch := anon_0
-  anon_1 := put(v_this_extension, n)
-  inhale isSubtype(typeOf(anon_2), unitType())
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_1), functionType(0))
+  touch := anon_1
+  anon_2 := put(v_this_extension, n)
+  inhale isSubtype(typeOf(anon_0), unitType())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

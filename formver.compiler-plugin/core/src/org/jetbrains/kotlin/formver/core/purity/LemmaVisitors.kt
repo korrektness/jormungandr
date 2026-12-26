@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 internal class LemmaArgumentVisitor(private val lemma: FirFunctionSymbol<*>) : ExprPurityVisitor(admitsInlinedCalls = true) {
     override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
         is InvocationTarget.Method -> target.callable.symbol == lemma && e.allChildrenPure(this)
-        InvocationTarget.FunctionValue -> false
         is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> super.visitInvocation(e)
     }
 }

@@ -622,9 +622,11 @@ method applied(x: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon: Ref
-  inhale isSubtype(typeOf(anon), intType())
-  v_ret_0 := boundedplusIntInt(anon, intToRef(1))
+  var anon_1: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  v_ret_0 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }

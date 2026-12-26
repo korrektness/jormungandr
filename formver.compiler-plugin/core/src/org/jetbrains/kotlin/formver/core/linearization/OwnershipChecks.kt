@@ -219,7 +219,7 @@ internal fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
  */
 private fun LinearizationContext.mayReplaceProperty(call: Invocation): Boolean = when (val target = call.target) {
     is InvocationTarget.Method -> typeResolver.changes[target.callable.name] != null && call.operands.any { mayYieldOwned(it.value) }
-    InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
+    is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
 }
 
 /** Whether [exp] itself may replace the value of a `@Unique` property of an object that the function owns and keep the shared state. */
@@ -233,7 +233,7 @@ private fun LinearizationContext.mayAssignOwnedProperty(exp: ExpEmbedding): Bool
 }
 
 private fun Invocation.mayAssignProperty(): Boolean = when (target) {
-    InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Unmodelled,
+    is InvocationTarget.Method, is InvocationTarget.Unmodelled,
     is InvocationTarget.Write -> true
     is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
 }

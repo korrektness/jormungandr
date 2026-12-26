@@ -1692,31 +1692,31 @@ method finallyReportsCallbackCompletion(action: Ref, report: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var completed: Ref
+  var anon_2: Ref
+  var anon_3: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var anon_2: Ref
-  var anon_5: Ref
   completed := boolToRef(false)
-  if (boolFromRef(anon_2)) {
-    var anon_3: Ref
+  if (boolFromRef(anon_3)) {
     var anon_4: Ref
-    if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
       goto tryExit_0
     }
     inhale false
   }
-  inhale isSubtype(typeOf(anon_1), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   completed := boolToRef(true)
   goto tryExit_2
   label tryExit_2
-  anon_0 := intToRef(0)
+  anon_2 := intToRef(0)
   goto tryExit_1
   label tryExit_0
-  anon_0 := intToRef(1)
+  anon_2 := intToRef(1)
   goto tryExit_1
   label tryExit_1
-  inhale isSubtype(typeOf(anon_5), unitType())
-  if (intFromRef(anon_0) == 1) {
+  inhale isSubtype(typeOf(anon_1), unitType())
+  if (intFromRef(anon_2) == 1) {
     inhale false
   }
   assert boolFromRef(completed)
@@ -1737,32 +1737,32 @@ method finallyReportsCallbackFailure(action: Ref, report: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var completed: Ref
+  var anon_2: Ref
+  var anon_3: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var anon_2: Ref
-  var anon_5: Ref
   completed := boolToRef(false)
-  if (boolFromRef(anon_2)) {
-    var anon_3: Ref
+  if (boolFromRef(anon_3)) {
     var anon_4: Ref
-    if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
       goto tryExit_0
     }
     inhale false
   }
-  inhale isSubtype(typeOf(anon_1), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   completed := boolToRef(true)
   goto tryExit_2
   label tryExit_2
-  anon_0 := intToRef(0)
+  anon_2 := intToRef(0)
   goto tryExit_1
   label tryExit_0
-  anon_0 := intToRef(1)
+  anon_2 := intToRef(1)
   goto tryExit_1
   label tryExit_1
   assert boolFromRef(completed)
-  inhale isSubtype(typeOf(anon_5), unitType())
-  if (intFromRef(anon_0) == 1) {
+  inhale isSubtype(typeOf(anon_1), unitType())
+  if (intFromRef(anon_2) == 1) {
     inhale false
   }
   label lbl_ret_0

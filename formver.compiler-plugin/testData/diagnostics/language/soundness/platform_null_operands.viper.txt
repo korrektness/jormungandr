@@ -1848,8 +1848,8 @@ method earlyCallbackThrows(ref: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_3: Ref
   var v_ret_3: Ref
-  var anon_5: Ref
   var anon_6: Ref
+  var anon_4: Ref
   var e: Ref
   var anon_9: Ref
   k := get(ref)
@@ -1859,8 +1859,8 @@ method earlyCallbackThrows(ref: Ref) returns (v_ret_0: Ref)
     inhale isSubtype(typeOf(anon_1), functionType(1))
     anon_2 := anon_1
   } else {
-    var anon_4: Ref
-    if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
       goto catch
     }
     inhale false
@@ -1878,8 +1878,8 @@ method earlyCallbackThrows(ref: Ref) returns (v_ret_0: Ref)
     }
     inhale false
   }
-  inhale isSubtype(typeOf(anon_5), intType())
-  anon_0 := anon_5
+  inhale isSubtype(typeOf(anon_4), intType())
+  anon_0 := anon_4
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), NullPointerException())
@@ -1917,8 +1917,8 @@ method callbackAfterReceiverIsChecked(ref: Ref) returns (v_ret_0: Ref)
 {
   var k: Ref
   var anon_1: Ref
-  var anon_2: Ref
   var anon_0: Ref
+  var anon_2: Ref
   k := get(ref)
   anon_1 := intToRef(3)
   anon_0 := k

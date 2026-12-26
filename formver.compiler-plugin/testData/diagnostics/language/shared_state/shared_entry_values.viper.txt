@@ -84,21 +84,21 @@ method functionValueMaySet(e: Ref, g: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
-  var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
+  var anon_0: Ref
   var b: Ref
   var anon_3: Ref
   var anon_4: Ref
-  anon_1 := value(e)
-  anon_0 := anon_1
+  anon_2 := value(e)
+  anon_1 := anon_2
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  a := anon_0
+  a := anon_1
   inhale isSubtype(typeOf(a), intType())
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_2), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   anon_4 := value(e)
   anon_3 := anon_4
   exhale acc(sharedRoot().sharedVersion, write)
@@ -138,21 +138,21 @@ method functionValueMayChangeKey(e: Ref, g: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
-  var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
+  var anon_0: Ref
   var b: Ref
   var anon_3: Ref
   var anon_4: Ref
-  anon_1 := key(e)
-  anon_0 := anon_1
+  anon_2 := key(e)
+  anon_1 := anon_2
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  a := anon_0
+  a := anon_1
   inhale isSubtype(typeOf(a), intType())
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_2), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   anon_4 := key(e)
   anon_3 := anon_4
   exhale acc(sharedRoot().sharedVersion, write)
@@ -244,43 +244,43 @@ method destructured(e: Ref, g: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  var anon_4: Ref
   var anon_5: Ref
-  var a: Ref
   var anon_6: Ref
+  var a: Ref
   var anon_7: Ref
   var anon_8: Ref
   var anon_2: Ref
   var anon_3: Ref
+  var anon_4: Ref
   var anon_9: Ref
   var anon_10: Ref
   var b: Ref
   var anon_11: Ref
   var anon_12: Ref
   anon_0 := e
-  anon_5 := key(anon_0)
-  anon_4 := anon_5
+  anon_6 := key(anon_0)
+  anon_5 := anon_6
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  anon_1 := anon_4
+  anon_1 := anon_5
   inhale isSubtype(typeOf(anon_1), intType())
-  anon_7 := value(anon_0)
-  anon_6 := anon_7
+  anon_8 := value(anon_0)
+  anon_7 := anon_8
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  a := anon_6
+  a := anon_7
   inhale isSubtype(typeOf(a), intType())
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_8), unitType())
-  anon_2 := e
-  anon_10 := key(anon_2)
+  inhale isSubtype(typeOf(anon_2), unitType())
+  anon_3 := e
+  anon_10 := key(anon_3)
   anon_9 := anon_10
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  anon_3 := anon_9
-  inhale isSubtype(typeOf(anon_3), intType())
-  anon_12 := value(anon_2)
+  anon_4 := anon_9
+  inhale isSubtype(typeOf(anon_4), intType())
+  anon_12 := value(anon_3)
   anon_11 := anon_12
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
@@ -425,7 +425,7 @@ method callingLoop(e: Ref, n: Ref, g: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
-  var anon_0: Ref
+  var anon_1: Ref
   i := intToRef(0)
   label cont
     invariant acc(sharedRoot().sharedVersion, write)
@@ -434,12 +434,12 @@ method callingLoop(e: Ref, n: Ref, g: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(g), functionType(0))
     invariant intFromRef(value(e)) == 4
-  anon_0 := ltInts(i, n)
-  if (boolFromRef(anon_0)) {
-    var anon_1: Ref
+  anon_1 := ltInts(i, n)
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
     exhale acc(sharedRoot().sharedVersion, write)
     inhale acc(sharedRoot().sharedVersion, write)
-    inhale isSubtype(typeOf(anon_1), unitType())
+    inhale isSubtype(typeOf(anon_0), unitType())
     i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
@@ -584,7 +584,7 @@ method ownedMap(m: Ref, g: Ref) returns (v_ret_0: Ref)
   ensures acc(MapModel_unique(m), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_9: Ref
+  var anon_0: Ref
   var anon_10: Ref
   var anon_11: Ref
   var anon_12: Ref
@@ -599,7 +599,7 @@ method ownedMap(m: Ref, g: Ref) returns (v_ret_0: Ref)
   var anon_21: Ref
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_9), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   anon_13 := (unfolding acc(MapModel_unique(m), wildcard) in
       iterationSequence(m))
   anon_12 := iterationSequenceGet(anon_13, intToRef(0))
@@ -887,7 +887,7 @@ method immutableMap(m: Ref, g: Ref) returns (v_ret_0: Ref)
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_9: Ref
+  var anon_0: Ref
   var anon_10: Ref
   var anon_11: Ref
   var anon_12: Ref
@@ -895,7 +895,7 @@ method immutableMap(m: Ref, g: Ref) returns (v_ret_0: Ref)
   var anon_14: Ref
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_9), unitType())
+  inhale isSubtype(typeOf(anon_0), unitType())
   anon_13 := immutable_f_iterationSequence(m)
   anon_12 := iterationSequenceGet(anon_13, intToRef(0))
   inhale isSubtype(typeOf(anon_12), EntryModel())
@@ -1581,25 +1581,25 @@ method mappedValues(m: Ref, g: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var values: Ref
-  var anon_25: Ref
-  var anon_0: Ref
   var anon_26: Ref
-  var anon_1: Ref
+  var anon_0: Ref
   var anon_27: Ref
+  var anon_1: Ref
+  var anon_28: Ref
   var anon_2: Ref
   var anon_3: Ref
-  var anon_28: Ref
+  var anon_29: Ref
   var anon_6: Ref
-  var anon_30: Ref
   var anon_31: Ref
+  var anon_7: Ref
   var anon_32: Ref
   var anon_33: Ref
-  anon_26 := (unfolding acc(MapModel_unique(m), wildcard) in
-      MapModel_f_iterationSequence(m))
-  anon_0 := anon_26
   anon_27 := (unfolding acc(MapModel_unique(m), wildcard) in
+      MapModel_f_iterationSequence(m))
+  anon_0 := anon_27
+  anon_28 := (unfolding acc(MapModel_unique(m), wildcard) in
       valuesSequence(m))
-  anon_1 := anon_27
+  anon_1 := anon_28
   inhale (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
@@ -1634,16 +1634,16 @@ method mappedValues(m: Ref, g: Ref) returns (v_ret_0: Ref)
         EntryModel()) ==>
         iterationSequenceGet(anon_3, intToRef(anon_builtin_3)) ==
         g_value(iterationSequenceGet(anon_0, intToRef(anon_builtin_3))))
-  anon_28 := ltInts(anon_2, iterationSequenceSize(anon_0))
-  if (boolFromRef(anon_28)) {
+  anon_29 := ltInts(anon_2, iterationSequenceSize(anon_0))
+  if (boolFromRef(anon_29)) {
     var anon_5: Ref
     var v_ret_5: Ref
     var anon_4: Ref
-    var anon_29: Ref
+    var anon_30: Ref
     anon_4 := iterationSequenceGet(anon_0, anon_2)
     inhale isSubtype(typeOf(anon_4), EntryModel())
-    anon_29 := g_value(anon_4)
-    v_ret_5 := anon_29
+    anon_30 := g_value(anon_4)
+    v_ret_5 := anon_30
     inhale isSubtype(typeOf(v_ret_5), intType())
     goto lbl_ret_5
     label lbl_ret_5
@@ -1678,15 +1678,15 @@ method mappedValues(m: Ref, g: Ref) returns (v_ret_0: Ref)
       g_value(iterationSequenceGet(anon_0, intToRef(anon_builtin_3))))
   anon_6 := new()
   inhale acc(ListModel_unique(anon_6), write)
-  anon_30 := (unfolding acc(ListModel_unique(anon_6), wildcard) in
+  anon_31 := (unfolding acc(ListModel_unique(anon_6), wildcard) in
       ListModel_c_IterableModel_f_iterationSequence(anon_6))
-  inhale iterationSequenceFromRef(anon_30) ==
+  inhale iterationSequenceFromRef(anon_31) ==
     iterationSequenceFromRef(anon_3)
-  anon_25 := anon_6
-  values := anon_25
+  anon_26 := anon_6
+  values := anon_26
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  inhale isSubtype(typeOf(anon_31), unitType())
+  inhale isSubtype(typeOf(anon_7), unitType())
   anon_33 := (unfolding acc(ListModel_unique(values), wildcard) in
       ListModel_f_get(values, intToRef(0)))
   anon_32 := anon_33

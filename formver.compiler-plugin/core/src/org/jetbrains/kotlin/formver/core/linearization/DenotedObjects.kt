@@ -79,7 +79,7 @@ internal fun ExpEmbedding.isNewObject(): Boolean = newObjectClass() != null
 internal fun ExpEmbedding.newObjectClass(): ClassTypeEmbedding? = when (val exp = ignoringCastsAndMetaNodes()) {
     is Invocation -> when (val target = exp.target) {
         is InvocationTarget.Method -> target.callable.constructedOpen?.takeUnless { isShared() || target.callable.sharesConstructed }
-        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> null
+        is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> null
     }
     is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
@@ -132,7 +132,7 @@ private fun ExpEmbedding.denotedObjects(
         is Invocation -> when (value.target) {
             is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite ->
                 value.children().flatMap { it.denotedObjects(state, passesThrough) }
-            InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Unmodelled -> emptySequence()
+            is InvocationTarget.Method, is InvocationTarget.Unmodelled -> emptySequence()
         }
         is Declare -> value.initializer?.takeIf { value.targetOwned != true }?.denotedObjects(state, passesThrough).orEmpty()
         is FieldAccess -> if (value.field.isUnique) value.receiver.denotedObjects(state, passesThrough) else emptySequence()

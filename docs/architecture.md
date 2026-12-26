@@ -114,10 +114,10 @@ and `?:`, with the type of the whole expression. `declaredArgumentTypes` gives t
 These forms become an `Invocation`:
 
 - a call of a function that has a Viper method, and a call of a custom setter, from `embeddings/expression/Invocation.kt::invokeMethod`;
-- a call of a function value, from `conversion/Invocation.kt`;
-- code that has no Viper method and that the program does not show, from `conversion/Invocation.kt::runUnmodelled` or
-  `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
-  and a `String.trim` reference. Its value is a separate expression after the `Invocation`;
+- code that has no Viper method and that the program does not show, from `conversion/Invocation.kt::runUnmodelled`,
+  `conversion/Invocation.kt::invokeFunctionValue` or `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: a call
+  of a function value, an unchecked library member, a compiled default value and a `String.trim` reference. Its value is a
+  separate expression after the `Invocation`;
 - a read of an opaque property, a Java field or the storage of a delegate, from `conversion/Invocation.kt::readUnmodelled`;
 - an `equals` that SnaKt does not know and the `toString` calls of a concatenation, from `conversion/Invocation.kt::runImplicitCall`.
   For an `==` whose `equals` is neither value nor identity equality, `passToGeneratedCode` there evaluates the operands and gives

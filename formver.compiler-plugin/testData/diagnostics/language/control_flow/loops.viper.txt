@@ -46,17 +46,17 @@ method dynamicLambdaInvariant(f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon_1: Ref
   label cont
     invariant isSubtype(typeOf(f), functionType(0))
-  anon_0 := returnsBoolean()
-  if (boolFromRef(anon_0)) {
-    var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), intType())
+  anon_1 := returnsBoolean()
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_0), intType())
     goto cont
   }
   label break
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType(0))
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(f), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -71,20 +71,20 @@ method functionAssignment(f: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var g: Ref
-  var anon_0: Ref
+  var anon_1: Ref
   g := f
   label cont
     invariant isSubtype(typeOf(g), functionType(0))
     invariant isSubtype(typeOf(f), functionType(0))
-  anon_0 := returnsBoolean()
-  if (boolFromRef(anon_0)) {
-    var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), intType())
+  anon_1 := returnsBoolean()
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_0), intType())
     goto cont
   }
   label break
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(g), functionType(0))
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType(0))
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(g), functionType(0))
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(f), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -102,7 +102,7 @@ method conditionalFunctionAssignment(b: Ref, f: Ref, h: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var g: Ref
-  var anon_0: Ref
+  var anon_1: Ref
   if (boolFromRef(b)) {
     g := f
   } else {
@@ -112,17 +112,17 @@ method conditionalFunctionAssignment(b: Ref, f: Ref, h: Ref)
     invariant isSubtype(typeOf(b), boolType())
     invariant isSubtype(typeOf(f), functionType(0))
     invariant isSubtype(typeOf(h), functionType(0))
-  anon_0 := returnsBoolean()
-  if (boolFromRef(anon_0)) {
-    var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), intType())
+  anon_1 := returnsBoolean()
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_0), intType())
     goto cont
   }
   label break
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(g), functionType(0))
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(b), boolType())
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType(0))
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(h), functionType(0))
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(g), functionType(0))
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(b), boolType())
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(f), functionType(0))
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(h), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

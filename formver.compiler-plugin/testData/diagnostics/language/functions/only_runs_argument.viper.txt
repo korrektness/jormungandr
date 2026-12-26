@@ -90,20 +90,22 @@ method f_assert(condition: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(condition), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_1: Ref
   var anon_2: Ref
+  var anon_3: Ref
   var anon_0: Ref
   inhale isSubtype(typeOf(anon_0), boolType())
-  anon_2 := anon_0
-  if (boolFromRef(anon_2)) {
-    var anon_3: Ref
-    inhale isSubtype(typeOf(anon_3), boolType())
-    anon_1 := notBool(anon_3)
-  } else {
-    anon_1 := boolToRef(false)}
-  if (boolFromRef(anon_1)) {
+  anon_3 := anon_0
+  if (boolFromRef(anon_3)) {
     var anon_4: Ref
-    anon_4 := failed()
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), boolType())
+    anon_4 := anon_1
+    anon_2 := notBool(anon_4)
+  } else {
+    anon_2 := boolToRef(false)}
+  if (boolFromRef(anon_2)) {
+    var anon_5: Ref
+    anon_5 := failed()
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -620,13 +622,13 @@ method readsLocked(action: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_1: Ref
+  var anon_2: Ref
   var anon_0: Ref
   inhale isSubtype(typeOf(anon_0), boolType())
-  anon_1 := anon_0
-  if (boolFromRef(anon_1)) {
-    var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), unitType())
+  anon_2 := anon_0
+  if (boolFromRef(anon_2)) {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), unitType())
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

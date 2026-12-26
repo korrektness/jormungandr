@@ -411,10 +411,10 @@ Tests: `language/shared_state/quiet_construction.kt::createsInner,createsOmittin
 
 ### Calls of function objects
 
-An ordinary function object has no contract. Its parameter can only be
-`@Borrowed`, so the call may write to each owned argument but cannot take it:
-the caller keeps each owned argument's predicate and forgets the values under it.
-Its class laws are assumed again, as after any shared borrow. A function object
+An ordinary function object has no contract, and its call is a call without a Viper method. It may write to each
+argument that it borrows: the caller keeps the predicate of such an owned argument and forgets the values under it.
+Its class laws are assumed again, as after any shared borrow. The caller gives up every other owned argument, which
+the function object may keep. A function object
 cannot capture state the caller owns: uniqueness checking rejects capturing an
 annotated owned root, and a root it inferred owned becomes shared at the
 capture (see "Lambda values"). A function object stored in an object during

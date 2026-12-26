@@ -49,7 +49,7 @@ method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
 {
   var rest: Ref
   var l0_index: Ref
-  var anon_1: Ref
+  var anon_2: Ref
   rest := this
   l0_index := intToRef(0)
   label cont
@@ -57,15 +57,15 @@ method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(l0_index), intType())
     invariant isSubtype(typeOf(body), functionType(2))
     invariant isSubtype(typeOf(this), intType())
-  anon_1 := notBool(boolToRef(intFromRef(rest) == 0))
-  if (boolFromRef(anon_1)) {
+  anon_2 := notBool(boolToRef(intFromRef(rest) == 0))
+  if (boolFromRef(anon_2)) {
     var mask: Ref
-    var anon_2: Ref
     var anon_0: Ref
+    var anon_1: Ref
     mask := intToRef(bitAndInt(intFromRef(rest), boundedInt(-intFromRef(rest))))
-    inhale isSubtype(typeOf(anon_2), unitType())
-    anon_0 := l0_index
-    l0_index := boundedplusIntInt(anon_0, intToRef(1))
+    inhale isSubtype(typeOf(anon_0), unitType())
+    anon_1 := l0_index
+    l0_index := boundedplusIntInt(anon_1, intToRef(1))
     rest := intToRef(bitXorInt(intFromRef(rest), intFromRef(mask)))
     goto cont
   }
@@ -85,19 +85,19 @@ method each(n: Ref, body: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
-  var anon_1: Ref
+  var anon_2: Ref
   i := intToRef(0)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(body), functionType(1))
-  anon_1 := ltInts(i, n)
-  if (boolFromRef(anon_1)) {
-    var anon_2: Ref
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
     var anon_0: Ref
-    inhale isSubtype(typeOf(anon_2), unitType())
-    anon_0 := i
-    i := boundedplusIntInt(anon_0, intToRef(1))
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_0), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
     goto cont
   }
   label break
@@ -116,7 +116,7 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var i: Ref
-  var anon_2: Ref
+  var anon_3: Ref
   anon_0 := n
   i := intToRef(0)
   label head_0
@@ -125,11 +125,11 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(body), functionType(2))
     invariant 0 <= intFromRef(i) &&
       (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
-  anon_2 := ltInts(i, anon_0)
-  if (boolFromRef(anon_2)) {
+  anon_3 := ltInts(i, anon_0)
+  if (boolFromRef(anon_3)) {
     var anon_1: Ref
     var j: Ref
-    var anon_3: Ref
+    var anon_4: Ref
     anon_1 := n
     j := intToRef(0)
     label head_1
@@ -139,10 +139,10 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
       invariant isSubtype(typeOf(body), functionType(2))
       invariant 0 <= intFromRef(j) &&
         (intFromRef(j) <= intFromRef(anon_1) || intFromRef(j) == 0)
-    anon_3 := ltInts(j, anon_1)
-    if (boolFromRef(anon_3)) {
-      var anon_4: Ref
-      inhale isSubtype(typeOf(anon_4), unitType())
+    anon_4 := ltInts(j, anon_1)
+    if (boolFromRef(anon_4)) {
+      var anon_2: Ref
+      inhale isSubtype(typeOf(anon_2), unitType())
       label cont_1
       if (intFromRef(j) >
       (let anon_builtin ==
@@ -232,20 +232,20 @@ method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
-  var anon_2: Ref
   var anon_4: Ref
+  var anon_5: Ref
   i := intToRef(0)
   label cont_0
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(body), functionType(1))
-  anon_2 := ltInts(i, n)
-  if (boolFromRef(anon_2)) {
-    var anon_3: Ref
+  anon_4 := ltInts(i, n)
+  if (boolFromRef(anon_4)) {
     var anon_0: Ref
-    inhale isSubtype(typeOf(anon_3), unitType())
-    anon_0 := i
-    i := boundedplusIntInt(anon_0, intToRef(1))
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_0), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
     goto cont_0
   }
   label break_0
@@ -256,13 +256,13 @@ method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(body), functionType(1))
-  anon_4 := boolToRef(true)
-  if (boolFromRef(anon_4)) {
-    var anon_5: Ref
-    var anon_1: Ref
-    inhale isSubtype(typeOf(anon_5), unitType())
-    anon_1 := i
-    i := boundedminusIntInt(anon_1, intToRef(1))
+  anon_5 := boolToRef(true)
+  if (boolFromRef(anon_5)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_2), unitType())
+    anon_3 := i
+    i := boundedminusIntInt(anon_3, intToRef(1))
     label cont_1
     if (intFromRef(i) > 0) {
     } else {
@@ -283,23 +283,23 @@ method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_1: Ref
   var anon_0: Ref
+  var anon_1: Ref
   var i: Ref
-  var anon_2: Ref
-  inhale isSubtype(typeOf(anon_1), unitType())
-  anon_0 := n
+  var anon_3: Ref
+  inhale isSubtype(typeOf(anon_0), unitType())
+  anon_1 := n
   i := intToRef(1)
   label head
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(body), functionType(1))
     invariant 1 <= intFromRef(i) &&
-      (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 1)
-  anon_2 := ltInts(i, anon_0)
-  if (boolFromRef(anon_2)) {
-    var anon_3: Ref
-    inhale isSubtype(typeOf(anon_3), unitType())
+      (intFromRef(i) <= intFromRef(anon_1) || intFromRef(i) == 1)
+  anon_3 := ltInts(i, anon_1)
+  if (boolFromRef(anon_3)) {
+    var anon_2: Ref
+    inhale isSubtype(typeOf(anon_2), unitType())
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -311,31 +311,31 @@ method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
     goto head
   }
   label break
-  assert !(intFromRef(i) < intFromRef(anon_0) &&
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
     intFromRef(i) >
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
     isSubtype(typeOf(i), intType())
-  assert !(intFromRef(i) < intFromRef(anon_0) &&
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
     intFromRef(i) >
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
     isSubtype(typeOf(n), intType())
-  assert !(intFromRef(i) < intFromRef(anon_0) &&
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
     intFromRef(i) >
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
     isSubtype(typeOf(body), functionType(1))
-  assert !(intFromRef(i) < intFromRef(anon_0) &&
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
     intFromRef(i) >
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
     1 <= intFromRef(i) &&
-    (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 1)
+    (intFromRef(i) <= intFromRef(anon_1) || intFromRef(i) == 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -354,24 +354,24 @@ method forwarding(n: Ref, body: Ref) returns (v_ret_0: Ref)
 {
   var v_ret_3: Ref
   var i: Ref
-  var anon_2: Ref
+  var anon_3: Ref
   i := intToRef(0)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(body), functionType(1))
-  anon_2 := ltInts(i, n)
-  if (boolFromRef(anon_2)) {
+  anon_3 := ltInts(i, n)
+  if (boolFromRef(anon_3)) {
     var v_ret_4: Ref
     var anon_0: Ref
-    var anon_3: Ref
     var anon_1: Ref
+    var anon_2: Ref
     anon_0 := i
-    inhale isSubtype(typeOf(anon_3), unitType())
+    inhale isSubtype(typeOf(anon_1), unitType())
     label lbl_ret_4
     inhale isSubtype(typeOf(v_ret_4), unitType())
-    anon_1 := i
-    i := boundedplusIntInt(anon_1, intToRef(1))
+    anon_2 := i
+    i := boundedplusIntInt(anon_2, intToRef(1))
     goto cont
   }
   label break
@@ -391,28 +391,28 @@ method whileHolds(n: Ref, condition: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
-  var anon_1: Ref
+  var anon_2: Ref
   i := intToRef(0)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
     invariant isSubtype(typeOf(condition), functionType(1))
   if (intFromRef(i) < intFromRef(n)) {
-    var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), boolType())
-    anon_1 := anon_2
-  } else {
-    anon_1 := boolToRef(false)}
-  if (boolFromRef(anon_1)) {
     var anon_0: Ref
-    anon_0 := i
-    i := boundedplusIntInt(anon_0, intToRef(1))
+    inhale isSubtype(typeOf(anon_0), boolType())
+    anon_2 := anon_0
+  } else {
+    anon_2 := boolToRef(false)}
+  if (boolFromRef(anon_2)) {
+    var anon_1: Ref
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
     goto cont
   }
   label break
-  assert boolFromRef(anon_1) ==> isSubtype(typeOf(i), intType())
-  assert boolFromRef(anon_1) ==> isSubtype(typeOf(n), intType())
-  assert boolFromRef(anon_1) ==>
+  assert boolFromRef(anon_2) ==> isSubtype(typeOf(i), intType())
+  assert boolFromRef(anon_2) ==> isSubtype(typeOf(n), intType())
+  assert boolFromRef(anon_2) ==>
     isSubtype(typeOf(condition), functionType(1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -426,7 +426,7 @@ method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  var anon_3: Ref
+  var anon_4: Ref
   anon_0 := s
   anon_1 := intToRef(0)
   label cont
@@ -436,13 +436,13 @@ method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(anon_1), intType())
     invariant intFromRef(anon_1) >= 0
     invariant intFromRef(anon_1) <= |stringFromRef(anon_0)|
-  anon_3 := ltInts(anon_1, stringLength(anon_0))
-  if (boolFromRef(anon_3)) {
+  anon_4 := ltInts(anon_1, stringLength(anon_0))
+  if (boolFromRef(anon_4)) {
     var v_ret_2: Ref
     var anon_2: Ref
-    var anon_4: Ref
+    var anon_3: Ref
     anon_2 := stringGet(anon_0, anon_1)
-    inhale isSubtype(typeOf(anon_4), unitType())
+    inhale isSubtype(typeOf(anon_3), unitType())
     label lbl_ret_2
     inhale isSubtype(typeOf(v_ret_2), unitType())
     anon_1 := plusInts(anon_1, intToRef(1))
@@ -507,7 +507,7 @@ method onCounter(c: Ref, par_n: Ref, body: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var i: Ref
-  var anon_1: Ref
+  var anon_2: Ref
   anon_0 := par_n
   i := intToRef(0)
   label head
@@ -518,11 +518,11 @@ method onCounter(c: Ref, par_n: Ref, body: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(body), functionType(1))
     invariant 0 <= intFromRef(i) &&
       (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
-  anon_1 := ltInts(i, anon_0)
-  if (boolFromRef(anon_1)) {
-    var anon_2: Ref
+  anon_2 := ltInts(i, anon_0)
+  if (boolFromRef(anon_2)) {
+    var anon_1: Ref
     var anon_3: Ref
-    inhale isSubtype(typeOf(anon_2), unitType())
+    inhale isSubtype(typeOf(anon_1), unitType())
     unfold acc(Counter_unique(c), write)
     anon_3 := c.bf_n
     fold acc(Counter_unique(c), write)

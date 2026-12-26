@@ -58,15 +58,15 @@ method updateBalance(v_this_extension: Ref, change: Ref)
   requires isSubtype(typeOf(change), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), Account())
 {
+  var anon_1: Ref
+  var anon_3: Ref
   var anon_0: Ref
   var anon_2: Ref
-  var anon_3: Ref
-  var anon_1: Ref
   anon_3 := g_balance(v_this_extension)
-  inhale isSubtype(typeOf(anon_2), intType())
-  anon_0 := anon_2
-  anon_1 := g_owner(v_this_extension)
-  v_ret_0 := copy(v_this_extension, anon_1, anon_0)
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  anon_2 := g_owner(v_this_extension)
+  v_ret_0 := copy(v_this_extension, anon_2, anon_1)
   goto lbl_ret_0
   label lbl_ret_0
 }

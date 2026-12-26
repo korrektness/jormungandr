@@ -875,8 +875,8 @@ method catchSeesFunctionValueEffect(slot: Ref, action: Ref)
   ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_0: Ref
   var e: Ref
   var anon_4: Ref
   sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
@@ -937,8 +937,8 @@ method catchSeesScopeFunctionEffect(slot: Ref, action: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_1: Ref
   var anon_2: Ref
+  var anon_1: Ref
   var e: Ref
   var anon_5: Ref
   sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))

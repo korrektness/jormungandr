@@ -662,8 +662,8 @@ method caughtException(a: Ref, f: Ref) returns (v_ret_0: Ref)
   ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_0: Ref
   var e: Ref
   var anon_4: Ref
   assert 0 >= 0

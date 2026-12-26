@@ -509,16 +509,16 @@ method createdBeforeTest(shape: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var early: Ref
-  var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_0), functionType(0))
-  early := anon_0
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_1), functionType(0))
+  early := anon_1
   if (shape == nullValue()) {
     v_ret_0 := intToRef(0)
     goto lbl_ret_0
   }
-  inhale isSubtype(typeOf(anon_1), intType())
-  v_ret_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  v_ret_0 := anon_0
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -610,18 +610,18 @@ method capturedVar(first: Ref, second: Ref) returns (v_ret_0: Ref)
 {
   var shape: Ref
   var reader: Ref
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_0: Ref
   shape := first
   if (!isSubtype(typeOf(shape), Circle())) {
     v_ret_0 := intToRef(0)
     goto lbl_ret_0
   }
-  inhale isSubtype(typeOf(anon_0), functionType(0))
-  reader := anon_0
+  inhale isSubtype(typeOf(anon_1), functionType(0))
+  reader := anon_1
   shape := second
-  inhale isSubtype(typeOf(anon_1), intType())
-  v_ret_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  v_ret_0 := anon_0
   goto lbl_ret_0
   label lbl_ret_0
 }

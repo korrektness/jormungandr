@@ -25,9 +25,6 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 /** What an [Invocation] runs. */
 sealed interface InvocationTarget {
-    /** An opaque function object, which is the first operand. It may write to every argument. */
-    data object FunctionValue : InvocationTarget
-
     /**
      * A callable with a Viper method, whose formal arguments the operands match by position. [exactConstruction] says that
      * the call creates an object of exactly the class it returns. [effect] is what the call site shows;
@@ -152,7 +149,7 @@ sealed interface Invocation : CallNode {
         get() = when (val target = target) {
             is InvocationTarget.BuilderWrite -> operands.first().value
             is InvocationTarget.ArrayBulkWrite -> target.argument(operands, "destination")?.value
-            InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Unmodelled,
+            is InvocationTarget.Method, is InvocationTarget.Unmodelled,
             is InvocationTarget.Write -> null
         }
 
@@ -205,10 +202,6 @@ internal fun writeElement(
 internal fun invokeUnmodelled(
     target: InvocationTarget.Unmodelled, operands: List<InvocationOperand>, exit: ExpEmbedding?,
 ): Invocation = BuiltInvocation(target, operands, buildType { unit() }, exit)
-
-/** A call of the opaque function object that is the first of [operands], whose result has [returnType]. */
-internal fun invokeFunctionObject(operands: List<InvocationOperand>, returnType: TypeEmbedding, exit: ExpEmbedding?): Invocation =
-    BuiltInvocation(InvocationTarget.FunctionValue, operands, returnType, exit)
 
 /** The update by [target] of the `StringBuilder` that is the first of [operands]. */
 internal fun writeBuilder(target: InvocationTarget.BuilderWrite, operands: List<InvocationOperand>, exit: ExpEmbedding?): Invocation =

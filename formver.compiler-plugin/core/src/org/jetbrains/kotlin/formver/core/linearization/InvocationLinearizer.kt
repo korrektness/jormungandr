@@ -40,7 +40,7 @@ internal class InvocationLinearizer(private val visitor: LinearizationVisitor) {
     private fun ExpEmbedding.linearize(): Linearizable = accept(visitor)
 
     fun invocation(e: Invocation): Linearizable = when (val target = e.target) {
-        InvocationTarget.FunctionValue, is InvocationTarget.Method -> valuedInvocation(e)
+        is InvocationTarget.Method -> methodInvocation(e, target)
         is InvocationTarget.Unmodelled -> unitInvocation(e) { UnmodelledSteps(e, target, it) }
         is InvocationTarget.PropertyWrite -> unitInvocation(e) {
             if (target.dropsWrite) SharedPropertyWriteSteps(e, target, it) else FieldWriteSteps(e, target, it)
@@ -65,24 +65,14 @@ internal class InvocationLinearizer(private val visitor: LinearizationVisitor) {
             override fun toViperUnusedResult(ctx: LinearizationContext) = steps(ctx).run()
         }
 
-    private fun valuedInvocation(e: Invocation): Linearizable = object : StoredResultLinearizable(e) {
+    private fun methodInvocation(e: Invocation, target: InvocationTarget.Method): Linearizable = object : StoredResultLinearizable(e) {
         override fun toViper(ctx: LinearizationContext): Exp {
             val result = ctx.freshAnonVar(e.type)
-            steps(ctx, result).run()
+            toViperStoringIn(result, ctx)
             return result.toViperExp(ctx)
         }
 
-        override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) = when (e.target) {
-            InvocationTarget.FunctionValue -> ctx.store(result, this)
-            is InvocationTarget.Method, is InvocationTarget.Unmodelled, is InvocationTarget.Write,
-            is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> steps(ctx, result).run()
-        }
-
-        private fun steps(ctx: LinearizationContext, result: VariableEmbedding): InvocationSteps = when (val target = e.target) {
-            InvocationTarget.FunctionValue -> FunctionValueSteps(e, ctx, result)
-            is InvocationTarget.Method -> MethodSteps(e, target, ctx, result)
-            is InvocationTarget.Unmodelled, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> error("An invocation of $target has no value to store.")
-        }
+        override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) = MethodSteps(e, target, ctx, result).run()
     }
 
     /**
@@ -123,35 +113,6 @@ internal class InvocationLinearizer(private val visitor: LinearizationVisitor) {
             exitAfterHandOver()
             checkTermination()
             perform(denoted)
-        }
-    }
-
-    /** The value that [result] has before the call is what the function returns, so nothing may be known about it. */
-    private inner class FunctionValueSteps(
-        e: Invocation, ctx: LinearizationContext, private val result: VariableEmbedding,
-    ) : InvocationSteps(e, ctx) {
-        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
-            if (operand.mode == OperandMode.Read) {
-                operand.value.linearize().toViperUnusedResult(ctx)
-                return emptyList()
-            }
-            val value = visitor.runUpdatesOfPath(operand.value, ctx)
-            value.linearize().toViperUnusedResult(ctx)
-            return ctx.objectsOf(value, operand.denotes)
-        }
-
-        override fun checkChanges() = ctx.checkUnknownChange()
-
-        override fun exitBeforeHandOver() {
-            e.exit?.let { NonDeterministically(it).linearize().toViperUnusedResult(ctx) }
-        }
-
-        override fun perform(denoted: List<List<DenotedObject>>) {
-            ctx.forgetOwned(denoted.flatten())
-            ctx.forgetSharedState()
-            result.withInvariants {
-                proven = true
-            }.linearize().toViper(ctx)
         }
     }
 
