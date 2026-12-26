@@ -1838,7 +1838,7 @@ forget the shared state, including the final `hasNext` call. [Calls on library o
 exception to both. Reads on owned collection receivers use their models.
 
 A read of `size` on a Collection or a Map that is not owned is the unchecked library call, and its result is at least 0
-(`convertUnownedSpecifiedMember` in `conversion/StmtConversionContext.kt`).
+(`convertUnownedSpecifiedMember` in `conversion/UnownedLibraryMembers.kt`).
 The JVM's `size` counts elements and gives `Int.MAX_VALUE` for a larger
 collection, so this assumes that code outside the sources follows the library's contract. A class of the program that
 implements `Collection.size` or `Map.size` proves it: the body of its getter is checked to return at least 0, and a

@@ -120,7 +120,7 @@ These forms become an `Invocation`:
 
 - a call of a function that has a Viper method, and a call of a custom setter, from `embeddings/expression/Invocation.kt::invokeMethod`;
 - code that has no Viper method and that the program does not show, from `conversion/Invocation.kt::runUnmodelled`,
-  `conversion/Invocation.kt::invokeFunctionValue` or `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: a call
+  `conversion/Invocation.kt::invokeFunctionValue` or `conversion/UnownedLibraryMembers.kt::convertUnownedSpecifiedMember`: a call
   of a function value, an unchecked library member, a compiled default value and a `String.trim` reference. Its value is a
   separate expression after the `Invocation`;
 - a read of an opaque property, a Java field or the storage of a delegate, from `conversion/Invocation.kt::readUnmodelled`;
@@ -144,14 +144,14 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 | Vararg elements | `conversion/VarargConversion.kt::convertVarargArray` |
 | Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::callHandlers,libraryModelHandlers`, lists of handlers tried in order before the ordinary path. Each converts its own operands. A library callable with a user's external model skips the second list. |
 | Membership in a range written at the test | `conversion/RangeConversion.kt` for `Int`, `Long` and `Char`, otherwise the ordinary path. `conversion/RangeEvaluation.kt` says for both when Kotlin evaluates the upper end |
-| Member of a specified library class on a receiver the caller does not own | `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`, which passes an immutable receiver on to `conversion/ImmutableCollections.kt::convertImmutableMember` |
+| Member of a specified library class on a receiver the caller does not own | `conversion/UnownedLibraryMembers.kt::convertUnownedSpecifiedMember`, which passes an immutable receiver on to `conversion/ImmutableCollections.kt::convertImmutableMember` |
 | Call of a function value | `conversion/FunctionCallConversion.kt::convertImplicitInvoke` for `f(x)`, `conversion/CallableReferences.kt::convertExplicitReferenceInvocation` for `f.invoke(x)` on a callable reference, and `conversion/PureCallbacks.kt::convertPureCallbackInvoke` for a `@Pure` callback parameter. A function value that is called, rather than inlined or applied as `@Pure`, gets its node from `conversion/Invocation.kt` |
 | Call of an `@OnlyRunsArgument` function with a lambda literal | `conversion/OnlyRunsArgument.kt::convertCallThatOnlyRunsArgument` |
 | Callable reference | `conversion/CallableReferences.kt` |
 | SAM conversion | `conversion/SamValues.kt` |
-| Inline function | `conversion/StmtConversionContext.kt::insertInlineFunctionCall` |
+| Inline function | `conversion/InlineCallConversion.kt::insertInlineFunctionCall` |
 | `==`, `<`, string templates, and the `equals` and `hashCode` of a searched value | `ImplicitCalls.kt` in `facts` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
-| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/StmtConversionContext.kt::embedPropertyAccess` |
+| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/PropertyAccessConversion.kt::embedPropertyAccess` |
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
