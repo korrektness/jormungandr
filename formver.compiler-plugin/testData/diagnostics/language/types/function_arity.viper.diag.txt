@@ -9,3 +9,5 @@
 /function_arity.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /function_arity.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/function_arity.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

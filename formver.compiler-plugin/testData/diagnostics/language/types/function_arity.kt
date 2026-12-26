@@ -52,3 +52,23 @@ fun <!VIPER_TEXT!>suspendArity<!>(f: suspend () -> Unit) {
     val x: Any = f
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x is Function0<*><!>)
 }
+
+fun <!VIPER_TEXT!>takesSuspend<!>(block: suspend () -> Unit) {}
+
+fun <!VIPER_TEXT!>takesSuspendWithParameter<!>(block: suspend (Int) -> Int) {}
+
+fun <!VIPER_TEXT!>suspendLambdaArgument<!>() {
+    takesSuspend { }
+    takesSuspendWithParameter { it }
+}
+
+fun <!VIPER_TEXT!>suspendLambdaVariable<!>() {
+    val f: suspend () -> Unit = { }
+    takesSuspend(f)
+}
+
+fun <!VIPER_TEXT!>suspendLambdaArity<!>() {
+    val f: suspend () -> Unit = { }
+    val x: Any = f
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x is Function0<*><!>)
+}
