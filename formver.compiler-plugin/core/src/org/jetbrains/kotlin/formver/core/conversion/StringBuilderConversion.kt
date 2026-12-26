@@ -10,8 +10,10 @@ import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderAppend
-import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderClear
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Invocation
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationOperand
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationTarget
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderLength
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderToString
 import org.jetbrains.kotlin.formver.intrinsics.plugin.StringBuilderIntrinsic
@@ -30,12 +32,14 @@ fun StmtConversionContext.convertStringBuilderIntrinsic(
     val arguments = (access as? FirFunctionCall)?.arguments.orEmpty()
     return evaluateOperands((listOf(receiver) + arguments).map { operandOf(access, it) }).around { operands ->
         val builder = operands.first()
+        fun write(exit: ExpEmbedding? = null) = Invocation(
+            InvocationTarget.BuilderWrite(owned), operands.map { InvocationOperand(it, OperandMode.Read) }, builder.type, exit,
+        )
         when (intrinsic) {
             StringBuilderIntrinsic.LENGTH -> StringBuilderLength(builder, owned)
             StringBuilderIntrinsic.TO_STRING -> StringBuilderToString(builder, owned)
-            StringBuilderIntrinsic.APPEND_CHAR, StringBuilderIntrinsic.APPEND_STRING ->
-                StringBuilderAppend(builder, operands[1], owned, resourceExhaustionExit())
-            StringBuilderIntrinsic.CLEAR -> StringBuilderClear(builder, owned)
+            StringBuilderIntrinsic.APPEND_CHAR, StringBuilderIntrinsic.APPEND_STRING -> write(resourceExhaustionExit())
+            StringBuilderIntrinsic.CLEAR -> write()
         }
     }
 }

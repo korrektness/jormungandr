@@ -118,8 +118,7 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
         elements.firstOrNull { it is FirSpreadArgumentExpression }?.let {
             throw UnsupportedFeatureException(it.source, "spread argument to `iterationSequenceOf`")
         }
-        executionAudit.exempt(call)
-        return IterationSequenceOf(elements.map(::convert))
+        return evaluateOperands(elements.map { operand(it, null) }).around { IterationSequenceOf(it) }
     }
     if (id.className == null && id.callableName.asString() == "iterationSequence") {
         embedType(call)
@@ -127,14 +126,14 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
             .valueParameterSymbols.single().resolvedReturnType.classId == ClassId.topLevel(FqName("kotlin.collections.Map"))
         val collection = call.arguments.single()
         requireIntSizedIteration(collection)
-        executionAudit.exempt(call)
-        return collectionIterationSequence(convert(collection), call.source, map, immutable = isImmutable(collection))
+        return evaluateOperands(listOf(operandOf(call, collection))).around { (value) ->
+            collectionIterationSequence(value, call.source, map, immutable = isImmutable(collection))
+        }
     }
     if (id.className?.asString() != "IterationSequence") return null
-    executionAudit.exempt(call)
-    val receiver = convert(call.dispatchReceiver!!)
-    val argument = convert(call.arguments.single())
-    return when (id.callableName.asString()) {
+    val operands = evaluateInOrder(listOf(operandOf(call, call.dispatchReceiver!!), operandOf(call, call.arguments.single())))
+    val (receiver, argument) = operands.values
+    val result = when (id.callableName.asString()) {
         "get" -> IterationSequenceGet(receiver, argument, embedType(call)).let { value ->
             if (signature.isPure || typeResolver.classLawExpansion != null) typedElement(value)
             else value.withInvariants { proven = true; collectionElement = true }
@@ -145,6 +144,7 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
         "contains" -> IterationSequenceContains(receiver, argument)
         else -> null
     }
+    return result?.let { value -> operands.around { value } }
 }
 
 /** The element [value] with the static type of its collection, as a pure expression. */

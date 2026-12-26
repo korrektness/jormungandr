@@ -52,17 +52,12 @@ internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCa
     val array = operandOf(call, receiver)
     val leading = operandOf(call, arguments.first().key)
     val trailing = operandOf(call, arguments.last().key)
-    if (array.deferredCheck != null) {
-        val evaluated = evaluateOperands(listOf(array, leading, trailing))
-        val (checkedArray, first, second) = evaluated.values
-        return if (indexFirst) ArrayStoreOperands(checkedArray, first, second, trailing.value, valueType, evaluated.declarations)
-        else ArrayStoreOperands(checkedArray, second, first, leading.value, valueType, evaluated.declarations)
-    }
-    executionAudit.exempt(call)
-    if (indexFirst) return ArrayStoreOperands(array.value, leading.value, trailing.value, trailing.value, valueType)
-    val saved = declareAnonVar(leading.value.type, leading.value)
-    val index = blockOf(saved, trailing.value)
-    return ArrayStoreOperands(array.value, index, saved.variable, leading.value, valueType)
+    val evaluated = evaluateOperands(listOf(array, leading, trailing))
+    val (checkedArray, first, second) = evaluated.values
+    if (indexFirst) return ArrayStoreOperands(checkedArray, first, second, trailing.value, valueType, evaluated.declarations)
+    if (array.deferredCheck != null) return ArrayStoreOperands(checkedArray, second, first, leading.value, valueType, evaluated.declarations)
+    val saved = declareAnonVar(first.type, first)
+    return ArrayStoreOperands(checkedArray, blockOf(saved, second), saved.variable, leading.value, valueType)
 }
 
 /**

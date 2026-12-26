@@ -198,14 +198,14 @@ method fillNeverThrows(a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(a) <= referenceArraySize(a)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
     assert old(throws_fillNeverThrows(a))
     inhale false
   }
-  assert 0 >= 0
-  assert 0 <= referenceArraySize(a)
-  assert referenceArraySize(a) <= referenceArraySize(a)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -233,17 +233,17 @@ method copyNeverThrows(source: Ref, a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  if (boolFromRef(anon_0)) {
-    var anon_1: Ref
-    assert old(throws_copyNeverThrows(source, a))
-    inhale false
-  }
   assert 0 >= 0
   assert 0 <= referenceArraySize(source)
   assert referenceArraySize(source) <= referenceArraySize(source)
   assert 0 >= 0
   assert 0 <= referenceArraySize(a)
   assert referenceArraySize(source) - 0 <= referenceArraySize(a) - 0
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    assert old(throws_copyNeverThrows(source, a))
+    inhale false
+  }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -289,6 +289,12 @@ method copyStopsHalfway(source: Ref, a: Ref) returns (v_ret_0: Ref)
   var e: Ref
   var anon_3: Ref
   copied := boolToRef(false)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(source)
+  assert referenceArraySize(source) <= referenceArraySize(source)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(source) - 0 <= referenceArraySize(a) - 0
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
     var anon_2: Ref
@@ -299,12 +305,6 @@ method copyStopsHalfway(source: Ref, a: Ref) returns (v_ret_0: Ref)
     }
     inhale false
   }
-  assert 0 >= 0
-  assert 0 <= referenceArraySize(source)
-  assert referenceArraySize(source) <= referenceArraySize(source)
-  assert 0 >= 0
-  assert 0 <= referenceArraySize(a)
-  assert referenceArraySize(source) - 0 <= referenceArraySize(a) - 0
   sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
     a, els(sharedRoot().sharedArrayElements, a)[..0] ++
     els(sharedRoot().sharedArrayElements, source)[0..][..referenceArraySize(source) -

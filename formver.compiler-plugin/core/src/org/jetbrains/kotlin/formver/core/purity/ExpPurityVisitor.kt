@@ -86,7 +86,7 @@ internal open class ExprPurityVisitor(
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull) = e.allChildrenPure(this)
     override fun visitGenericArrayGet(e: GenericArrayGet) = e.allChildrenPure(this)
     override fun visitArrayIndexOf(e: ArrayIndexOf) = e.allChildrenPure(this)
-    override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Boolean = false
+    override fun visitArrayCopy(e: ArrayCopy): Boolean = false
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize) = e.allChildrenPure(this)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero) = e.allChildrenPure(this)
     override fun visitOwnerMarkQuery(e: OwnerMarkQuery) = e.allChildrenPure(this)
@@ -115,7 +115,7 @@ internal open class ExprPurityVisitor(
     override fun visitLambdaExp(e: LambdaExp) = false
     override fun visitCallableReferenceValue(e: CallableReferenceValue) = false
     override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
-        InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Write -> false
+        InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Write, is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> false
         is InvocationTarget.Unmodelled ->
             target.effect.evidence != Evidence.LIBRARY_CODE && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
     }
@@ -146,8 +146,6 @@ internal open class ExprPurityVisitor(
     override fun visitCollectionListAllocation(e: CollectionListAllocation): Boolean = false
     override fun visitUnconstrainedOwnedValue(e: UnconstrainedOwnedValue): Boolean = false
     override fun visitVarargArray(e: VarargArray): Boolean = false
-    override fun visitStringBuilderAppend(e: StringBuilderAppend): Boolean = false
-    override fun visitStringBuilderClear(e: StringBuilderClear): Boolean = false
 }
 
 /** Array predicates own slots, not the objects stored in them. */

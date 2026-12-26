@@ -170,9 +170,9 @@ internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCal
         else -> return null
     }
     if (session.externalSpecifications?.isSpecificationDeclaration(symbol) != true) return null
-    executionAudit.exempt(call)
-    val operands = call.arguments.map(::convert)
-    return FixedEqualityTest(operands.first(), operands.getOrNull(1), generated)
+    return evaluateOperands(call.arguments.map { operandOf(call, it) }).around { operands ->
+        FixedEqualityTest(operands.first(), operands.getOrNull(1), generated)
+    }
 }
 
 /**
@@ -190,10 +190,10 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
         ?: return null
     val lambda = lambdaArgument(arguments.getValue("defaultValue")) ?: return null
     val type = embedType(call.resolvedType)
-    executionAudit.exempt(call)
-    val map = convert(receiver)
     val keyArgument = arguments.getValue("key")
-    val key = convertArgumentOf(call, keyArgument).let { declareAnonVar(it.type, it) }
+    val (map, keyValue) = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, keyArgument))).values
+    executionAudit.evaluate(arguments.getValue("defaultValue"))
+    val key = declareAnonVar(keyValue.type, keyValue)
     return withCallSite(call) {
         val present =
             if (get.calleeModel(session) != CalleeModel.BUNDLED || hasKnownEquality(keyArgument.resolvedType))

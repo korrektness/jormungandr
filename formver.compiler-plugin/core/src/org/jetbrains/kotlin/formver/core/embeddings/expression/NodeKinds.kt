@@ -20,7 +20,7 @@ sealed interface PlainNode : ExpEmbedding
 /** The variable that this node itself assigns after its declaration. */
 fun ExpEmbedding.assignedVariable(): VariableEmbedding? = when (this) {
     is Assign -> lhs
-    is BindOwnedField, is ArrayBulkUpdate, is StringBuilderUpdate -> null
+    is BindOwnedField -> null
     is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
     is ForgetNode, is PlainNode -> null

@@ -1588,6 +1588,9 @@ method copyOut(b: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(data(b))
   assert arraySize(data(b)) <= arraySize(data(b))
+  assert 0 >= 0
+  assert 0 <= arraySize(copy)
+  assert arraySize(data(b)) - 0 <= arraySize(copy) - 0
   inhale |anon_6| ==
     |els(sharedRoot().sharedHeldByteArrayElements, data(b))| &&
     (forall anon_7: Int ::
@@ -1598,9 +1601,6 @@ method copyOut(b: Ref) returns (v_ret_0: Ref)
       anon_6[anon_7] ==
       byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, data(b))[anon_7],
       byteType())))
-  assert 0 >= 0
-  assert 0 <= arraySize(copy)
-  assert arraySize(data(b)) - 0 <= arraySize(copy) - 0
   unfold acc(ByteArray_unique(copy), write)
   copy.contents := copy.contents[..0] ++
     anon_6[0..][..arraySize(data(b)) - 0] ++

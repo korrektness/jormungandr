@@ -93,7 +93,7 @@ interface ExpVisitor<R> {
     fun visitPermissionLit(e: PermissionLit): R
     fun visitFold(e: Fold): R
     fun visitUnfold(e: Unfold): R
-    fun visitArrayBulkUpdate(e: ArrayBulkUpdate): R
+    fun visitArrayCopy(e: ArrayCopy): R
     fun visitGenericArraySize(e: GenericArraySize): R
     fun visitGenericArrayAllNull(e: GenericArrayAllNull): R
     fun visitGenericArrayGet(e: GenericArrayGet): R
@@ -115,8 +115,6 @@ interface ExpVisitor<R> {
     fun visitVarargArray(e: VarargArray): R
     fun visitStringBuilderLength(e: StringBuilderLength): R
     fun visitStringBuilderToString(e: StringBuilderToString): R
-    fun visitStringBuilderAppend(e: StringBuilderAppend): R
-    fun visitStringBuilderClear(e: StringBuilderClear): R
 }
 
 /**
@@ -203,7 +201,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitPermissionLit(e: PermissionLit): R = visitDefault(e)
     override fun visitFold(e: Fold): R = visitDefault(e)
     override fun visitUnfold(e: Unfold): R = visitDefault(e)
-    override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): R = visitDefault(e)
+    override fun visitArrayCopy(e: ArrayCopy): R = visitDefault(e)
     override fun visitGenericArraySize(e: GenericArraySize): R = visitDefault(e)
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull): R = visitDefault(e)
     override fun visitGenericArrayGet(e: GenericArrayGet): R = visitDefault(e)
@@ -225,6 +223,4 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitVarargArray(e: VarargArray): R = visitDefault(e)
     override fun visitStringBuilderLength(e: StringBuilderLength): R = visitDefault(e)
     override fun visitStringBuilderToString(e: StringBuilderToString): R = visitDefault(e)
-    override fun visitStringBuilderAppend(e: StringBuilderAppend): R = visitDefault(e)
-    override fun visitStringBuilderClear(e: StringBuilderClear): R = visitDefault(e)
 }

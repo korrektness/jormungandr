@@ -490,33 +490,35 @@ method firstThrowStopsNamedBounds(fail: Ref) returns (v_ret_0: Ref)
   var log: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var v_ret_2: Ref
   var anon_2: Ref
-  var v_ret_7: Ref
-  var anon_10: Ref
+  var v_ret_2: Ref
   var anon_3: Ref
+  var v_ret_7: Ref
   var anon_11: Ref
+  var anon_4: Ref
+  var anon_12: Ref
   log := intToRef(0)
+  anon_1 := intToRef(7)
   log := intToRef(1)
   if (boolFromRef(fail)) {
-    var anon_4: Ref
     var anon_5: Ref
-    var anon_8: Ref
-    if (boolFromRef(anon_5)) {
-      var anon_6: Ref
+    var anon_6: Ref
+    var anon_9: Ref
+    if (boolFromRef(anon_6)) {
       var anon_7: Ref
-      if (boolFromRef(anon_7)) {
+      var anon_8: Ref
+      if (boolFromRef(anon_8)) {
         goto catch
       }
       inhale false
     }
-    anon_4 := con()
-    inhale typeOf(anon_4) == IllegalArgumentException()
-    fold acc(Throwable_unique(anon_4), write)
-    fold acc(Exception_unique(anon_4), write)
-    fold acc(RuntimeException_unique(anon_4), write)
-    fold acc(IllegalArgumentException_unique(anon_4), write)
-    if (boolFromRef(anon_8)) {
+    anon_5 := con()
+    inhale typeOf(anon_5) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_5), write)
+    fold acc(Exception_unique(anon_5), write)
+    fold acc(RuntimeException_unique(anon_5), write)
+    fold acc(IllegalArgumentException_unique(anon_5), write)
+    if (boolFromRef(anon_9)) {
       goto catch
     }
     inhale false
@@ -524,40 +526,40 @@ method firstThrowStopsNamedBounds(fail: Ref) returns (v_ret_0: Ref)
   v_ret_2 := intToRef(5)
   goto lbl_ret_2
   label lbl_ret_2
-  anon_1 := v_ret_2
+  anon_2 := v_ret_2
   log := intToRef(2)
   v_ret_7 := intToRef(1)
   goto lbl_ret_7
   label lbl_ret_7
-  anon_2 := v_ret_7
-  if (intFromRef(anon_1) < intFromRef(anon_2)) {
-    var anon_9: Ref
-    if (boolFromRef(anon_9)) {
+  anon_3 := v_ret_7
+  if (intFromRef(anon_2) < intFromRef(anon_3)) {
+    var anon_10: Ref
+    if (boolFromRef(anon_10)) {
       goto catch
     }
     inhale false
   }
-  if (7 < intFromRef(anon_2)) {
-    anon_10 := anon_2
+  if (intFromRef(anon_1) < intFromRef(anon_3)) {
+    anon_11 := anon_3
   } else {
-    anon_10 := intToRef(7)}
-  if (intFromRef(anon_1) < intFromRef(anon_10)) {
-    anon_0 := anon_1
-  } elseif (7 < intFromRef(anon_2)) {
+    anon_11 := anon_1}
+  if (intFromRef(anon_2) < intFromRef(anon_11)) {
     anon_0 := anon_2
+  } elseif (intFromRef(anon_1) < intFromRef(anon_3)) {
+    anon_0 := anon_3
   } else {
-    anon_0 := intToRef(7)}
+    anon_0 := anon_1}
   goto tryExit
   label catch
-  inhale isSubtype(typeOf(anon_3), IllegalArgumentException())
+  inhale isSubtype(typeOf(anon_4), IllegalArgumentException())
   assert intFromRef(log) == 1
   goto tryExit
   label tryExit
   if (boolFromRef(fail)) {
-    anon_11 := intToRef(1)
+    anon_12 := intToRef(1)
   } else {
-    anon_11 := intToRef(2)}
-  assert intFromRef(log) == intFromRef(anon_11)
+    anon_12 := intToRef(2)}
+  assert intFromRef(log) == intFromRef(anon_12)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -969,17 +971,19 @@ method upperEndEvaluated(calls: Ref, x: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   var anon_3: Ref
+  var anon_4: Ref
   sharedRoot().shared_n := upd(sharedRoot().shared_n, calls, intToRef(0))
-  anon_0 := recorded(calls, intToRef(9))
-  anon_1 := boundedplusIntInt(x, intToRef(1))
-  inside := andBools(leInts(intToRef(5), anon_1), leInts(anon_1, anon_0))
-  anon_2 := coerce(sel(sharedRoot().shared_n, calls), intType())
-  assert intFromRef(anon_2) == 1
+  anon_0 := intToRef(5)
+  anon_1 := recorded(calls, intToRef(9))
+  anon_2 := boundedplusIntInt(x, intToRef(1))
+  inside := andBools(leInts(anon_0, anon_2), leInts(anon_2, anon_1))
+  anon_3 := coerce(sel(sharedRoot().shared_n, calls), intType())
+  assert intFromRef(anon_3) == 1
   if (5 <= boundedInt(intFromRef(x) + 1)) {
-    anon_3 := leInts(boundedplusIntInt(x, intToRef(1)), intToRef(9))
+    anon_4 := leInts(boundedplusIntInt(x, intToRef(1)), intToRef(9))
   } else {
-    anon_3 := boolToRef(false)}
-  assert boolFromRef(inside) == boolFromRef(anon_3)
+    anon_4 := boolToRef(false)}
+  assert boolFromRef(inside) == boolFromRef(anon_4)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1198,13 +1202,13 @@ method upperEndInSpecification(xs: Ref, i: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(xs), List())
   requires isSubtype(typeOf(i), intType())
   requires boolFromRef((let anon_0 ==
-      ((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
-      0 ?
-        coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
-        intToRef(0))) in
+      (intToRef(0)) in
       (let anon_1 ==
-        (i) in
-        andBools(leInts(intToRef(0), anon_1), ltInts(anon_1, anon_0)))))
+        ((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+        0 ?
+          coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+          intToRef(0))) in
+        andBools(leInts(anon_0, i), ltInts(i, anon_1)))))
   ensures acc(sharedRoot().shared_p_size, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

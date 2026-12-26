@@ -58,10 +58,10 @@ method grow(src: Ref, n: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(src)
   assert arraySize(src) <= arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert 0 >= 0
   assert 0 <= arraySize(dst)
   assert arraySize(src) - 0 <= arraySize(dst) - 0
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..0] ++
     src.contents[0..][..arraySize(src) - 0] ++
@@ -118,12 +118,12 @@ method growOneShort(src: Ref, n: Ref) returns (v_ret_0: Ref)
     intFromRef(boundedminusIntInt(intToRef(arraySize(src)), intToRef(1)))
   assert intFromRef(boundedminusIntInt(intToRef(arraySize(src)), intToRef(1))) <=
     arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= arraySize(dst)
   assert intFromRef(boundedminusIntInt(intToRef(arraySize(src)), intToRef(1))) -
     intFromRef(intToRef(0)) <=
     arraySize(dst) - intFromRef(intToRef(0))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(0))] ++
     src.contents[intFromRef(intToRef(0))..][..intFromRef(boundedminusIntInt(intToRef(arraySize(src)),
@@ -217,10 +217,10 @@ method growBuffer(buffer: Ref, n: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(anon)
   assert arraySize(anon) <= arraySize(anon)
-  unfold acc(ByteArray_unique(buffer.bytes), write)
   assert 0 >= 0
   assert 0 <= arraySize(bigger)
   assert arraySize(anon) - 0 <= arraySize(bigger) - 0
+  unfold acc(ByteArray_unique(buffer.bytes), write)
   unfold acc(ByteArray_unique(bigger), write)
   bigger.contents := bigger.contents[..0] ++
     anon.contents[0..][..arraySize(anon) - 0] ++
@@ -273,11 +273,11 @@ method shiftWindow(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(2)) >= 0
   assert intFromRef(intToRef(2)) <= arraySize(src)
   assert arraySize(src) <= arraySize(src)
-  unfold acc(IntArray_unique(src), write)
   assert intFromRef(intToRef(1)) >= 0
   assert intFromRef(intToRef(1)) <= arraySize(dst)
   assert arraySize(src) - intFromRef(intToRef(2)) <=
     arraySize(dst) - intFromRef(intToRef(1))
+  unfold acc(IntArray_unique(src), write)
   unfold acc(IntArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(1))] ++
     src.contents[intFromRef(intToRef(2))..][..arraySize(src) -
@@ -379,10 +379,10 @@ method otherElementTypes(shorts: Ref, chars: Ref, longs: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(shorts)
   assert arraySize(shorts) <= arraySize(shorts)
-  unfold acc(ShortArray_unique(shorts), write)
   assert 0 >= 0
   assert 0 <= arraySize(target)
   assert arraySize(shorts) - 0 <= arraySize(target) - 0
+  unfold acc(ShortArray_unique(shorts), write)
   unfold acc(ShortArray_unique(target), write)
   target.contents := target.contents[..0] ++
     shorts.contents[0..][..arraySize(shorts) - 0] ++
@@ -403,10 +403,10 @@ method otherElementTypes(shorts: Ref, chars: Ref, longs: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(chars)
   assert arraySize(chars) <= arraySize(chars)
-  unfold acc(CharArray_unique(chars), write)
   assert 0 >= 0
   assert 0 <= arraySize(c)
   assert arraySize(chars) - 0 <= arraySize(c) - 0
+  unfold acc(CharArray_unique(chars), write)
   unfold acc(CharArray_unique(c), write)
   c.contents := c.contents[..0] ++
     chars.contents[0..][..arraySize(chars) - 0] ++
@@ -426,10 +426,10 @@ method otherElementTypes(shorts: Ref, chars: Ref, longs: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(longs)
   assert arraySize(longs) <= arraySize(longs)
-  unfold acc(LongArray_unique(longs), write)
   assert 0 >= 0
   assert 0 <= arraySize(l)
   assert arraySize(longs) - 0 <= arraySize(l) - 0
+  unfold acc(LongArray_unique(longs), write)
   unfold acc(LongArray_unique(l), write)
   l.contents := l.contents[..0] ++
     longs.contents[0..][..arraySize(longs) - 0] ++
@@ -473,12 +473,12 @@ method emptyAtEnd(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(arraySize(src))) <=
     intFromRef(intToRef(arraySize(src)))
   assert intFromRef(intToRef(arraySize(src))) <= arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(arraySize(dst))) >= 0
   assert intFromRef(intToRef(arraySize(dst))) <= arraySize(dst)
   assert intFromRef(intToRef(arraySize(src))) -
     intFromRef(intToRef(arraySize(src))) <=
     arraySize(dst) - intFromRef(intToRef(arraySize(dst)))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(arraySize(dst)))] ++
     src.contents[intFromRef(intToRef(arraySize(src)))..][..intFromRef(intToRef(arraySize(src))) -
@@ -513,11 +513,11 @@ method negativeStart(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(-1)) >= 0
   assert intFromRef(intToRef(-1)) <= intFromRef(intToRef(0))
   assert intFromRef(intToRef(0)) <= arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= arraySize(dst)
   assert intFromRef(intToRef(0)) - intFromRef(intToRef(-1)) <=
     arraySize(dst) - intFromRef(intToRef(0))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(0))] ++
     src.contents[intFromRef(intToRef(-1))..][..intFromRef(intToRef(0)) -
@@ -551,11 +551,11 @@ method reversedRange(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(1)) >= 0
   assert intFromRef(intToRef(1)) <= intFromRef(intToRef(0))
   assert intFromRef(intToRef(0)) <= arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= arraySize(dst)
   assert intFromRef(intToRef(0)) - intFromRef(intToRef(1)) <=
     arraySize(dst) - intFromRef(intToRef(0))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(0))] ++
     src.contents[intFromRef(intToRef(1))..][..intFromRef(intToRef(0)) -
@@ -591,12 +591,12 @@ method endPastSource(src: Ref, dst: Ref) returns (v_ret_0: Ref)
     intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1)))
   assert intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) <=
     arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= arraySize(dst)
   assert intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) -
     intFromRef(intToRef(0)) <=
     arraySize(dst) - intFromRef(intToRef(0))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(0))] ++
     src.contents[intFromRef(intToRef(0))..][..intFromRef(boundedplusIntInt(intToRef(arraySize(src)),
@@ -631,11 +631,11 @@ method negativeOffset(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= intFromRef(intToRef(0))
   assert intFromRef(intToRef(0)) <= arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(-1)) >= 0
   assert intFromRef(intToRef(-1)) <= arraySize(dst)
   assert intFromRef(intToRef(0)) - intFromRef(intToRef(0)) <=
     arraySize(dst) - intFromRef(intToRef(-1))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(-1))] ++
     src.contents[intFromRef(intToRef(0))..][..intFromRef(intToRef(0)) -
@@ -669,10 +669,10 @@ method pastDestination(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(src)
   assert arraySize(src) <= arraySize(src)
-  unfold acc(ByteArray_unique(src), write)
   assert intFromRef(intToRef(1)) >= 0
   assert intFromRef(intToRef(1)) <= arraySize(dst)
   assert arraySize(src) - 0 <= arraySize(dst) - intFromRef(intToRef(1))
+  unfold acc(ByteArray_unique(src), write)
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(1))] ++
     src.contents[0..][..arraySize(src) - 0] ++

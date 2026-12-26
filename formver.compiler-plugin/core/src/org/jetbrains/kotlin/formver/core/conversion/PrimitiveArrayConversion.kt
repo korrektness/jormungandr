@@ -73,14 +73,16 @@ private fun StmtConversionContext.primitiveArrayInitOperands(
 ): Pair<ExpEmbedding, LambdaExp> {
     val mapping = call.resolvedArgumentMapping
         ?: throw SnaktInternalException(call.source, "No resolved arguments for ${kind.classId} constructor.")
-    executionAudit.exempt(call)
     var sizeOperand: ExpEmbedding? = null
     var initializer: LambdaExp? = null
     for ((argument, parameter) in mapping) {
         when (parameter.name.asString()) {
-            "size" -> sizeOperand = convertArgumentOf(call, argument)
-            "init" -> initializer = convert(argument).ignoringMetaNodes() as? LambdaExp
-                ?: throw UnsupportedFeatureException(argument.source, "a primitive array initializer that is not a lambda")
+            "size" -> sizeOperand = evaluateOperands(listOf(operandOf(call, argument))).values.single()
+            "init" -> {
+                initializer = convert(argument).ignoringMetaNodes() as? LambdaExp
+                    ?: throw UnsupportedFeatureException(argument.source, "a primitive array initializer that is not a lambda")
+                executionAudit.evaluate(argument)
+            }
         }
     }
     val size = sizeOperand ?: throw SnaktInternalException(call.source, "Missing size operand for ${kind.classId} constructor.")

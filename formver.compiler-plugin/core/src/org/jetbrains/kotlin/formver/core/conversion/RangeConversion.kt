@@ -76,23 +76,6 @@ private fun compare(a: ExpEmbedding, aKind: IntegerKind, b: ExpEmbedding, bKind:
 }
 
 /**
- * Converts [operands] in order, unless [converted] holds them already, and passes their values to [body]. When one of them
- * has side effects, each is stored in a variable first, so each is evaluated once and in order however often [body] reads it.
- */
-private fun StmtConversionContext.withOperands(
-    operands: List<FirExpression>,
-    converted: List<ExpEmbedding> = operands.map { convert(it) },
-    body: (List<ExpEmbedding>) -> ExpEmbedding,
-): ExpEmbedding {
-    if (converted.all { it.isPure() }) return body(converted)
-    val declarations = operands.zip(converted).map { (operand, value) ->
-        if (operand is FirLiteralExpression) null else declareAnonVar(value.type, value)
-    }
-    val values = converted.zip(declarations) { value, declaration -> declaration?.variable ?: value }
-    return EvaluatedOperands(declarations.filterNotNull(), values).around(body)
-}
-
-/**
  * Converts `x in r` on a range literal `r` (see [rangeLiteral]) with an `Int` or `Long` element to comparisons with
  * its ends, evaluating the ends and then the element. Outside specifications and pure functions, the upper end may stay
  * unevaluated where [RangeTest.mayLeaveOutHigh] says so and the element is below the lower end. `x !in r` is the
@@ -100,30 +83,33 @@ private fun StmtConversionContext.withOperands(
  */
 fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbedding? {
     val (range, element) = call.integerRangeTest(session) ?: return null
-    executionAudit.consume(call.explicitReceiver)
-    executionAudit.exempt(call.explicitReceiver)
-    executionAudit.exempt(call)
+    val rangeCall = checkNotNull(call.explicitReceiver)
+    executionAudit.consume(rangeCall)
+    executionAudit.evaluate(rangeCall)
     fun isAboveLow(low: ExpEmbedding, x: ExpEmbedding) = compare(low, range.low.kind, x, element.kind, strict = false)
     fun isBelowHigh(x: ExpEmbedding, high: ExpEmbedding) = compare(x, element.kind, high, range.high.kind, strict = !range.inclusive)
 
-    val operands = listOf(range.low.expression, range.high.expression, element.expression)
-    val converted = operands.map { convert(it) }
-    val (lowValue, highValue, elementValue) = converted
-    val mayLeaveOutHigh = allowsOpaqueExpression && !highValue.isPure() && call.rangeTest(session)?.mayLeaveOutHigh == true
-    if (!mayLeaveOutHigh) return withOperands(operands, converted) { (low, high, x) ->
-        And(isAboveLow(low, x), isBelowHigh(x, high))
+    val low = operandOf(rangeCall, range.low.expression)
+    val high = operandOf(rangeCall, range.high.expression)
+    val x = operandOf(call, element.expression)
+    val mayLeaveOutHigh = allowsOpaqueExpression && !high.value.isPure() && call.rangeTest(session)?.mayLeaveOutHigh == true
+    if (!mayLeaveOutHigh) {
+        return evaluateInOrder(listOf(low, high, x)).around { (lowValue, highValue, elementValue) ->
+            And(isAboveLow(lowValue, elementValue), isBelowHigh(elementValue, highValue))
+        }
     }
-    return withOperands(listOf(range.low.expression, element.expression), listOf(lowValue, elementValue)) { (low, x) ->
+    val highValue = evaluateOperands(listOf(high)).values.single()
+    return evaluateInOrder(listOf(low, x)).around { (lowValue, elementValue) ->
         val boolean = buildType { boolean() }
-        val aboveLow = declareAnonVar(boolean, isAboveLow(low, x))
+        val aboveLow = declareAnonVar(boolean, isAboveLow(lowValue, elementValue))
         val evaluatesHigh = declareAnonVar(boolean, unconstrainedValue(boolean))
-        val high = declareAnonVar(highValue.type, highValue)
+        val upper = declareAnonVar(highValue.type, highValue)
         blockOf(
             aboveLow,
             evaluatesHigh,
             If(
                 Or(aboveLow.variable, evaluatesHigh.variable),
-                blockOf(high, And(aboveLow.variable, isBelowHigh(x, high.variable))), BooleanLit(false), boolean,
+                blockOf(upper, And(aboveLow.variable, isBelowHigh(elementValue, upper.variable))), BooleanLit(false), boolean,
             ),
         )
     }
@@ -141,33 +127,22 @@ private fun FirFunctionCall.integerRangeTest(session: FirSession): Pair<RangeLit
 internal fun ProgramConversionContext.convertsRangeMembership(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): Boolean =
     !symbol.hasUserModel(session) && call.integerRangeTest(session) != null
 
-/** How a coercion function evaluates its operands and compares two of them with `<`, and its result [type]. */
-private class Coercion(
-    private val type: TypeEmbedding,
-    val withOperands: (List<FirExpression>, (List<ExpEmbedding>) -> ExpEmbedding) -> ExpEmbedding,
-    val less: (ExpEmbedding, ExpEmbedding) -> ExpEmbedding,
-) {
+/** How a coercion function compares two of its operands with `<`, and its result [type]. */
+private class Coercion(private val type: TypeEmbedding, val less: (ExpEmbedding, ExpEmbedding) -> ExpEmbedding) {
     fun atLeast(value: ExpEmbedding, min: ExpEmbedding) = If(less(value, min), min, value, type)
     fun atMost(value: ExpEmbedding, max: ExpEmbedding) = If(less(max, value), max, value, type)
 }
 
-private fun StmtConversionContext.integerCoercion(call: FirFunctionCall, receiver: FirExpression, bounds: List<FirExpression>): Coercion? {
+private fun integerCoercion(receiver: FirExpression, bounds: List<FirExpression>): Coercion? {
     val kind = receiver.integerKind() ?: return null
     if (bounds.any { it.integerKind() != kind }) return null
-    return Coercion(buildType { existing(kind.pretype) }, { operands, body ->
-        executionAudit.exempt(call)
-        withOperands(operands, body = body)
-    }) { a, b ->
-        compare(a, kind, b, kind, strict = true)
-    }
+    return Coercion(buildType { existing(kind.pretype) }) { a, b -> compare(a, kind, b, kind, strict = true) }
 }
 
-private fun StmtConversionContext.floatingCoercion(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): Coercion? {
+private fun StmtConversionContext.floatingCoercion(symbol: FirFunctionSymbol<*>): Coercion? {
     val declared = symbol.resolvedReceiverType ?: return null
     val less = floatingLess(declared) ?: return null
-    return Coercion(
-        embedType(declared), { operands, body -> evaluateInOrder(operands.map { operandOf(call, it) }).around(body) }, less,
-    )
+    return Coercion(embedType(declared), less)
 }
 
 private fun literalsInOrder(min: FirExpression, max: FirExpression): Boolean {
@@ -188,17 +163,18 @@ fun StmtConversionContext.convertCoercion(call: FirFunctionCall): ExpEmbedding? 
     if (id.packageName != rangesPackage || id.classId != null) return null
     val receiver = call.explicitReceiver ?: return null
     val bounds = call.parameterArguments(symbol)
-    val coercion = integerCoercion(call, receiver, bounds.map { (_, bound) -> bound }) ?: floatingCoercion(call, symbol) ?: return null
+    val coercion = integerCoercion(receiver, bounds.map { (_, bound) -> bound }) ?: floatingCoercion(symbol) ?: return null
     val operands = listOf(receiver) + bounds.map { (_, bound) -> bound }
+    fun evaluated(body: (List<ExpEmbedding>) -> ExpEmbedding) = evaluateInOrder(operands.map { operandOf(call, it) }).around(body)
     return when (id.callableName.asString()) {
-        "coerceAtLeast" -> if (bounds.size != 1) null else coercion.withOperands(operands) { (value, min) -> coercion.atLeast(value, min) }
-        "coerceAtMost" -> if (bounds.size != 1) null else coercion.withOperands(operands) { (value, max) -> coercion.atMost(value, max) }
+        "coerceAtLeast" -> if (bounds.size != 1) null else evaluated { (value, min) -> coercion.atLeast(value, min) }
+        "coerceAtMost" -> if (bounds.size != 1) null else evaluated { (value, max) -> coercion.atMost(value, max) }
         "coerceIn" -> {
             if (bounds.size != 2) return null
             val minimumFirst = bounds.first().first == symbol.valueParameterSymbols.first()
             val (firstBound, secondBound) = bounds
             val (minBound, maxBound) = boundOrder(firstBound.second, secondBound.second, minimumFirst)
-            coercion.withOperands(operands) { (value, first, second) ->
+            evaluated { (value, first, second) ->
                 val (min, max) = boundOrder(first, second, minimumFirst)
                 val clamped = coercion.atMost(coercion.atLeast(value, min), max)
                 if (literalsInOrder(minBound, maxBound)) clamped

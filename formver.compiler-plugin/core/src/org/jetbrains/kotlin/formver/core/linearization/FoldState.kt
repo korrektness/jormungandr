@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.formver.core.purity.conversionOwnershipPath
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
-import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PathStep
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NestedPredicates
@@ -45,13 +44,13 @@ data class DenotedObject(val path: OwnedPath, val point: Int)
 
 /**
  * The owned path this expression reads, or `null` when it is not a variable followed by reads of `@Unique` properties.
- * A `StringBuilder` update returns its receiver, so it reads its receiver's path, an [PrimitiveArrayInit] reads its array's,
+ * An [Invocation] that returns an operand reads that operand's path. A [PrimitiveArrayInit] reads its array's path,
  * and an [InlineCall] whose callee returns `@Unique` reads its return variable.
  */
 fun ExpEmbedding.ownedPath(): OwnedPath? = when (val exp = ignoringCastsAndMetaNodes()) {
     is VariableEmbedding -> if (exp.viewSource != null) exp.viewOf else OwnedPath(exp)
-    is StringBuilderUpdate -> exp.builder.ownedPath()
-    is ArrayBulkUpdate -> if (exp.kind == ArrayBulk.CopyInto) exp.destination.ownedPath() else exp.result?.ownedPath()
+    is Invocation -> exp.returned?.ownedPath()
+    is ArrayCopy -> exp.result.ownedPath()
     is PrimitiveArrayInit -> exp.array.ownedPath()
     is CollectionListAllocation -> exp.result.ownedPath()
     is UnconstrainedOwnedValue -> exp.result.ownedPath()
@@ -59,7 +58,7 @@ fun ExpEmbedding.ownedPath(): OwnedPath? = when (val exp = ignoringCastsAndMetaN
     is PrimitiveFieldAccess -> if (exp.field.isUnique) exp.inner.ownedPath()?.plus(exp.field) else null
     is FieldAccess -> if (exp.field.isUnique) exp.receiver.ownedPath()?.plus(exp.field) else null
     is UniqueValAccess -> exp.receiver.ownedPath()?.plus(exp.step)
-    is FunctionCall, is RepresentationObserverCall, is Invocation, is PureCallbackApplication,
+    is FunctionCall, is RepresentationObserverCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
     is Assign, is BindOwnedField -> null
     is ForgetNode, is PlainNode -> null

@@ -87,6 +87,35 @@ sealed interface InvocationTarget {
         val markedHolder: FirPropertySymbol? = null,
         val mayThrow: Boolean = false,
     ) : Write
+
+    /**
+     * An append of the second operand, a `Char` or a `String`, to the `StringBuilder` that is the first one, or with no second
+     * operand a removal of every character. The builder is also the result. Only an owned builder tracks the update of its
+     * contents: [receiverOwned] says whether the uniqueness checker finds it `Unique` before the update.
+     */
+    data class BuilderWrite(val receiverOwned: Boolean) : InvocationTarget
+
+    /**
+     * `fill` when [fills], else `copyInto`, on the array that is the first operand. The other operands are the arguments that
+     * [parameters] names, in source order; the linearization supplies omitted bounds. `copyInto` returns its destination.
+     * [primitive] is the class of a primitive array and `null` for `Array<T>`. A read of an array that is not owned gives
+     * unknown elements, and a write to one is dropped: [arrayOwned] says whether the first operand is owned and
+     * [destinationOwned] whether the destination of `copyInto` is. [arrayHeld] says that the first operand is a held array.
+     * [mayThrow] says that the array written to may have a component type that excludes a value written.
+     */
+    data class ArrayBulkWrite(
+        val fills: Boolean,
+        val parameters: List<String>,
+        val primitive: PrimitiveArrayEmbedding?,
+        val arrayOwned: Boolean,
+        val destinationOwned: Boolean,
+        val arrayHeld: Boolean,
+        val mayThrow: Boolean,
+    ) : InvocationTarget {
+        /** The operand among [operands] that is the argument for [parameter], or `null` when the call omits it. */
+        fun argument(operands: List<InvocationOperand>, parameter: String): ExpEmbedding? =
+            parameters.indexOf(parameter).takeIf { it >= 0 }?.let { operands[1 + it].value }
+    }
 }
 
 /** What a callee may do with the argument that it takes for this formal parameter. */
@@ -114,6 +143,15 @@ data class Invocation(
     override val type: TypeEmbedding,
     val exit: ExpEmbedding? = null,
 ) : CallNode {
+    /** The operand that is also the result, or `null` where the result is none of them. */
+    val returned: ExpEmbedding?
+        get() = when (target) {
+            is InvocationTarget.BuilderWrite -> operands.first().value
+            is InvocationTarget.ArrayBulkWrite -> target.argument(operands, "destination")
+            InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Unmodelled,
+            is InvocationTarget.Write -> null
+        }
+
     override fun children(): Sequence<ExpEmbedding> = operands.asSequence().map { it.value }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitInvocation(this)
 }

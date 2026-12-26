@@ -561,7 +561,7 @@ internal fun Invocation.rejectReassignedReceiver(source: KtSourceElement?) {
             is Invocation -> node.propertyWrite()?.let { node.operands.first().value.ownedPath()?.plus(it.field) }?.let {
                 it.root.name == written.root.name && written.fields.take(it.fields.size) == it.fields
             } == true
-            is BindOwnedField, is ArrayBulkUpdate, is StringBuilderUpdate -> false
+            is BindOwnedField -> false
             is FunctionCall, is RepresentationObserverCall, is InlineCall,
             is PureCallbackApplication, is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
             is ForgetNode, is PlainNode -> false

@@ -97,11 +97,11 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
   assert intFromRef(split) <= intFromRef(intToRef(referenceArraySize(src)))
   assert intFromRef(intToRef(referenceArraySize(src))) <=
     referenceArraySize(src)
-  unfold acc(Array_unique(src), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= referenceArraySize(dst)
   assert intFromRef(intToRef(referenceArraySize(src))) - intFromRef(split) <=
     referenceArraySize(dst) - intFromRef(intToRef(0))
+  unfold acc(Array_unique(src), write)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..intFromRef(intToRef(0))] ++
     src.referenceContents[intFromRef(split)..][..intFromRef(intToRef(referenceArraySize(src))) -
@@ -113,7 +113,6 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= intFromRef(split)
   assert intFromRef(split) <= referenceArraySize(src)
-  unfold acc(Array_unique(src), write)
   assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)), split)) >=
     0
   assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)), split)) <=
@@ -121,6 +120,7 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
   assert intFromRef(split) - intFromRef(intToRef(0)) <=
     referenceArraySize(dst) -
     intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)), split))
+  unfold acc(Array_unique(src), write)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)),
     split))] ++
@@ -242,10 +242,10 @@ method copyDefaults(src: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= referenceArraySize(src)
   assert referenceArraySize(src) <= referenceArraySize(src)
-  unfold acc(Array_unique(src), write)
   assert 0 >= 0
   assert 0 <= referenceArraySize(dst)
   assert referenceArraySize(src) - 0 <= referenceArraySize(dst) - 0
+  unfold acc(Array_unique(src), write)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..0] ++
     src.referenceContents[0..][..referenceArraySize(src) - 0] ++
@@ -326,10 +326,10 @@ method nestedCopy(first: Ref, second: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= referenceArraySize(second)
   assert referenceArraySize(second) <= referenceArraySize(second)
-  unfold acc(Array_unique(second), write)
   assert 0 >= 0
   assert 0 <= referenceArraySize(dst)
   assert referenceArraySize(second) - 0 <= referenceArraySize(dst) - 0
+  unfold acc(Array_unique(second), write)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..0] ++
     second.referenceContents[0..][..referenceArraySize(second) - 0] ++
@@ -339,10 +339,10 @@ method nestedCopy(first: Ref, second: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= referenceArraySize(first)
   assert referenceArraySize(first) <= referenceArraySize(first)
-  unfold acc(Array_unique(first), write)
   assert 0 >= 0
   assert 0 <= referenceArraySize(dst)
   assert referenceArraySize(first) - 0 <= referenceArraySize(dst) - 0
+  unfold acc(Array_unique(first), write)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..0] ++
     first.referenceContents[0..][..referenceArraySize(first) - 0] ++
@@ -385,10 +385,10 @@ method copyPastEnd(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= referenceArraySize(src)
   assert referenceArraySize(src) <= referenceArraySize(src)
-  unfold acc(Array_unique(src), write)
   assert 0 >= 0
   assert 0 <= referenceArraySize(dst)
   assert referenceArraySize(src) - 0 <= referenceArraySize(dst) - 0
+  unfold acc(Array_unique(src), write)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..0] ++
     src.referenceContents[0..][..referenceArraySize(src) - 0] ++

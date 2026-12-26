@@ -263,6 +263,6 @@ internal fun StmtConversionContext.convertOwnerMarkQuery(call: FirFunctionCall, 
     val function = symbol as? FirFunctionSymbol<*> ?: return null
     val kind = OwnerMarkQuery.Kind.entries.firstOrNull { function.isFormverFunctionNamed(it.functionName) } ?: return null
     typeResolver.sharedColumns.marks.use()
-    executionAudit.exempt(call)
-    return OwnerMarkQuery(convert(call.arguments.single()), kind)
+    return evaluateOperands(listOf(operand(call.arguments.single(), expected = null)))
+        .around { (subject) -> OwnerMarkQuery(subject, kind) }
 }

@@ -98,7 +98,10 @@ For an `==` whose `equals` is neither value nor identity equality, `conversion/I
 operands and gives up those that the callee may keep; the comparison follows it. `conversion/Invocation.kt::runImplicitCall` is an
 `equals` that SnaKt does not know, or the `toString` calls of a concatenation.
 A store to a backing field or an array element is an `Invocation` too, from `writeProperty` and `writeElement` in
-`embeddings/expression/Invocation.kt`. A custom setter is called as a method.
+`embeddings/expression/Invocation.kt`. `StringBuilder.append` and `clear` are invocations that return their receiver.
+`fill` and `copyInto` on an array are invocations too, and `copyInto` returns its destination. `copyOf` and `copyOfRange`
+are the allocation `embeddings/expression/ArrayCopy.kt`.
+A custom setter is called as a method.
 `conversion/Effects.kt` gives the evidence with which an `Invocation`, a property access or an exceptional exit keeps the
 facts about shared objects. A `changes` clause keeps more of them, in `linearization/CallChanges.kt`.
 `linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a

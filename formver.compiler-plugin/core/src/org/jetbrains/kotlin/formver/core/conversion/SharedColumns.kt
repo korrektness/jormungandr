@@ -43,7 +43,9 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveFieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayBulkUpdate
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayCopy
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Invocation
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationTarget
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.AnyTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -236,10 +238,15 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
             is PrimitiveArrayGet -> if (!node.receiverOwned) recordElements(ElementColumn(node.kind, node.held), node.type)
             is ArrayIndexOf -> if (!node.receiverOwned)
                 recordElements(ElementColumn(node.arrayClass, held = false), node.elementType)
-            is ArrayBulkUpdate -> if (!node.arrayOwned && node.arrayHeld)
-                elementTypes.getOrPut(ElementColumn(node.primitive, held = true)) { linkedSetOf() }
+            is ArrayCopy -> if (!node.arrayOwned && node.arrayHeld) recordHeldColumn(node.primitive)
+            is Invocation -> (node.target as? InvocationTarget.ArrayBulkWrite)
+                ?.takeIf { !it.arrayOwned && it.arrayHeld }?.let { recordHeldColumn(it.primitive) }
             else -> {}
         }
+    }
+
+    private fun recordHeldColumn(arrayClass: PrimitiveArrayEmbedding?) {
+        elementTypes.getOrPut(ElementColumn(arrayClass, held = true)) { linkedSetOf() }
     }
 
     private fun recordElements(elements: ElementColumn, type: TypeEmbedding) {

@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.common.hasUserModel
-import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -155,19 +154,18 @@ private fun FirExpression.indicesProgression(): IntProgressionCall? {
  */
 fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbedding = withNewScope {
     val progression = forLoop.progression
-    fun account(call: FirElement?) {
+    fun accountReceiver(call: FirExpression): FirExpression {
+        val receiver = checkNotNull((call as FirFunctionCall).explicitReceiver)
         executionAudit.consume(call)
-        executionAudit.exempt(call)
+        executionAudit.consume(receiver)
+        executionAudit.evaluate(receiver)
+        return receiver
     }
     executionAudit.consume(forLoop.loop)
-    account(forLoop.iteratorCall)
-    val range = forLoop.iteratorCall.explicitReceiver
-    account(range)
-    if (progression.step != null) account((range as FirFunctionCall).explicitReceiver)
-    for (iteratorOperation in listOf(forLoop.loop.condition, forLoop.variable.initializer)) {
-        account(iteratorOperation)
-        account((iteratorOperation as? FirFunctionCall)?.explicitReceiver)
-    }
+    val range = accountReceiver(forLoop.iteratorCall)
+    val boundsAccess = if (progression.step == null) range else accountReceiver(range)
+    accountReceiver(forLoop.loop.condition)
+    accountReceiver(checkNotNull(forLoop.variable.initializer))
     val prelude = mutableListOf<ExpEmbedding>()
     // The bounds and the step are evaluated once, before the loop.
     fun stored(value: ExpEmbedding): ExpEmbedding {
@@ -175,18 +173,21 @@ fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbeddi
         prelude.add(declaration)
         return declaration.variable
     }
-    fun evaluatedOnce(exp: FirExpression): ExpEmbedding = if (exp is FirLiteralExpression) convert(exp) else stored(convert(exp))
+    fun operandValue(access: FirExpression, exp: FirExpression): ExpEmbedding =
+        evaluateOperands(listOf(operandOf(access, exp))).also { prelude.addAll(it.declarations) }.values.single()
+    fun evaluatedOnce(access: FirExpression, exp: FirExpression): ExpEmbedding =
+        operandValue(access, exp).let { if (exp is FirLiteralExpression) it else stored(it) }
     fun boundValue(bound: ProgressionBound): ExpEmbedding = when (bound) {
-        is ProgressionBound.Written -> evaluatedOnce(bound.expression)
+        is ProgressionBound.Written -> evaluatedOnce(boundsAccess, bound.expression)
         ProgressionBound.Zero -> IntLit(0)
         is ProgressionBound.SizeOf -> stored(
-            ClassPropertyAccess(convertDereferenced(bound.receiver), bound.property.property, buildType { int() }).getValue(this)
+            ClassPropertyAccess(operandValue(boundsAccess, bound.receiver), bound.property.property, buildType { int() }).getValue(this)
         )
     }
 
     val first = boundValue(progression.first)
     val bound = boundValue(progression.bound)
-    val step = progression.step?.let { evaluatedOnce(it) }
+    val step = progression.step?.let { evaluatedOnce(range, it) }
     // `step` throws on a step that is not positive.
     val positiveLiteralStep = ((progression.step as? FirLiteralExpression)?.value as? Long)?.let { it > 0 } == true
     if (step != null && !positiveLiteralStep) {

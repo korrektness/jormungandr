@@ -103,7 +103,8 @@ class DebugTreeViewVisitor(private val nameResolver: NameResolver) : DefaultingE
                 " := ",
                 e.operands.last().value.tree(),
             )
-            InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.ElementWrite -> NamedBranchingNode(
+            InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.ElementWrite,
+            is InvocationTarget.BuilderWrite, is InvocationTarget.ArrayBulkWrite -> NamedBranchingNode(
                 "Invocation",
                 e.operands.map { it.value.tree().withDesignation(it.mode.name) },
             )

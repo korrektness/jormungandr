@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBulk): ExpEmbedding {
     val receiver = call.extensionReceiver!!
@@ -42,7 +44,6 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     }
     if (kind == ArrayBulk.Fill) warnIfUntrackedElementWrite(call, receiver, primitive, receiverOwned)
     val copies = kind == ArrayBulk.CopyOf || kind == ArrayBulk.CopyOfRange
-    val result = if (copies) freshAnonVar(embedType(call)) else null
     val padsWithNull = kind == ArrayBulk.CopyOf && primitive == null && mapping.isNotEmpty()
     val elementType = if (padsWithNull) receiver.resolvedType.readElementType()?.let(::embedType) else null
     val mayThrow = primitive == null && when (kind) {
@@ -51,11 +52,25 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
         ArrayBulk.CopyOf, ArrayBulk.CopyOfRange -> false
     }
     val exit = if (mayThrow) arrayStoreExit(if (kind == ArrayBulk.Fill) throwEffect else Effect.Unknown) else null
-    executionAudit.exempt(call)
-    return WithPosition(ArrayBulkUpdate(kind, convertArgumentOf(call, receiver), mapping.map { (argument, parameter) ->
-        parameter.name.asString() to convertArgumentOf(call, argument)
-    }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver),
-        elementType?.takeUnless { it.isNullable }, mayThrow, exit), checkNotNull(call.source))
+    val parameters = mapping.values.map { it.name.asString() }
+    val bulk = evaluateOperands((listOf(receiver) + mapping.keys).map { operandOf(call, it) }).around { values ->
+        val arguments = values.drop(1)
+        if (copies) ArrayCopy(
+            values.first(), parameters.zip(arguments), primitive, freshAnonVar(embedType(call)), receiverOwned, isHeld(receiver),
+            elementType?.takeUnless { it.isNullable },
+        ) else Invocation(
+            InvocationTarget.ArrayBulkWrite(
+                kind == ArrayBulk.Fill, parameters, primitive, receiverOwned, destinationOwned, isHeld(receiver), mayThrow,
+            ),
+            listOf(InvocationOperand(values.first(), OperandMode.Read)) + parameters.zip(arguments) { parameter, value ->
+                val kept = kind == ArrayBulk.Fill && parameter == "element"
+                InvocationOperand(value, if (kept) OperandMode.MayKeep else OperandMode.Read)
+            },
+            if (kind == ArrayBulk.CopyInto) arguments[parameters.indexOf("destination")].type else buildType { unit() },
+            exit,
+        )
+    }
+    return WithPosition(bulk, checkNotNull(call.source))
 }
 
 /** The static type of an element read from an array of this type, or `null` when a projection hides it. */
@@ -69,8 +84,8 @@ fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccess
     val receiver = access.extensionReceiver ?: return null
     if (receiver.resolvedType.classId != GenericArrayEmbedding.classId ||
         access.toResolvedCallableSymbol()?.callableId != CallableId(FqName("kotlin.collections"), Name.identifier("lastIndex"))) return null
-    executionAudit.exempt(access)
-    return OperatorExpEmbeddings.SubIntInt(GenericArraySize(convertArgumentOf(access, receiver)), IntLit(1))
+    return evaluateOperands(listOf(operandOf(access, receiver)))
+        .around { (array) -> OperatorExpEmbeddings.SubIntInt(GenericArraySize(array), IntLit(1)) }
 }
 
 fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall): ExpEmbedding {
@@ -94,14 +109,16 @@ internal fun StmtConversionContext.isHeld(receiver: FirExpression): Boolean = re
 
 /** Factory arguments are evaluated once, before allocation and its initialization facts. */
 fun StmtConversionContext.convertGenericArrayFactory(call: FirFunctionCall): ExpEmbedding {
-    executionAudit.exempt(call)
     val size = freshAnonVar(IntLit(0).type)
+    val requested = evaluateOperands(call.argumentList.arguments.map { operandOf(call, it) })
     val array = freshAnonVar(embedType(call))
-    return blockOf(
-        Declare(size, call.argumentList.arguments.singleOrNull()?.let { convertArgumentOf(call, it) } ?: IntLit(0)),
-        Assert(OperatorExpEmbeddings.GeIntInt(size, IntLit(0))),
-        CollectionListAllocation(array, OperatorExpEmbeddings.And(
-            EqCmp(GenericArraySize(array), size), GenericArrayAllNull(array),
-        )),
-    )
+    return requested.around { values ->
+        blockOf(
+            Declare(size, values.singleOrNull() ?: IntLit(0)),
+            Assert(OperatorExpEmbeddings.GeIntInt(size, IntLit(0))),
+            CollectionListAllocation(array, OperatorExpEmbeddings.And(
+                EqCmp(GenericArraySize(array), size), GenericArrayAllNull(array),
+            )),
+        )
+    }
 }

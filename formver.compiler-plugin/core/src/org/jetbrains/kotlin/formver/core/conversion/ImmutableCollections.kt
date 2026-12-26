@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.asPosition
+import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
 import org.jetbrains.kotlin.formver.type.plugin.collectTails
 import org.jetbrains.kotlin.formver.type.plugin.removeCast
@@ -135,11 +136,13 @@ internal fun StmtConversionContext.convertImmutableMember(
     val map = isMap(receiver.resolvedType)
     if (call == null || function == null || !hasCollectionIterationModels(map)) return null
     if (call.resolvedArgumentMapping?.values?.map { it.symbol }.orEmpty() != function.valueParameterSymbols) return null
-    executionAudit.exempt(call)
-    val immutable = declareAnonVar(embedType(receiver), convert(receiver))
+    val operands = evaluateOperands(
+        listOf(operandOf(call, receiver)) + call.contextAndExplicitArguments.map { operandOf(call, it) },
+    )
+    val immutable = declareAnonVar(embedType(receiver), operands.values.first())
     val copy = freshAnonVar(embedType(receiver))
-    val arguments = evaluateOperands(call.arguments.map { operandOf(call, it) })
     return Block {
+        addAll(operands.declarations)
         add(immutable)
         add(Declare(copy, unconstrainedOwnedValue(copy.type), targetOwned = true))
         addAll(assumeSameContents(copy, immutable.variable, map, access.source))
@@ -155,6 +158,6 @@ internal fun StmtConversionContext.convertImmutableMember(
             add(elements)
             add(assumeElementType(elements.variable, embedType(element)))
         }
-        add(arguments.around { args -> insertCallAt(call, embedAnyFunction(function), listOf(copy) + args, returnType) })
+        add(insertCallAt(call, embedAnyFunction(function), listOf(copy) + operands.values.drop(1), returnType))
     }
 }

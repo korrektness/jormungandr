@@ -93,10 +93,10 @@ method insertCell(node: Ref, par_index: Ref, cell: Ref)
   assert 0 >= 0
   assert 0 <= intFromRef(par_index)
   assert intFromRef(par_index) <= referenceArraySize(l0_buffer)
-  inhale |anon_5| == referenceArraySize(l0_buffer)
   assert 0 >= 0
   assert 0 <= referenceArraySize(grown)
   assert intFromRef(par_index) - 0 <= referenceArraySize(grown) - 0
+  inhale |anon_5| == referenceArraySize(l0_buffer)
   unfold acc(Array_unique(grown), write)
   grown.referenceContents := grown.referenceContents[..0] ++
     anon_5[0..][..intFromRef(par_index) - 0] ++
@@ -107,7 +107,6 @@ method insertCell(node: Ref, par_index: Ref, cell: Ref)
     intFromRef(intToRef(referenceArraySize(l0_buffer)))
   assert intFromRef(intToRef(referenceArraySize(l0_buffer))) <=
     referenceArraySize(l0_buffer)
-  inhale |anon_6| == referenceArraySize(l0_buffer)
   assert intFromRef(boundedplusIntInt(par_index, intToRef(1))) >= 0
   assert intFromRef(boundedplusIntInt(par_index, intToRef(1))) <=
     referenceArraySize(grown)
@@ -115,6 +114,7 @@ method insertCell(node: Ref, par_index: Ref, cell: Ref)
     intFromRef(par_index) <=
     referenceArraySize(grown) -
     intFromRef(boundedplusIntInt(par_index, intToRef(1)))
+  inhale |anon_6| == referenceArraySize(l0_buffer)
   unfold acc(Array_unique(grown), write)
   grown.referenceContents := grown.referenceContents[..intFromRef(boundedplusIntInt(par_index,
     intToRef(1)))] ++
@@ -174,14 +174,14 @@ method copyKeepsOtherSlots(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(src)
   assert arraySize(src) <= arraySize(src)
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= arraySize(dst)
+  assert arraySize(src) - 0 <= arraySize(dst) - intFromRef(intToRef(1))
   inhale |anon_0| == arraySize(src)
   inhale (forall anon_1: Int ::
       { anon_0[anon_1] }
       0 <= anon_1 && anon_1 < arraySize(src) ==>
       anon_0[anon_1] >= -128 && anon_0[anon_1] <= 127)
-  assert intFromRef(intToRef(1)) >= 0
-  assert intFromRef(intToRef(1)) <= arraySize(dst)
-  assert arraySize(src) - 0 <= arraySize(dst) - intFromRef(intToRef(1))
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(1))] ++
     anon_0[0..][..arraySize(src) - 0] ++
@@ -218,14 +218,14 @@ method copiedElementsDiffer(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(src)
   assert arraySize(src) <= arraySize(src)
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= arraySize(dst)
+  assert arraySize(src) - 0 <= arraySize(dst) - intFromRef(intToRef(1))
   inhale |anon_0| == arraySize(src)
   inhale (forall anon_1: Int ::
       { anon_0[anon_1] }
       0 <= anon_1 && anon_1 < arraySize(src) ==>
       anon_0[anon_1] >= -128 && anon_0[anon_1] <= 127)
-  assert intFromRef(intToRef(1)) >= 0
-  assert intFromRef(intToRef(1)) <= arraySize(dst)
-  assert arraySize(src) - 0 <= arraySize(dst) - intFromRef(intToRef(1))
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..intFromRef(intToRef(1))] ++
     anon_0[0..][..arraySize(src) - 0] ++
@@ -406,10 +406,10 @@ method sharedDestination(src: Ref, dst: Ref, value: Ref)
   assert 0 >= 0
   assert 0 <= referenceArraySize(src)
   assert referenceArraySize(src) <= referenceArraySize(src)
-  unfold acc(Array_unique(src), write)
   assert 0 >= 0
   assert 0 <= referenceArraySize(dst)
   assert referenceArraySize(src) - 0 <= referenceArraySize(dst) - 0
+  unfold acc(Array_unique(src), write)
   fold acc(Array_unique(src), write)
   l0_result := dst
   assert 0 >= 0
@@ -521,12 +521,12 @@ method copyPastSource(src: Ref, dst: Ref) returns (v_ret_0: Ref)
     intFromRef(boundedplusIntInt(intToRef(referenceArraySize(src)), intToRef(1)))
   assert intFromRef(boundedplusIntInt(intToRef(referenceArraySize(src)), intToRef(1))) <=
     referenceArraySize(src)
-  inhale |anon| == referenceArraySize(src)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= referenceArraySize(dst)
   assert intFromRef(boundedplusIntInt(intToRef(referenceArraySize(src)), intToRef(1))) -
     intFromRef(intToRef(0)) <=
     referenceArraySize(dst) - intFromRef(intToRef(0))
+  inhale |anon| == referenceArraySize(src)
   unfold acc(Array_unique(dst), write)
   dst.referenceContents := dst.referenceContents[..intFromRef(intToRef(0))] ++
     anon[intFromRef(intToRef(0))..][..intFromRef(boundedplusIntInt(intToRef(referenceArraySize(src)),
@@ -655,14 +655,14 @@ method earlyReturnSource(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(anon_0)
   assert arraySize(anon_0) <= arraySize(anon_0)
+  assert 0 >= 0
+  assert 0 <= arraySize(dst)
+  assert arraySize(anon_0) - 0 <= arraySize(dst) - 0
   inhale |anon_2| == arraySize(anon_0)
   inhale (forall anon_3: Int ::
       { anon_2[anon_3] }
       0 <= anon_3 && anon_3 < arraySize(anon_0) ==>
       anon_2[anon_3] >= -128 && anon_2[anon_3] <= 127)
-  assert 0 >= 0
-  assert 0 <= arraySize(dst)
-  assert arraySize(anon_0) - 0 <= arraySize(dst) - 0
   unfold acc(ByteArray_unique(dst), write)
   dst.contents := dst.contents[..0] ++ anon_2[0..][..arraySize(anon_0) - 0] ++
     dst.contents[0 + (arraySize(anon_0) - 0)..]
@@ -707,6 +707,9 @@ method copyOutAndIn(src: Ref, own: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(src)
   assert arraySize(src) <= arraySize(src)
+  assert 0 >= 0
+  assert 0 <= arraySize(own)
+  assert arraySize(src) - 0 <= arraySize(own) - 0
   inhale |anon_0| == |els(sharedRoot().sharedByteArrayElements, src)| &&
     (forall anon_1: Int ::
       { anon_0[anon_1] }
@@ -716,9 +719,6 @@ method copyOutAndIn(src: Ref, own: Ref, dst: Ref) returns (v_ret_0: Ref)
       anon_0[anon_1] ==
       byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, src)[anon_1],
       byteType())))
-  assert 0 >= 0
-  assert 0 <= arraySize(own)
-  assert arraySize(src) - 0 <= arraySize(own) - 0
   unfold acc(ByteArray_unique(own), write)
   own.contents := own.contents[..0] ++ anon_0[0..][..arraySize(src) - 0] ++
     own.contents[0 + (arraySize(src) - 0)..]
@@ -726,10 +726,10 @@ method copyOutAndIn(src: Ref, own: Ref, dst: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 <= arraySize(own)
   assert arraySize(own) <= arraySize(own)
-  unfold acc(ByteArray_unique(own), write)
   assert 0 >= 0
   assert 0 <= arraySize(dst)
   assert arraySize(own) - 0 <= arraySize(dst) - 0
+  unfold acc(ByteArray_unique(own), write)
   inhale |anon_2| == |own.contents| &&
     (forall anon_3: Int ::
       { anon_2[anon_3] }

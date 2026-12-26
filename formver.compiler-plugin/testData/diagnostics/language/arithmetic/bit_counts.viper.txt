@@ -1410,11 +1410,11 @@ method withEntry(bitmap: Ref, p: Ref, entries: Ref, value: Ref)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= intFromRef(l2_index)
   assert intFromRef(l2_index) <= arraySize(entries)
-  unfold acc(IntArray_unique(entries), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= arraySize(grown)
   assert intFromRef(l2_index) - intFromRef(intToRef(0)) <=
     arraySize(grown) - intFromRef(intToRef(0))
+  unfold acc(IntArray_unique(entries), write)
   unfold acc(IntArray_unique(grown), write)
   grown.contents := grown.contents[..intFromRef(intToRef(0))] ++
     entries.contents[intFromRef(intToRef(0))..][..intFromRef(l2_index) -
@@ -1426,12 +1426,12 @@ method withEntry(bitmap: Ref, p: Ref, entries: Ref, value: Ref)
   assert intFromRef(l2_index) >= 0
   assert intFromRef(l2_index) <= intFromRef(intToRef(arraySize(entries)))
   assert intFromRef(intToRef(arraySize(entries))) <= arraySize(entries)
-  unfold acc(IntArray_unique(entries), write)
   assert intFromRef(boundedplusIntInt(l2_index, intToRef(1))) >= 0
   assert intFromRef(boundedplusIntInt(l2_index, intToRef(1))) <=
     arraySize(grown)
   assert intFromRef(intToRef(arraySize(entries))) - intFromRef(l2_index) <=
     arraySize(grown) - intFromRef(boundedplusIntInt(l2_index, intToRef(1)))
+  unfold acc(IntArray_unique(entries), write)
   unfold acc(IntArray_unique(grown), write)
   grown.contents := grown.contents[..intFromRef(boundedplusIntInt(l2_index,
     intToRef(1)))] ++

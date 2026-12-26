@@ -361,12 +361,12 @@ method copy(this: Ref) returns (v_ret_0: Ref)
     intFromRef(intToRef(referenceArraySize(anon_5)))
   assert intFromRef(intToRef(referenceArraySize(anon_5))) <=
     referenceArraySize(anon_4)
-  unfold acc(Array_unique(this.elementData), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= referenceArraySize(fresh)
   assert intFromRef(intToRef(referenceArraySize(anon_5))) -
     intFromRef(intToRef(0)) <=
     referenceArraySize(fresh) - intFromRef(intToRef(0))
+  unfold acc(Array_unique(this.elementData), write)
   unfold acc(Array_unique(fresh), write)
   fresh.referenceContents := fresh.referenceContents[..intFromRef(intToRef(0))] ++
     anon_4.referenceContents[intFromRef(intToRef(0))..][..intFromRef(intToRef(referenceArraySize(anon_5))) -
@@ -467,13 +467,13 @@ method copyShifted(this: Ref) returns (v_ret_0: Ref)
   assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)),
     intToRef(1))) <=
     referenceArraySize(anon_4)
-  unfold acc(Array_unique(this.elementData), write)
   assert intFromRef(intToRef(1)) >= 0
   assert intFromRef(intToRef(1)) <= referenceArraySize(fresh)
   assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)),
     intToRef(1))) -
     intFromRef(intToRef(0)) <=
     referenceArraySize(fresh) - intFromRef(intToRef(1))
+  unfold acc(Array_unique(this.elementData), write)
   unfold acc(Array_unique(fresh), write)
   fresh.referenceContents := fresh.referenceContents[..intFromRef(intToRef(1))] ++
     anon_4.referenceContents[intFromRef(intToRef(0))..][..intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)),
@@ -648,12 +648,12 @@ method grow(this: Ref) returns (v_ret_0: Ref)
     intFromRef(intToRef(referenceArraySize(anon_10)))
   assert intFromRef(intToRef(referenceArraySize(anon_10))) <=
     referenceArraySize(anon_9)
-  unfold acc(Array_unique(this.elementData), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= referenceArraySize(fresh)
   assert intFromRef(intToRef(referenceArraySize(anon_10))) -
     intFromRef(intToRef(0)) <=
     referenceArraySize(fresh) - intFromRef(intToRef(0))
+  unfold acc(Array_unique(this.elementData), write)
   unfold acc(Array_unique(fresh), write)
   fresh.referenceContents := fresh.referenceContents[..intFromRef(intToRef(0))] ++
     anon_9.referenceContents[intFromRef(intToRef(0))..][..intFromRef(intToRef(referenceArraySize(anon_10))) -
@@ -757,12 +757,12 @@ method growWrongHeap(this: Ref) returns (v_ret_0: Ref)
     intFromRef(intToRef(referenceArraySize(anon_10)))
   assert intFromRef(intToRef(referenceArraySize(anon_10))) <=
     referenceArraySize(anon_9)
-  unfold acc(Array_unique(this.elementData), write)
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <= referenceArraySize(fresh)
   assert intFromRef(intToRef(referenceArraySize(anon_10))) -
     intFromRef(intToRef(0)) <=
     referenceArraySize(fresh) - intFromRef(intToRef(0))
+  unfold acc(Array_unique(this.elementData), write)
   unfold acc(Array_unique(fresh), write)
   fresh.referenceContents := fresh.referenceContents[..intFromRef(intToRef(0))] ++
     anon_9.referenceContents[intFromRef(intToRef(0))..][..intFromRef(intToRef(referenceArraySize(anon_10))) -
