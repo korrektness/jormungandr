@@ -32,6 +32,11 @@ fun `lambda captures an owned root through a read only view`(root: @Unique Node)
     return 0
 }
 
+fun `lambda assigns a captured owned local`() {
+    var node: @Unique Node = Node()
+    later <!INVALID_UNIQUENESS_CAPTURE!>{ node = Node() }<!>
+}
+
 fun `lambda captures borrowed parameter`(node: @Borrowed Node) {
     later <!INVALID_UNIQUENESS_CAPTURE, LOCALITY_MISMATCH!>{ borrow(node) }<!>
 }

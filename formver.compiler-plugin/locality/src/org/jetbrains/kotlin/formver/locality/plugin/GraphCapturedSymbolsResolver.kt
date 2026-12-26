@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CallableReferenceNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.utils.addIfNotNull
@@ -57,6 +58,12 @@ class GraphCapturedSymbolsResolver(session: FirSession) : FirExtensionSessionCom
                     node.fir.collectReceiverSymbolsTo(capturedSymbols)
                 }
 
+                is VariableAssignmentNode -> {
+                    val target = node.fir.lValue.unwrapResolvedExpression() as? FirQualifiedAccessExpression ?: continue
+                    capturedSymbols.addIfNotNull(target.calleeReference.symbol)
+                    target.collectReceiverSymbolsTo(capturedSymbols)
+                }
+
                 is FunctionCallExitNode -> {
                     val access = node.fir as? FirQualifiedAccessExpression ?: continue
                     access.collectReceiverSymbolsTo(capturedSymbols)
@@ -90,8 +97,8 @@ private val FirSession.graphCapturedSymbolsResolver: GraphCapturedSymbolsResolve
 /**
  * Resolves symbols captured by [this] graph.
  *
- * Captures are computed as symbols used by graph accesses (including nested sub-graphs in the current implementation)
- * minus symbols declared by [resolveDeclaredSymbols].
+ * Captures are the symbols that the graph and its nested sub-graphs read, assign, reference or call on, minus the symbols
+ * declared by [resolveDeclaredSymbols].
  *
  * @param context Is used for resolving the declared symbols with [resolveDeclaredSymbols] and to access this session's
  *  [GraphCapturedSymbolsResolver].

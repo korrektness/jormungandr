@@ -294,6 +294,11 @@ fun `assign local to local in lambda`(x: @Borrowed Any) {
     }<!>
 }
 
+fun `assign to captured local in global lambda`(x: @Borrowed Any) {
+    var y: @Borrowed Any = x
+    val assign: () -> Unit = <!LOCALITY_MISMATCH!>{ y = Any() }<!>
+}
+
 fun `assign local if-expression to local in lambda`(x: @Borrowed Any) {
     <!UNUSED_LAMBDA_EXPRESSION!>{ y: Any ->
         var z: @Borrowed Any = if (false) { x } else { Any() }

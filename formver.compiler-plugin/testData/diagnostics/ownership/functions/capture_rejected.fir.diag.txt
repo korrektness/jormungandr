@@ -8,6 +8,8 @@
 
 /capture_rejected.kt: error: INVALID_UNIQUENESS_CAPTURE
 
+/capture_rejected.kt: error: INVALID_UNIQUENESS_CAPTURE
+
 /capture_rejected.kt: error: LOCALITY_MISMATCH
 
 /capture_rejected.kt: error: INVALID_UNIQUENESS_CAPTURE
