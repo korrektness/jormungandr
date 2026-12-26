@@ -166,3 +166,373 @@ method substringWrongCharacter() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/stdlib_strings.kt: info: Generated Viper text for firstAndLast:
+function throws_firstModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+function throws_lastModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+method firstAndLast(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) ==>
+    |stringFromRef(s)| > 0 &&
+    (let anon_builtin_neg1 ==
+      (stringGet(s, intToRef(0))) in
+      stringFromRef(s)[intFromRef(intToRef(0))]) ==
+    34 &&
+    (let anon_builtin_neg1 ==
+      (stringGet(s, minusInts(stringLength(s), intToRef(1)))) in
+      stringFromRef(s)[intFromRef(minusInts(stringLength(s), intToRef(1)))]) ==
+    34
+{
+  var anon_builtin_0: Int
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := isEmpty(s)
+  if (boolFromRef(anon_0)) {
+    v_ret_0 := boolToRef(false)
+    anon_builtin_0 := 0
+    goto lbl_ret_0
+  }
+  anon_1 := firstModel(s)
+  if (charFromRef(anon_1) == 34) {
+    var anon_2: Ref
+    anon_2 := lastModel(s)
+    v_ret_0 := boolToRef(charFromRef(anon_2) == 34)
+  } else {
+    v_ret_0 := boolToRef(false)}
+  anon_builtin_0 := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin_0 == 0 ==>
+    boolFromRef(v_ret_0) ==>
+    |stringFromRef(s)| > 0 &&
+    (let anon_builtin_neg1 ==
+      (stringGet(s, intToRef(0))) in
+      stringFromRef(s)[intFromRef(intToRef(0))]) ==
+    34 &&
+    (let anon_builtin_neg1 ==
+      (stringGet(s, minusInts(stringLength(s), intToRef(1)))) in
+      stringFromRef(s)[intFromRef(minusInts(stringLength(s), intToRef(1)))]) ==
+    34
+  assert anon_builtin_0 == 1 ==>
+    boolFromRef(v_ret_0) ==>
+    |stringFromRef(s)| > 0 &&
+    (let anon_builtin_neg1 ==
+      (stringGet(s, intToRef(0))) in
+      stringFromRef(s)[intFromRef(intToRef(0))]) ==
+    34 &&
+    (let anon_builtin_neg1 ==
+      (stringGet(s, minusInts(stringLength(s), intToRef(1)))) in
+      stringFromRef(s)[intFromRef(minusInts(stringLength(s), intToRef(1)))]) ==
+    34
+}
+
+method firstModel(v_this_extension: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_4), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_4) ==
+    (let anon_builtin_neg1 ==
+      (stringGet(v_this_extension, intToRef(0))) in
+      stringFromRef(v_this_extension)[intFromRef(intToRef(0))])
+
+
+method isEmpty(v_this_extension: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
+    boolFromRef(ret_3) == (|stringFromRef(v_this_extension)| == 0)
+
+
+method lastModel(v_this_extension: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_5), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_5) ==
+    (let anon_builtin_neg1 ==
+      (stringGet(v_this_extension, minusInts(stringLength(v_this_extension),
+      intToRef(1)))) in
+      stringFromRef(v_this_extension)[intFromRef(minusInts(stringLength(v_this_extension),
+      intToRef(1)))])
+
+
+method length(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for firstReturnsOnlyWhenNotEmpty:
+function throws_firstModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+method firstModel(v_this_extension: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_3), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_3) ==
+    (let anon ==
+      (stringGet(v_this_extension, intToRef(0))) in
+      stringFromRef(v_this_extension)[intFromRef(intToRef(0))])
+
+
+method firstReturnsOnlyWhenNotEmpty(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), charType())
+  ensures |stringFromRef(s)| > 0
+{
+  v_ret_0 := firstModel(s)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method length(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for firstIsNotSecond:
+function throws_firstModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+method firstIsNotSecond(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires |stringFromRef(s)| > 1
+  ensures isSubtype(typeOf(v_ret_0), charType())
+  ensures charFromRef(v_ret_0) ==
+    (let anon ==
+      (stringGet(s, intToRef(1))) in
+      stringFromRef(s)[intFromRef(intToRef(1))])
+{
+  v_ret_0 := firstModel(s)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method firstModel(v_this_extension: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_4), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_4) ==
+    (let anon ==
+      (stringGet(v_this_extension, intToRef(0))) in
+      stringFromRef(v_this_extension)[intFromRef(intToRef(0))])
+
+
+method length(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for lastIsNotFirst:
+function throws_lastModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+method lastIsNotFirst(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires |stringFromRef(s)| > 1
+  ensures isSubtype(typeOf(v_ret_0), charType())
+  ensures charFromRef(v_ret_0) ==
+    (let anon ==
+      (stringGet(s, intToRef(0))) in
+      stringFromRef(s)[intFromRef(intToRef(0))])
+{
+  v_ret_0 := lastModel(s)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method lastModel(v_this_extension: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_4), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_4) ==
+    (let anon ==
+      (stringGet(v_this_extension, minusInts(stringLength(v_this_extension),
+      intToRef(1)))) in
+      stringFromRef(v_this_extension)[intFromRef(minusInts(stringLength(v_this_extension),
+      intToRef(1)))])
+
+
+method length(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for firstOfOtherSequence:
+function throws_firstModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+method firstModel(v_this_extension: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_3), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_3) ==
+    (let anon ==
+      (stringGet(v_this_extension, intToRef(0))) in
+      stringFromRef(v_this_extension)[intFromRef(intToRef(0))])
+
+
+method firstOfOtherSequence(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), CharSequence())
+  ensures isSubtype(typeOf(v_ret_0), charType())
+  ensures charFromRef(v_ret_0) == 97
+{
+  v_ret_0 := firstModel(s)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method length(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for firstThrowsOnlyWhenEmpty:
+function throws_firstModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+function throws_firstThrowsOnlyWhenEmpty(s: Ref): Bool
+  requires isSubtype(typeOf(s), stringType())
+{
+  |stringFromRef(s)| == 0
+}
+
+method firstModel(v_this_extension: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_3), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_3) ==
+    (let anon_builtin ==
+      (stringGet(v_this_extension, intToRef(0))) in
+      stringFromRef(v_this_extension)[intFromRef(intToRef(0))])
+
+
+method firstThrowsOnlyWhenEmpty(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), charType())
+{
+  var anon_0: Ref
+  if (boolFromRef(anon_0)) {
+    inhale throws_firstModel(s)
+    assert old(throws_firstThrowsOnlyWhenEmpty(s))
+    inhale false
+  }
+  v_ret_0 := firstModel(s)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method length(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for lastMayThrow:
+function throws_lastMayThrow(s: Ref): Bool
+  requires isSubtype(typeOf(s), stringType())
+{
+  false
+}
+
+function throws_lastModel(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+{
+  !isSubtype(typeOf(v_this_extension), stringType()) ||
+  |stringFromRef(v_this_extension)| == 0
+}
+
+method lastMayThrow(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), charType())
+{
+  var anon_0: Ref
+  if (boolFromRef(anon_0)) {
+    inhale throws_lastModel(s)
+    assert old(throws_lastMayThrow(s))
+    inhale false
+  }
+  v_ret_0 := lastModel(s)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method lastModel(v_this_extension: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  ensures isSubtype(typeOf(ret_3), charType())
+  ensures !isSubtype(typeOf(v_this_extension), stringType()) ||
+    |stringFromRef(v_this_extension)| > 0 &&
+    charFromRef(ret_3) ==
+    (let anon_builtin ==
+      (stringGet(v_this_extension, minusInts(stringLength(v_this_extension),
+      intToRef(1)))) in
+      stringFromRef(v_this_extension)[intFromRef(minusInts(stringLength(v_this_extension),
+      intToRef(1)))])
+
+
+method length(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/stdlib_strings.kt: info: Generated Viper text for toStringOfString:
+method toStringOfString(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+  ensures stringFromRef(v_ret_0) == stringFromRef(s)
+{
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/stdlib_strings.kt: info: Generated Viper text for toStringOfStringIsNotAnother:
+method toStringOfStringIsNotAnother(s: Ref, par_t: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(par_t), stringType())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+  ensures stringFromRef(v_ret_0) == stringFromRef(par_t)
+{
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}

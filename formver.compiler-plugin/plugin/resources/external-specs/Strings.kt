@@ -55,3 +55,25 @@ internal fun String.toIntModel(): Int = TODO()
 @SpecOf("toIntModel") internal fun String.toIntSpec() {
     postconditions<Int> { length > 0 }
 }
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/first.html: the first character; throws
+// NoSuchElementException if the char sequence is empty.
+@ExternalFunction("kotlin.text.first")
+internal fun CharSequence.firstModel(): Char = TODO()
+@SpecOf("firstModel") internal fun CharSequence.firstSpec() {
+    postconditions<Char> { result ->
+        this@firstSpec !is String || (this@firstSpec.length > 0 && result == this@firstSpec[0])
+    }
+    throwsOnlyIf { this@firstSpec !is String || this@firstSpec.length == 0 }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/last.html: the last character; throws
+// NoSuchElementException if the char sequence is empty.
+@ExternalFunction("kotlin.text.last")
+internal fun CharSequence.lastModel(): Char = TODO()
+@SpecOf("lastModel") internal fun CharSequence.lastSpec() {
+    postconditions<Char> { result ->
+        this@lastSpec !is String || (this@lastSpec.length > 0 && result == this@lastSpec[this@lastSpec.length - 1])
+    }
+    throwsOnlyIf { this@lastSpec !is String || this@lastSpec.length == 0 }
+}

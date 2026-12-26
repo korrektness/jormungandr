@@ -114,6 +114,7 @@ private val libraryModelHandlers: List<CallHandler> = listOf(
     { call, _ -> convertCoercion(call) },
     { call, _ -> convertFixedEqualityTest(call) },
     { call, _ -> convertHashCode(call) },
+    { call, _ -> convertStringToString(call) },
     { call, symbol -> convertFloatingCall(call, symbol) },
     { call, symbol -> convertOwnerMarkQuery(call, symbol) },
     { call, _ -> convertMultisetIntrinsic(call) },

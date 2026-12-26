@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.locality.plugin.implicitToStringMayRunProgramCode
 import org.jetbrains.kotlin.formver.locality.plugin.printsAsImmutableValue
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -62,6 +63,15 @@ private fun FirExpression.partsWithin(): List<ConcatenationPart> {
     val receiver = toStringReceiver() ?: return listOf(ConcatenationPart(this))
     return receiver.concatenationParts() ?: listOf(ConcatenationPart(receiver, explicitToString = true))
 }
+
+/** Converts an explicit `toString()` that resolves to the member of `String` to its receiver, which is what the call returns. */
+internal fun StmtConversionContext.convertStringToString(call: FirFunctionCall): ExpEmbedding? {
+    if (call.toResolvedCallableSymbol()?.callableId != stringToStringId) return null
+    val receiver = call.dispatchReceiver ?: return null
+    return evaluateOperands(listOf(operandOf(call, receiver))).around { (value) -> value }
+}
+
+private val stringToStringId = CallableId(StandardClassIds.String, OperatorNameConventions.TO_STRING)
 
 /** The receiver of [this] when it is a `toString` call that the backend replaces by printing the receiver. */
 private fun FirExpression.toStringReceiver(): FirExpression? {

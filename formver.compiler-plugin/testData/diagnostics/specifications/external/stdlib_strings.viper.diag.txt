@@ -1,3 +1,17 @@
 /stdlib_strings.kt: error: Could not establish that 'endIndex' of 'String.substring' is at most the string's length.
 
 /stdlib_strings.kt: error: Could not establish the assertion.
+
+/stdlib_strings.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result == s[1]` (39:38)
+
+/stdlib_strings.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result == s[0]` (45:38)
+
+/stdlib_strings.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result == 'a'` (50:38)
+
+/stdlib_strings.kt: error: Could not establish the 'throwsOnlyIf' condition of 'lastMayThrow' where an exception may leave it here.
+
+/stdlib_strings.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result == t` (70:40)

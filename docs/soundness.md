@@ -767,6 +767,16 @@ They are computed from the literal's value.
 
 Test: `stdlib/strings/long_literals.kt::wrongLengthOfLongLiteral`.
 
+### String members
+
+The bundled specifications of `first()` and `last()` (`formver.compiler-plugin/plugin/resources/external-specs/Strings.kt`)
+state, for a `String` receiver only, that the call throws only when the string is empty and otherwise returns its first or
+last character. The trust report lists them as `bundled spec`. An explicit `toString()` that resolves to the member of
+`String` is assumed to return its receiver (`conversion/Concatenation.kt::convertStringToString`); the trust report does
+not list this assumption.
+
+Tests: `specifications/external/stdlib_strings.kt::firstIsNotSecond,lastIsNotFirst,firstOfOtherSequence,lastMayThrow,toStringOfStringIsNotAnother`.
+
 ### Unconverted bodies
 
 Callers use constructor headers. Jormungandr verifies the constructors, property
