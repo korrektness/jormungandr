@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
+import org.jetbrains.kotlin.formver.facts.memberPairs
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction

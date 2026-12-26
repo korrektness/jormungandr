@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
 
 /**
  * Whether [this] is a local declared without a type, whose uniqueness SnaKt infers from its initializer. Such a local

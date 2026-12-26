@@ -24,8 +24,8 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.functionCallArguments
-import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
-import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
+import org.jetbrains.kotlin.formver.facts.NodeKind
+import org.jetbrains.kotlin.formver.facts.nodeKind
 import java.util.Collections
 import java.util.IdentityHashMap
 

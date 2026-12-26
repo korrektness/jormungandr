@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.formver.locality.plugin
 
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirPropertyAccessExpressionChecker
@@ -20,6 +19,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.resolvedControlFlowGraphReference
+import org.jetbrains.kotlin.formver.common.*
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
 
 context(context: CheckerContext)
 private fun FirFunctionSymbol<*>.declares(symbol: FirBasedSymbol<*>): Boolean {

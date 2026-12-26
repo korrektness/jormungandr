@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
-import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
+import org.jetbrains.kotlin.formver.facts.reachesBackingField
 import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionPart
 import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionRecord
 import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionUse

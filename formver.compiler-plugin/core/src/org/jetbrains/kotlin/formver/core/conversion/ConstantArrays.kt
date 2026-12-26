@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
+import org.jetbrains.kotlin.formver.facts.InitializationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirElement
@@ -51,7 +51,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbeddin
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayGet
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.facts.initializationCode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId

@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.locality.plugin.isMutableMapGetOrPut
+import org.jetbrains.kotlin.formver.facts.isMutableMapGetOrPut
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.accessorCallProperty
 import org.jetbrains.kotlin.name.CallableId

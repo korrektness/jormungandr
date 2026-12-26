@@ -51,9 +51,9 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.isPure
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationCode
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.facts.InitializationCode
+import org.jetbrains.kotlin.formver.facts.InitializationKind
+import org.jetbrains.kotlin.formver.facts.initializationCode
 import org.jetbrains.kotlin.formver.readonly.plugin.isPreconditionsCall
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.name.CallableId

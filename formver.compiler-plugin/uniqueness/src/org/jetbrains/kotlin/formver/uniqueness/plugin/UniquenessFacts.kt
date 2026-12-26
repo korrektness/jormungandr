@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
+import org.jetbrains.kotlin.formver.facts.initializationGraph
 import org.jetbrains.kotlin.AbstractKtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic

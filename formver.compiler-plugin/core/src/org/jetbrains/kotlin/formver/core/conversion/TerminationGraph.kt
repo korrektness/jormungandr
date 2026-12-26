@@ -40,9 +40,9 @@ import org.jetbrains.kotlin.formver.common.libraryOrigins
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.shouldBeInlined
-import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
-import org.jetbrains.kotlin.formver.locality.plugin.memberInitializers
-import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
+import org.jetbrains.kotlin.formver.facts.NodeKind
+import org.jetbrains.kotlin.formver.facts.memberInitializers
+import org.jetbrains.kotlin.formver.facts.nodeKind
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.expressions.FirLoop
 import org.jetbrains.kotlin.fir.expressions.FirResolvedReifiedParameterReference

@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
 import org.jetbrains.kotlin.formver.locality.plugin.defaultHeldAnnotationId
-import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name

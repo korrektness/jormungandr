@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
-import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.type.plugin.collectTails
 import org.jetbrains.kotlin.formver.type.plugin.removeCast
 import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression

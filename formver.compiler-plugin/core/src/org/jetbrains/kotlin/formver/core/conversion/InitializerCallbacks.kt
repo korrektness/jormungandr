@@ -5,8 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
+import org.jetbrains.kotlin.formver.facts.initializationCode
+import org.jetbrains.kotlin.formver.facts.InitializationKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
-import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
+import org.jetbrains.kotlin.formver.facts.unconvertedInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.specifiedLambda
 
 /** The initializer code of a declaration. */

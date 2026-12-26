@@ -22,12 +22,12 @@ import org.jetbrains.kotlin.formver.core.conversion.ContractCheck
 import org.jetbrains.kotlin.formver.core.conversion.contractCheck
 import org.jetbrains.kotlin.formver.core.conversion.reinterpretsContracts
 import org.jetbrains.kotlin.formver.core.conversion.returnsUncheckedNull
-import org.jetbrains.kotlin.formver.locality.plugin.Implementation
-import org.jetbrains.kotlin.formver.locality.plugin.matchedExpectClass
-import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
-import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
-import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
-import org.jetbrains.kotlin.formver.locality.plugin.suppliedClass
+import org.jetbrains.kotlin.formver.facts.Implementation
+import org.jetbrains.kotlin.formver.facts.matchedExpectClass
+import org.jetbrains.kotlin.formver.facts.memberPairs
+import org.jetbrains.kotlin.formver.facts.neverConvert
+import org.jetbrains.kotlin.formver.facts.neverVerify
+import org.jetbrains.kotlin.formver.facts.suppliedClass
 
 /**
  * Refuses a member that an `actual` class or type alias supplies without declaring it as `actual`, when the member requires

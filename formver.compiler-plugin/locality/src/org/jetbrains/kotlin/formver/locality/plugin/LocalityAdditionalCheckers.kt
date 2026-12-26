@@ -21,7 +21,8 @@ import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirVariableAssignme
 import org.jetbrains.kotlin.fir.analysis.checkers.type.FirResolvedTypeRefChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.type.TypeCheckers
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
-import org.jetbrains.kotlin.formver.readonly.plugin.ProofBlockUnusedExpressionChecker
+import org.jetbrains.kotlin.formver.facts.UntrustedDeclarationChecker
+import org.jetbrains.kotlin.formver.facts.UntrustedExpressionChecker
 
 class LocalityAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
     companion object {

@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbeddin
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.linearization.OwnedShape
 import org.jetbrains.kotlin.formver.core.purity.isPure
-import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayGet
 
 /**

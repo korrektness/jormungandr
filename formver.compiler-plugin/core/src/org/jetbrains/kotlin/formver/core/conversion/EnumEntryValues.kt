@@ -37,7 +37,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.EqCmp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toConjunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toDisjunction
-import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
+import org.jetbrains.kotlin.formver.facts.unconvertedInitializer
 import org.jetbrains.kotlin.types.ConstantValueKind
 
 /**

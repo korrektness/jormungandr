@@ -7,8 +7,8 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
-import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
-import org.jetbrains.kotlin.formver.locality.plugin.whenSubjectInitializer
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.whenSubjectInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.fir.FirSession

@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.core.shouldVerify
 import org.jetbrains.kotlin.formver.core.trust
 import org.jetbrains.kotlin.formver.core.viperProgram
-import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.facts.neverVerify
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 
 /** Checks classes' constructors, laws, and inherited member bodies and contracts. */

@@ -26,7 +26,7 @@ three things part of every result:
   trusted to meet its declared signature: its pre- and postconditions and its
   `@Unique` and `@Borrowed` annotations. Uniqueness and locality checking skips
   it outside its specifications, and still checks its callers against that
-  signature (`locality/plugin/OptOuts.kt`,
+  signature (`facts/OptOuts.kt`,
   `ownership/annotations/opt_outs.kt`). A program is verified when
   every declaration in it is: a client of a class whose own law fails still
   verifies, because it relies on the constructor's promise

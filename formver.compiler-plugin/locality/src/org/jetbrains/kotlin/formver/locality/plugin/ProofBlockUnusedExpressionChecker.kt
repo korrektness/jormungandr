@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.formver.readonly.plugin
+package org.jetbrains.kotlin.formver.locality.plugin
 
 import org.jetbrains.kotlin.KtOffsetsOnlySourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
+import org.jetbrains.kotlin.formver.readonly.plugin.proofBlockFunctionIds
 
 /** Suppresses Kotlin's discarded-value warnings in resolved proof blocks, whose expressions SnaKt reads. */
 internal object ProofBlockUnusedExpressionChecker : FirFunctionCallChecker(MppCheckerKind.Common) {

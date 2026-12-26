@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.locality.plugin.Implementation
+import org.jetbrains.kotlin.formver.facts.Implementation
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException

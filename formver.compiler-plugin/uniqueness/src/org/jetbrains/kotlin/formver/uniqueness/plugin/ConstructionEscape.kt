@@ -7,9 +7,9 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.ConstructionEscapeFact
-import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
-import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
-import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
+import org.jetbrains.kotlin.formver.facts.ConstructionPhases
+import org.jetbrains.kotlin.formver.facts.isFixedConstructionDispatch
+import org.jetbrains.kotlin.formver.facts.reachesBackingField
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext

@@ -24,9 +24,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.core.isGhostObserver
-import org.jetbrains.kotlin.formver.locality.plugin.Implementation
-import org.jetbrains.kotlin.formver.locality.plugin.MemberPair
-import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
+import org.jetbrains.kotlin.formver.facts.Implementation
+import org.jetbrains.kotlin.formver.facts.MemberPair
+import org.jetbrains.kotlin.formver.facts.memberPairs
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride

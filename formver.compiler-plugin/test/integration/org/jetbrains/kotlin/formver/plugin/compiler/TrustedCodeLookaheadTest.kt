@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
-import org.jetbrains.kotlin.formver.locality.plugin.isTrustedCode
+import org.jetbrains.kotlin.formver.facts.isTrustedCode
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test

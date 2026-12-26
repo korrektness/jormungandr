@@ -27,9 +27,9 @@ import org.jetbrains.kotlin.formver.core.names.ClassScope
 import org.jetbrains.kotlin.formver.core.names.PretypeName
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.embedName
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationCode
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.facts.InitializationCode
+import org.jetbrains.kotlin.formver.facts.InitializationKind
+import org.jetbrains.kotlin.formver.facts.initializationCode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 import org.jetbrains.kotlin.formver.uniqueness.plugin.uniquenessFacts
 import org.jetbrains.kotlin.name.FqName

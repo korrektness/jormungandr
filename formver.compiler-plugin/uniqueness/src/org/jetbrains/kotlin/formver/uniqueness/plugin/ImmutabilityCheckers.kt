@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.formver.common.Immutability
 import org.jetbrains.kotlin.formver.locality.plugin.locality
-import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
+import org.jetbrains.kotlin.formver.facts.unconvertedInitializer
 import org.jetbrains.kotlin.formver.type.plugin.AssignmentTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
 import org.jetbrains.kotlin.formver.type.plugin.CallTypeFactChecker

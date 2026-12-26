@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.core.linearization.ownedPath
-import org.jetbrains.kotlin.formver.locality.plugin.whenSubjectInitializer
+import org.jetbrains.kotlin.formver.facts.whenSubjectInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Path
 import org.jetbrains.kotlin.formver.uniqueness.plugin.carriesObject
 

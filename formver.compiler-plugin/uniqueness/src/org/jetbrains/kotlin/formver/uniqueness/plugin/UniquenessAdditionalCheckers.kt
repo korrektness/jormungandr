@@ -25,8 +25,8 @@ import org.jetbrains.kotlin.fir.analysis.checkers.type.FirResolvedTypeRefChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.type.TypeCheckers
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.formver.locality.plugin.DispatchReceiverAnnotationPlacementChecker
-import org.jetbrains.kotlin.formver.locality.plugin.UntrustedDeclarationChecker
-import org.jetbrains.kotlin.formver.locality.plugin.UntrustedExpressionChecker
+import org.jetbrains.kotlin.formver.facts.UntrustedDeclarationChecker
+import org.jetbrains.kotlin.formver.facts.UntrustedExpressionChecker
 import org.jetbrains.kotlin.formver.locality.plugin.defaultUniquenessAnnotationId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_UNIQUENESS_TYPE_TARGET
 

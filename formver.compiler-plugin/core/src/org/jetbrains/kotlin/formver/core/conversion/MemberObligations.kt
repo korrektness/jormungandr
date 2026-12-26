@@ -23,7 +23,7 @@ import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
-import org.jetbrains.kotlin.formver.locality.plugin.pairsAsMember
+import org.jetbrains.kotlin.formver.facts.pairsAsMember
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -38,10 +38,10 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isPure
-import org.jetbrains.kotlin.formver.locality.plugin.Implementation
-import org.jetbrains.kotlin.formver.locality.plugin.MemberPair
-import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
-import org.jetbrains.kotlin.formver.locality.plugin.overrideFamily
+import org.jetbrains.kotlin.formver.facts.Implementation
+import org.jetbrains.kotlin.formver.facts.MemberPair
+import org.jetbrains.kotlin.formver.facts.memberPairs
+import org.jetbrains.kotlin.formver.facts.overrideFamily
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 
 /** How the precondition, postcondition and `throwsOnlyIf` condition of a member pair are settled. */

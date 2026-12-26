@@ -43,8 +43,8 @@ import org.jetbrains.kotlin.formver.core.conversion.registerMemberObligation
 import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
 import org.jetbrains.kotlin.formver.core.conversion.verifiedEnumConstructors
 import org.jetbrains.kotlin.formver.core.isLaw
-import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
-import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.facts.neverConvert
+import org.jetbrains.kotlin.formver.facts.neverVerify
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 
 /** What a class must prove. */

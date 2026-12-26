@@ -22,10 +22,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.formver.common.LawRule
-import org.jetbrains.kotlin.formver.locality.plugin.constructionMemberFamily
-import org.jetbrains.kotlin.formver.locality.plugin.effectiveConstructionMember
-import org.jetbrains.kotlin.formver.locality.plugin.isClosedForConstruction
-import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
+import org.jetbrains.kotlin.formver.facts.constructionMemberFamily
+import org.jetbrains.kotlin.formver.facts.effectiveConstructionMember
+import org.jetbrains.kotlin.formver.facts.isClosedForConstruction
+import org.jetbrains.kotlin.formver.facts.isFixedConstructionDispatch
 import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionPart
 import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionRecord
 import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionUse

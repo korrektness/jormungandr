@@ -8,8 +8,8 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.formver.readonly.plugin.isSpecificationCall
 import org.jetbrains.kotlin.formver.locality.plugin.locality
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
+import org.jetbrains.kotlin.formver.facts.initializationCode
+import org.jetbrains.kotlin.formver.facts.InitializationKind
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
@@ -46,10 +46,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
-import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
-import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
-import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
+import org.jetbrains.kotlin.formver.facts.ConstructionPhases
+import org.jetbrains.kotlin.formver.facts.NodeKind
+import org.jetbrains.kotlin.formver.facts.nodeKind
+import org.jetbrains.kotlin.formver.facts.reachesBackingField
 import org.jetbrains.kotlin.formver.readonly.plugin.isPreconditionsCall
 
 /**

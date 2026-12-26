@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.formver.common.source.RegionKind
 import org.jetbrains.kotlin.formver.core.conversion.ContractLambda
 import org.jetbrains.kotlin.formver.core.conversion.EmittedCallableEvidence
 import org.jetbrains.kotlin.formver.core.conversion.ProvedImplementation
-import org.jetbrains.kotlin.formver.locality.plugin.Implementation
+import org.jetbrains.kotlin.formver.facts.Implementation
 import org.jetbrains.kotlin.formver.core.conversion.contractLambdaCandidates
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtFile

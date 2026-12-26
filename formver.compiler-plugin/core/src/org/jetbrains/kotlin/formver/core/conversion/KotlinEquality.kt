@@ -6,11 +6,11 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
-import org.jetbrains.kotlin.formver.locality.plugin.equalsImplementation
-import org.jetbrains.kotlin.formver.locality.plugin.hashCodeImplementation
-import org.jetbrains.kotlin.formver.locality.plugin.hasIdentityEquality
-import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
-import org.jetbrains.kotlin.formver.locality.plugin.sealedInheritors
+import org.jetbrains.kotlin.formver.facts.equalsImplementation
+import org.jetbrains.kotlin.formver.facts.hashCodeImplementation
+import org.jetbrains.kotlin.formver.facts.hasIdentityEquality
+import org.jetbrains.kotlin.formver.facts.implicitlyKeptOperands
+import org.jetbrains.kotlin.formver.facts.sealedInheritors
 import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException

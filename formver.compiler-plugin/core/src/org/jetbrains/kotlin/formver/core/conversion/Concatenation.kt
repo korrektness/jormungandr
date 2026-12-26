@@ -24,8 +24,8 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
-import org.jetbrains.kotlin.formver.locality.plugin.implicitToStringMayRunProgramCode
-import org.jetbrains.kotlin.formver.locality.plugin.printsAsImmutableValue
+import org.jetbrains.kotlin.formver.facts.implicitToStringMayRunProgramCode
+import org.jetbrains.kotlin.formver.facts.printsAsImmutableValue
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds

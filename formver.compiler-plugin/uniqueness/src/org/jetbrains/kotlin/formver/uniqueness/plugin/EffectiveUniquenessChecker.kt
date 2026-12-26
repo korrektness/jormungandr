@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.render
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.FactPosition
-import org.jetbrains.kotlin.formver.locality.plugin.storedInitializer
+import org.jetbrains.kotlin.formver.facts.storedInitializer
 import org.jetbrains.kotlin.formver.type.plugin.reportTypeFactFailure
 
 /** Reports ownership lost in flow at a use whose declared types require ownership. */

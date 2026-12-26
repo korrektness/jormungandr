@@ -122,7 +122,7 @@ class VerificationResultCache(
         }
 
         private val conversionPackages = listOf(
-            "cli", "common", "core", "intrinsics", "locality", "plugin", "readonly", "type", "uniqueness",
+            "cli", "common", "core", "facts", "intrinsics", "locality", "plugin", "readonly", "type", "uniqueness",
         ).map { "org/jetbrains/kotlin/formver/$it/" }
 
         private val conversionResources = listOf("external-specs/", "META-INF/formver/")

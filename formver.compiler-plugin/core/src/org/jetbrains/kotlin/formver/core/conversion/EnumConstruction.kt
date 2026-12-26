@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.formver.core.names.ClassScope
 import org.jetbrains.kotlin.formver.core.names.PretypeName
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.embedName
-import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.facts.neverVerify
 import org.jetbrains.kotlin.name.FqName
 
 @OptIn(DirectDeclarationsAccess::class)

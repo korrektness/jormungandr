@@ -21,8 +21,8 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.SemanticOptIn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerOperators
-import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
-import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
+import org.jetbrains.kotlin.formver.facts.NodeKind
+import org.jetbrains.kotlin.formver.facts.nodeKind
 import org.jetbrains.kotlin.formver.readonly.plugin.hasSpecificationOperations
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName

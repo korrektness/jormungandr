@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
 import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
-import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
+import org.jetbrains.kotlin.formver.facts.implicitlyKeptOperands
 import org.jetbrains.kotlin.formver.locality.plugin.lentReceivers
 import org.jetbrains.kotlin.formver.locality.plugin.resolveLocality
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext

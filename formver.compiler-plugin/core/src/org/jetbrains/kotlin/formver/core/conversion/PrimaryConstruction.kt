@@ -15,16 +15,16 @@ import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.parameterArguments
-import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
+import org.jetbrains.kotlin.formver.facts.ConstructionPhases
 
-import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
-import org.jetbrains.kotlin.formver.locality.plugin.memberInitializers
+import org.jetbrains.kotlin.formver.facts.InitializationKind
+import org.jetbrains.kotlin.formver.facts.initializationCode
+import org.jetbrains.kotlin.formver.facts.memberInitializers
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.librarySuperclassMayUseThis
 import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.facts.neverVerify
 import org.jetbrains.kotlin.formver.core.names.embedMemberPropertyName
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall

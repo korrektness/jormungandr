@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
+import org.jetbrains.kotlin.formver.facts.ConstructionPhases
 import org.jetbrains.kotlin.formver.common.OverflowChecks
 import org.jetbrains.kotlin.formver.common.SemanticOptIn
 

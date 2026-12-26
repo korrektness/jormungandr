@@ -48,7 +48,7 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.locality.plugin.defaultHeldAnnotationId
-import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_HELD_ANNOTATION
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_HELD_ARGUMENT
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_HELD_ARRAY_USE

@@ -32,8 +32,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.isNonRetainingStdlibMember
 import org.jetbrains.kotlin.formver.core.verificationSkipped
-import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
-import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.facts.neverConvert
+import org.jetbrains.kotlin.formver.facts.neverVerify
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
