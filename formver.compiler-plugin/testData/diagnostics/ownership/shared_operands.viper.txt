@@ -629,3 +629,457 @@ method sharedBefore(par_r: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/shared_operands.kt: info: Generated Viper text for movedThenShared:
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Cell())
+  ensures isSubtype(typeOf(ret_1), Cell()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 4
+
+
+method f_write(v_this_extension: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_7), unitType())
+
+
+method keep(v_this: Ref, cell: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), Registry())
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(ret_6), boolType())
+
+
+method movedThenShared(par_r: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method own(cell: Ref, flag: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires acc(Cell_unique(cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+/shared_operands.kt: info: Generated Viper text for movedAndSharedAfterCall:
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Cell())
+  ensures isSubtype(typeOf(ret_1), Cell()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 4
+
+
+method f_write(v_this_extension: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_7), unitType())
+
+
+method keep(v_this: Ref, cell: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), Registry())
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(ret_6), boolType())
+
+
+method movedAndSharedAfterCall(par_r: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method own(cell: Ref, flag: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires acc(Cell_unique(cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+/shared_operands.kt: info: Generated Viper text for ownInline:
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f_write(v_this_extension: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method ownInline(cell: Ref, flag: Ref, par_r: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires acc(Cell_unique(cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Cell_unique(cell), write)
+  cell.n := intToRef(3)
+  anon_0 := f_write(par_r)
+  anon_1 := cell.n
+  assert intFromRef(anon_1) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_operands.kt: info: Generated Viper text for lendInline:
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f_write(v_this_extension: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method lendInline(cell: Ref, flag: Ref, par_r: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires acc(Cell_unique(cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures acc(Cell_unique(cell), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Cell_unique(cell), write)
+  cell.n := intToRef(3)
+  anon_0 := f_write(par_r)
+  anon_1 := cell.n
+  assert intFromRef(anon_1) == 3
+  label lbl_ret_0
+  fold acc(Cell_unique(cell), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_operands.kt: info: Generated Viper text for readInline:
+field n: Ref
+
+method readInline(cell: Ref, flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires acc(Cell_unique(cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  unfold acc(Cell_unique(cell), write)
+  v_ret_0 := cell.n
+  fold acc(Cell_unique(cell), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/shared_operands.kt: info: Generated Viper text for setFive:
+field n: Ref
+
+method setFive(cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/shared_operands.kt: info: Generated Viper text for inlinePart:
+field bf_cell: Ref
+
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f_write(v_this_extension: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method inlinePart(par_r: Ref, h: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(v_this: Ref, par_cell: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Registry())
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures isSubtype(typeOf(ret_2), boolType())
+
+
+method ownInline(par_cell: Ref, flag: Ref, par_r: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/shared_operands.kt: info: Generated Viper text for inlineLentPart:
+field bf_cell: Ref
+
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f_write(v_this_extension: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method inlineLentPart(par_r: Ref, h: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(v_this: Ref, par_cell: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Registry())
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures isSubtype(typeOf(ret_2), boolType())
+
+
+method lendInline(par_cell: Ref, flag: Ref, par_r: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures acc(Cell_unique(par_cell), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/shared_operands.kt: info: Generated Viper text for inlineMoved:
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Cell())
+  ensures isSubtype(typeOf(ret_1), Cell()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 4
+
+
+method f_write(v_this_extension: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_8), unitType())
+
+
+method inlineMoved(par_r: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(v_this: Ref, cell: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), Registry())
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(ret_6), boolType())
+
+
+method ownInline(cell: Ref, flag: Ref, par_r: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires acc(Cell_unique(cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/shared_operands.kt: info: Generated Viper text for inlineReplaced:
+field bf_cell: Ref
+
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), Cell())
+  ensures isSubtype(typeOf(ret_4), Cell()) && acc(ret_4.n, write) &&
+    isSubtype(typeOf(ret_4.n), intType())
+  ensures intFromRef(ret_4.n) == 4
+
+
+method f_write(v_this_extension: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_7), unitType())
+
+
+method inlineReplaced(par_r: Ref, h: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method ownInline(par_cell: Ref, flag: Ref, par_r: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/shared_operands.kt: info: Generated Viper text for inlineWritten:
+field bf_cell: Ref
+
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method inlineWritten(h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires (unfolding acc(Holder_unique(h), write) in
+      (unfolding acc(Cell_unique(h.bf_cell), write) in
+        intFromRef(h.bf_cell.bf_n) == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_n: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  unfold acc(Holder_unique(h), write)
+  anon_0 := h.bf_cell
+  anon_2 := h.bf_cell
+  anon_1 := setFive(anon_2)
+  exhale acc(Cell_unique(h.bf_cell), write)
+  inhale acc(Cell_unique(h.bf_cell), write)
+  unfold acc(Cell_unique(anon_0), write)
+  v_ret_4 := anon_0.bf_n
+  fold acc(Cell_unique(anon_0), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+  l0_n := v_ret_4
+  assert intFromRef(l0_n) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method readInline(par_cell: Ref, flag: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method setFive(par_cell: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+/shared_operands.kt: info: Generated Viper text for inlineUnrelated:
+field bf_cell: Ref
+
+field last: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Cell())
+  ensures isSubtype(typeOf(ret_1), Cell()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 4
+
+
+method f_write(v_this_extension: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this_extension), Registry())
+  ensures isSubtype(typeOf(ret_6), unitType())
+
+
+method inlineUnrelated(par_r: Ref, h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Registry())
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var d: Ref
+  var v_ret_5: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  d := con()
+  inhale typeOf(d) == Cell()
+  fold acc(Cell_unique(d), write)
+  unfold acc(Holder_unique(h), write)
+  anon_0 := h.bf_cell
+  anon_1 := keep(par_r, d)
+  unfold acc(Cell_unique(anon_0), write)
+  anon_0.n := intToRef(3)
+  anon_2 := f_write(par_r)
+  anon_3 := anon_0.n
+  assert intFromRef(anon_3) == 3
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keep(v_this: Ref, par_cell: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), Registry())
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures isSubtype(typeOf(ret_4), boolType())
+
+
+method ownInline(par_cell: Ref, flag: Ref, par_r: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_r), Registry())
+  ensures isSubtype(typeOf(ret_3), unitType())

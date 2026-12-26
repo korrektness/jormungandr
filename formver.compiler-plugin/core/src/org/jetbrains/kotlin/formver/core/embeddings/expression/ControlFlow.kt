@@ -234,6 +234,12 @@ data class RootBinding(
     val mode: BindingMode,
     val familyUpcast: Boolean = false,
 ) {
+    /** The caller's path whose predicate moves to [variable], a temporary, when the body is entered. */
+    val takenPath: OwnedPath?
+        get() = argument.ownedPath()?.takeIf {
+            mode != BindingMode.Released && (it.fields.isNotEmpty() || it.root.name != variable.name)
+        }
+
     /** The caller's path that [variable] takes from the caller for a borrowing body and hands back on exit. */
     val retainedPath: OwnedPath?
         get() = argument.ownedPath()?.takeIf { mode == BindingMode.Borrowed && (it.fields.isNotEmpty() || familyUpcast) }

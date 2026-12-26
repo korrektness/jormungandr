@@ -131,7 +131,9 @@ method ElementBuffer_c_Elements_restore(this: Ref)
   ensures (forall i: Ref ::
       { ElementBuffer_f_elementAt(this, i) }
       true && old(isSubtype(typeOf(this), c_Elements())) && true &&
-      old(isSubtype(typeOf(i), intType())) ==>
+      old(isSubtype(typeOf(i), intType())) &&
+      (intFromRef(i) >= 0 &&
+      intFromRef(i) < referenceArraySize(elementData(this))) ==>
       ElementBuffer_f_elementAt(this, i) ==
       old((unfolding acc(c_Elements_unique(this), wildcard) in
         c_Elements_f_elementAt(this, i))))

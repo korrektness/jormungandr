@@ -91,6 +91,9 @@ and that the program does not show, from `conversion/Invocation.kt::runUnmodelle
 `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
 and a `String.trim` reference. `conversion/Invocation.kt::readUnmodelled` handles opaque property, Java field and delegate
 storage reads. An unmodelled invocation's value is a separate expression after the `Invocation`.
+For an `==` whose `equals` is neither value nor identity equality, `conversion/Invocation.kt::passToGeneratedCode` evaluates the
+operands and gives up those that the callee may keep; the comparison follows it. `conversion/Invocation.kt::runImplicitCall` is an
+`equals` that SnaKt does not know, or the `toString` calls of a concatenation.
 A store to a backing field or an array element is an `Invocation` too, from `writeProperty` and `writeElement` in
 `embeddings/expression/Invocation.kt`. A custom setter is called as a method.
 `conversion/Effects.kt` gives the evidence with which an `Invocation`, a property access or an exceptional exit keeps the
@@ -112,13 +115,13 @@ facts about shared objects. A `changes` clause keeps more of them, in `lineariza
 | Callable reference | `conversion/CallableReferences.kt` |
 | SAM conversion | `conversion/SamValues.kt` |
 | Inline function | `conversion/StmtConversionContext.kt::insertInlineFunctionCall` |
-| `==`, `<` and string templates | `locality/src/org/jetbrains/kotlin/formver/locality/plugin/ImplicitCalls.kt` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
+| `==`, `<`, string templates, and the `equals` and `hashCode` of a searched value | `locality/src/org/jetbrains/kotlin/formver/locality/plugin/ImplicitCalls.kt` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
 | Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/StmtConversionContext.kt::embedPropertyAccess` |
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
 | `for` over a range | `conversion/ForRangeConversion.kt` |
-| `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments` |
+| `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments`, and `callLibrarySuperclass` for a library superclass |
 | Superinterface delegate, as in `class C : I by f()` | `conversion/PrimaryConstruction.kt::initializeMembers`, as a field of the class |
 | Superclass call of an anonymous object | `conversion/AnonymousConstruction.kt` |
 | Constructor call of an enum entry | `conversion/EnumConstruction.kt`, `conversion/PrimaryConstruction.kt::passSuperArguments` |

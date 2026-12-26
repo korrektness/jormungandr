@@ -15,11 +15,14 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.scopes.FirTypeScope
+import org.jetbrains.kotlin.fir.scopes.ProcessorAction
 import org.jetbrains.kotlin.fir.scopes.ScopeFunctionRequiresPrewarm
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
@@ -57,19 +60,27 @@ fun FirRegularClassSymbol.inheritedImplementationObligations(config: PluginConfi
     val checksImplicitContracts = hasObserver || ownClassLaws(context.session).isNotEmpty() || hasSuperclassLaws(context.session)
     for (name in scope.getCallableNames()) {
         scope.processFunctionsByName(name) { member ->
-            if (member.isObserverOrOverride() || member.specOfTargetName(context.session) != null) return@processFunctionsByName
+            if (member.specOfTargetName(context.session) != null) return@processFunctionsByName
             val declarations = member.overrideFamily()
-            val implementation = declarations.asSequence().map { it.unwrapFakeOverrides() }
-                .firstOrNull { it.forwardedMember != null || !it.isAbstract && it.fir.body != null } ?: return@processFunctionsByName
+            val implementation = declarations.implementation() ?: return@processFunctionsByName
             val forwardedTo = implementation.forwardedMember
-            if (implementation.isPure(context.session)) return@processFunctionsByName
-            if (forwardedTo == null && implementation.getContainingClassSymbol() == this) return@processFunctionsByName
+            val pure = implementation.isPure(context.session)
+            val invalidObserver = if (pure) forwardedTo != null else member.isDeclaredObserverOrOverride()
+            if (invalidObserver) return@processFunctionsByName
+            if (implementation.getContainingClassSymbol() == this && implementation.origin == FirDeclarationOrigin.Source) return@processFunctionsByName
             val executed = forwardedTo ?: implementation
-            val contracts = (declarations.mapNotNull { it.specificationOwner() } + executed.weakenedDeclarations(declarations, config))
-                .distinct().ifEmpty {
-                    val checked = if (forwardedTo == null) checksImplicitContracts else forwardedTo.ownsReceiverInSource()
-                    if (checked) listOf(executed) else emptyList()
-                }
+            if (implementation.isGeneratedMember) {
+                val generated = scope.contractsOfGenerated(implementation)
+                if (generated.isNotEmpty()) obligations += InheritedImplementationObligation(implementation, generated)
+                return@processFunctionsByName
+            }
+            val specified = declarations.mapNotNull { it.specificationOwner() } + executed.weakenedDeclarations(declarations, config)
+            val contracts = if (forwardedTo == null && (pure || implementation.fir.body == null)) {
+                specified.distinct() - implementation.contractsProvedElsewhere()
+            } else specified.distinct().ifEmpty {
+                val checked = if (forwardedTo == null) checksImplicitContracts else forwardedTo.ownsReceiverInSource()
+                if (checked) listOf(executed) else emptyList()
+            }
             if (contracts.isNotEmpty()) obligations += InheritedImplementationObligation(implementation, contracts, forwardedTo)
         }
     }
@@ -77,6 +88,40 @@ fun FirRegularClassSymbol.inheritedImplementationObligations(config: PluginConfi
         InheritedImplementationObligation(implementation, entries.flatMap { it.contracts }.distinct(), entries.first().forwardedTo)
     }
 }
+
+/** The member of this override family that a call runs: the concrete one that no other concrete one overrides. */
+context(context: CheckerContext)
+private fun Set<FirNamedFunctionSymbol>.implementation(): FirNamedFunctionSymbol? {
+    val concrete = filterNot { it.isIntersectionOverride }.map { it.unwrapFakeOverrides() }.distinct()
+        .filter { it.forwardedMember != null || !it.isAbstract }
+    return concrete.firstOrNull { candidate -> concrete.none { it != candidate && candidate in it.overrideFamily() } }
+}
+
+/** Whether the compiler generates this member of a data or value class. */
+internal val FirNamedFunctionSymbol.isGeneratedMember: Boolean
+    get() = origin is FirDeclarationOrigin.Synthetic
+
+/**
+ * The contracts that [member], generated for the class of this scope, must be proved to refine, as a written override
+ * must. The declarations that it overrides are known to the scope only.
+ */
+context(context: CheckerContext)
+private fun FirTypeScope.contractsOfGenerated(member: FirNamedFunctionSymbol): List<FirNamedFunctionSymbol> {
+    val overridden = linkedSetOf<FirNamedFunctionSymbol>()
+    processDirectOverriddenFunctionsWithBaseScope(member) { declaration, _ ->
+        if (declaration.isIntersectionOverride) overridden += declaration.overriddenDeclarations() else overridden += declaration
+        ProcessorAction.NEXT
+    }
+    return overridden.filter { it.mustBeRefinedBy(null) }.map { it.callerContract() }
+}
+
+/**
+ * The contracts that this implementation satisfies in every class that inherits it: those checked where it is declared,
+ * or for a library member, those of the external models of the declarations that it overrides.
+ */
+context(context: CheckerContext)
+private fun FirNamedFunctionSymbol.contractsProvedElsewhere(): Set<FirNamedFunctionSymbol> =
+    overrideFamily().mapNotNullTo(mutableSetOf()) { it.specificationOwner() }
 
 /** The member of the delegate that this member, generated for a `by` clause, calls; `null` for every other member. */
 @OptIn(SymbolInternals::class)

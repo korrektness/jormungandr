@@ -1,0 +1,1089 @@
+/library_superclass_constructors.kt: info: Generated Viper text for Cell:
+field x: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.x, write) &&
+    isSubtype(typeOf(v_ret_0.x), intType())
+  ensures intFromRef(v_ret_0.x) == 0
+{
+  v_ret_0 := new(x)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.x := intToRef(0)
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for World:
+field kept: Ref
+
+field n: Ref
+
+field x: Ref
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), World())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con_Cell() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), Cell())
+  ensures isSubtype(typeOf(ret_4), Cell()) && acc(ret_4.x, write) &&
+    isSubtype(typeOf(ret_4.x), intType())
+  ensures intFromRef(ret_4.x) == 0
+
+
+method con_World() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), World())
+  ensures isSubtype(typeOf(v_ret_2), World()) && acc(v_ret_2.kept, write) &&
+    isSubtype(typeOf(v_ret_2.kept), nullable(Keeps()))
+  ensures v_ret_2.kept == nullValue()
+{
+  var anon: Ref
+  v_ret_2 := new(kept)
+  inhale typeOf(v_ret_2) == World()
+  anon := con_Cell()
+  inhale typeOf(anon) == Cell()
+  fold acc(Cell_unique(anon), write)
+  inhale cell(v_ret_2) == anon
+  v_ret_2.kept := nullValue()
+  fold acc(World_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(World_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for Evil:
+field x: Ref
+
+function g_c(this: Ref): Ref
+  requires isSubtype(typeOf(this), Evil())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(par_c: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(par_c), Cell())
+  ensures isSubtype(typeOf(v_ret_2), Evil())
+  ensures isSubtype(typeOf(v_ret_2), Evil()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())
+  ensures g_c(v_ret_2) == par_c
+  ensures g_c(v_ret_2) == par_c
+{
+  var anon: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Evil()
+  anon := par_c
+  inhale g_c(v_ret_2) == anon
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Evil_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Evil_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for toString:
+field x: Ref
+
+function c(this: Ref): Ref
+  requires isSubtype(typeOf(this), Evil())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method toString(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Evil())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  var anon: Ref
+  anon := c(this)
+  v_ret_0 := stringLit()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for Wraps:
+field x: Ref
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(c: Ref, e: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(e), Throwable())
+  ensures isSubtype(typeOf(v_ret_2), Wraps())
+  ensures isSubtype(typeOf(v_ret_2), Wraps()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  var anon: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Wraps()
+  anon := e
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Wraps_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Wraps_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for CauseWrites:
+field shared_x: FieldMap
+
+field x: Ref
+
+function g_c(this: Ref): Ref
+  requires isSubtype(typeOf(this), Evil())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con_CauseWrites(par_c: Ref) returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(par_c), Cell())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_2), CauseWrites())
+  ensures isSubtype(typeOf(v_ret_2), CauseWrites()) &&
+    (isSubtype(typeOf(v_ret_2), Wraps()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable()))))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_5: Ref
+  var anon_2: Ref
+  var anon_4: FieldMap
+  var anon_3: Ref
+  var anon_5: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == CauseWrites()
+  anon_1 := par_c
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, anon_1, intToRef(0))
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  anon_0 := anon_1
+  anon_4 := sharedRoot().shared_x
+  anon_2 := con_Evil(par_c)
+  inhale sharedRoot().shared_x == anon_4
+  inhale typeOf(anon_2) == Evil()
+  fold acc(Throwable_unique(anon_2), write)
+  fold acc(Evil_unique(anon_2), write)
+  anon_3 := anon_2
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Wraps_unique(v_ret_2), write)
+  anon_5 := coerce(sel(sharedRoot().shared_x, par_c), intType())
+  assert intFromRef(anon_5) == 0
+  fold acc(CauseWrites_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(CauseWrites_unique(v_ret_2), write)
+  unfold acc(Wraps_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method con_Evil(par_c: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(par_c), Cell())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_6), Evil())
+  ensures isSubtype(typeOf(ret_6), Evil()) &&
+    isSubtype(typeOf(ret_6), Throwable())
+  ensures g_c(ret_6) == par_c
+  ensures g_c(ret_6) == par_c
+
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for CauseWritesSecondary:
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(c: Ref, m: Ref, e: Ref) returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(m), stringType())
+  requires isSubtype(typeOf(e), Throwable())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_2), CauseWritesSecondary())
+  ensures isSubtype(typeOf(v_ret_2), CauseWritesSecondary()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_6: Ref
+  var anon_2: Ref
+  var v_ret_4: Ref
+  var anon_3: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == CauseWritesSecondary()
+  anon_1 := m
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c, intToRef(0))
+  label lbl_ret_6
+  inhale isSubtype(typeOf(v_ret_6), unitType())
+  anon_0 := anon_1
+  anon_2 := e
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  anon_3 := coerce(sel(sharedRoot().shared_x, c), intType())
+  assert intFromRef(anon_3) == 0
+  label lbl_ret_4
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(CauseWritesSecondary_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(CauseWritesSecondary_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for Message:
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(c: Ref, m: Ref) returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(m), stringType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_2), Message())
+  ensures isSubtype(typeOf(v_ret_2), Message()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_5: Ref
+  var anon_2: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Message()
+  anon_1 := m
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c, intToRef(0))
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  anon_0 := anon_1
+  anon_2 := coerce(sel(sharedRoot().shared_x, c), intType())
+  assert intFromRef(anon_2) == 0
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Message_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Message_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for toString:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method toString(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Message())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  v_ret_0 := stringLit()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for Reseeds:
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(c: Ref, seed: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(seed), longType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_0), Reseeds())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Reseeds()
+  anon_1 := seed
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c, intToRef(0))
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  anon_0 := anon_1
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  anon_2 := coerce(sel(sharedRoot().shared_x, c), intType())
+  assert intFromRef(anon_2) == 0
+  fold acc(Random_unique(v_ret_0), write)
+  fold acc(Reseeds_unique(v_ret_0), write)
+  label lbl_ret_0
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for setSeed:
+field kept: Ref
+
+field n: Ref
+
+field x: Ref
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), World())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function instance_World(): Ref
+  ensures isSubtype(typeOf(result), World())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), World()) ==>
+      anon_builtin == result)
+
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method setSeed(this: Ref, seed: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Reseeds())
+  requires isSubtype(typeOf(seed), longType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  anon_0 := cell(instance_World())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for Keeps:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_2), Keeps())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_2 := new(n)
+  inhale typeOf(v_ret_2) == Keeps()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  v_ret_2.n := intToRef(0)
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, v_ret_2, intToRef(0))
+  anon_0 := writeKept()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  anon_1 := coerce(sel(sharedRoot().shared_n, v_ret_2), intType())
+  assert intFromRef(anon_1) == 0
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Keeps_unique(v_ret_2), write)
+  label lbl_ret_2
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method writeKept() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for fillInStackTrace:
+field kept: Ref
+
+field n: Ref
+
+field x: Ref
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), World())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function instance_World(): Ref
+  ensures isSubtype(typeOf(result), World())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), World()) ==>
+      anon_builtin == result)
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method fillInStackTrace(this: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(this), Keeps())
+  ensures isSubtype(typeOf(v_ret_2), Throwable())
+{
+  var anon_0: Ref
+  anon_0 := instance_World()
+  v_ret_2 := this
+  goto lbl_ret_2
+  label lbl_ret_2
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for writeKept:
+field kept: Ref
+
+field n: Ref
+
+field x: Ref
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), World())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function instance_World(): Ref
+  ensures isSubtype(typeOf(result), World())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), World()) ==>
+      anon_builtin == result)
+
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method writeKept() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var k: Ref
+  var anon_0: Ref
+  anon_0 := instance_World()
+  k := havoc(nullable(Keeps()))
+  if (!(k == nullValue())) {
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for owned:
+field n: Ref
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), Keeps())
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method owned() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var k: Ref
+  k := con()
+  inhale typeOf(k) == Keeps()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/library_superclass_constructors.kt: info: Generated Viper text for KeepsEarly:
+field n: Ref
+
+field shared_n: FieldMap
+
+function seen(this: Ref): Ref
+  requires isSubtype(typeOf(this), KeepsEarly())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_2), KeepsEarly())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  v_ret_2 := new(n)
+  inhale typeOf(v_ret_2) == KeepsEarly()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  v_ret_2.n := intToRef(0)
+  anon_1 := writeKept()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  anon_0 := coerce(sel(sharedRoot().shared_n, v_ret_2), intType())
+  inhale intFromRef(seen(v_ret_2)) == intFromRef(anon_0)
+  assert intFromRef(seen(v_ret_2)) == 0
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(KeepsEarly_unique(v_ret_2), write)
+  label lbl_ret_2
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method writeKept() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for fillInStackTrace:
+field n: Ref
+
+function seen(this: Ref): Ref
+  requires isSubtype(typeOf(this), KeepsEarly())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method fillInStackTrace(this: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(this), KeepsEarly())
+  ensures isSubtype(typeOf(v_ret_2), Throwable())
+{
+  v_ret_2 := this
+  goto lbl_ret_2
+  label lbl_ret_2
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for Owns:
+field shared_x: FieldMap
+
+field x: Ref
+
+function c(this: Ref): Ref
+  requires isSubtype(typeOf(this), Owns())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con_Cell() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_4), Cell())
+  ensures isSubtype(typeOf(ret_4), Cell()) && acc(ret_4.x, write) &&
+    isSubtype(typeOf(ret_4.x), intType())
+  ensures intFromRef(ret_4.x) == 0
+
+
+method con_Owns() returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_2), Owns())
+{
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Owns()
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  anon_1 := sharedRoot().shared_x
+  anon_0 := con_Cell()
+  inhale sharedRoot().shared_x == anon_1
+  inhale typeOf(anon_0) == Cell()
+  fold acc(Cell_unique(anon_0), write)
+  inhale c(v_ret_2) == anon_0
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c(v_ret_2), intToRef(0))
+  anon_2 := writeKept()
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  anon_3 := coerce(sel(sharedRoot().shared_x, c(v_ret_2)), intType())
+  assert intFromRef(anon_3) == 0
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Owns_unique(v_ret_2), write)
+  label lbl_ret_2
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method writeKept() returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_6), unitType())
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for fillInStackTrace:
+field x: Ref
+
+function c(this: Ref): Ref
+  requires isSubtype(typeOf(this), Owns())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method fillInStackTrace(this: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(this), Owns())
+  ensures isSubtype(typeOf(v_ret_2), Throwable())
+{
+  v_ret_2 := this
+  goto lbl_ret_2
+  label lbl_ret_2
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for QuietVar:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), QuietVar())
+  ensures isSubtype(typeOf(v_ret_2), QuietVar()) && acc(v_ret_2.n, write) &&
+    isSubtype(typeOf(v_ret_2.n), intType()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_2 := new(n)
+  inhale typeOf(v_ret_2) == QuietVar()
+  v_ret_2.n := intToRef(0)
+  v_ret_2.n := intToRef(2)
+  anon_0 := writeKept()
+  anon_1 := v_ret_2.n
+  assert intFromRef(anon_1) == 2
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(QuietVar_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(QuietVar_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method writeKept() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for Quiet:
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), Quiet())
+  ensures isSubtype(typeOf(v_ret_2), Quiet()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Quiet()
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Quiet_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Quiet_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for Traces:
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), Traces())
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Traces()
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Traces_unique(v_ret_2), write)
+  label lbl_ret_2
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for fillInStackTrace:
+field kept: Ref
+
+field n: Ref
+
+field x: Ref
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), World())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function instance_World(): Ref
+  ensures isSubtype(typeOf(result), World())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), World()) ==>
+      anon_builtin == result)
+
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method fillInStackTrace(this: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(this), Traces())
+  ensures isSubtype(typeOf(v_ret_2), Throwable())
+{
+  var anon_0: Ref
+  anon_0 := cell(instance_World())
+  v_ret_2 := this
+  goto lbl_ret_2
+  label lbl_ret_2
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for callerOfQuiet:
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callerOfQuiet(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: Ref
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c, intToRef(0))
+  anon_1 := sharedRoot().shared_x
+  anon_0 := con()
+  inhale sharedRoot().shared_x == anon_1
+  inhale typeOf(anon_0) == Quiet()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(Quiet_unique(anon_0), write)
+  anon_2 := coerce(sel(sharedRoot().shared_x, c), intType())
+  assert intFromRef(anon_2) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_3), Quiet())
+  ensures isSubtype(typeOf(ret_3), Quiet()) &&
+    (isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable())))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/library_superclass_constructors.kt: info: Generated Viper text for callerOfTraces:
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callerOfTraces(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c, intToRef(0))
+  anon_0 := con()
+  inhale typeOf(anon_0) == Traces()
+  anon_1 := coerce(sel(sharedRoot().shared_x, c), intType())
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_3), Traces())
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))

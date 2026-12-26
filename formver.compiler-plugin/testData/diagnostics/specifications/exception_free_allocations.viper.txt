@@ -636,7 +636,7 @@ method con() returns (ret_2: Ref)
 field bf_v: Ref
 
 function throws_appliesFunctionObject(configure: Ref): Bool
-  requires isSubtype(typeOf(configure), functionType())
+  requires isSubtype(typeOf(configure), functionType(1))
 {
   false
 }
@@ -647,7 +647,7 @@ function throws_con(): Bool
 }
 
 method appliesFunctionObject(configure: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(configure), functionType())
+  requires isSubtype(typeOf(configure), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), Box())
 {
   var anon_0: Ref
@@ -683,14 +683,14 @@ method con() returns (ret_1: Ref)
 /exception_free_allocations.kt: info: Generated Viper text for alsoFunctionObject:
 function throws_alsoFunctionObject(x: Ref, f: Ref): Bool
   requires isSubtype(typeOf(x), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
 {
   false
 }
 
 method alsoFunctionObject(x: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref

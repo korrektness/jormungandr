@@ -1,0 +1,24 @@
+/inline_contracts.kt: error: Could not establish the precondition of 'takePositive' at this call.
+Failing clause: `n > 0` (6:21)
+
+/inline_contracts.kt: error: Could not establish the precondition of 'passesOn' at this call.
+Failing clause: `n > 1` (15:21)
+
+/inline_contracts.kt: error: Could not establish the postcondition on this return.
+Failing clause: `r == takePositive(-1)` (30:32)
+
+/inline_contracts.kt: error: Could not establish the precondition of 'takePositive' at this call.
+Failing clause: `n > 0` (6:21)
+
+/inline_contracts.kt: error: Could not establish the precondition of 'checkLevel' at this call.
+Failing clause: `g.level == v` (44:21)
+
+/inline_contracts.kt: error: Could not establish the assertion.
+
+/inline_contracts.kt: error: Could not establish the postcondition at the end of this body.
+
+/inline_contracts.kt: error: Could not establish the precondition of 'sharedAbove' at this call.
+Failing clause: `limit > 0` (117:21)
+
+/inline_contracts.kt: error: Could not establish the precondition of 'scale' at this call.
+Failing clause: `by > 0` (128:25)

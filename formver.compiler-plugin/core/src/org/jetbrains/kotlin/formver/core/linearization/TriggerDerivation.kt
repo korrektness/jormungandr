@@ -158,6 +158,7 @@ internal fun Exp.subExps(): List<Exp> = when (this) {
     is Exp.SeqUpdate -> listOf(seq, idx, elem)
     is Exp.Old -> listOf(exp)
     is Exp.LabelledOld -> listOf(exp)
+    is Exp.Asserting -> listOf(condition, body)
     is Exp.PredicateAccess -> formalArgs
     is Exp.PermissionCheck -> listOf(access)
     is Exp.Unfolding -> listOf(predicateAccess, body)

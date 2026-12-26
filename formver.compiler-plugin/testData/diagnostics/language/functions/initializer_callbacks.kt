@@ -104,3 +104,23 @@ class Trusted {
         box.number
     }<!>
 }
+
+fun <!VIPER_TEXT!>defaultValue<!>(limit: Int, action: () -> Unit = { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>limit == 0<!>) }) { action() }
+
+fun <!VIPER_TEXT!>defaultValueGood<!>(limit: Int, action: () -> Int = { if (limit > 0) limit - 1 else 0 }): Int = action()
+
+fun <!VIPER_TEXT!>defaultValueNested<!>(action: () -> Unit = run {
+    val bound = 3
+    { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>bound == 4<!>) }
+}) { action() }
+
+fun <!VIPER_TEXT!>defaultValueSam<!>(action: Consumer<Int> = Consumer { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>) }) {}
+
+inline fun <!VIPER_TEXT!>defaultValueInline<!>(action: () -> Unit = { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>) }) { action() }
+
+interface DefaultValueMember {
+    fun <!VIPER_TEXT!>member<!>(action: () -> Unit = { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>) })
+}
+
+@NeverVerify
+fun <!VIPER_TEXT!>defaultValueTrusted<!>(action: () -> Unit = { verify(false) }) { action() }

@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.formver.locality.plugin.storedInitializer
 
 /**
  * Checker for type-fact compatibility in property initializers.
@@ -33,7 +34,7 @@ class PropertyTypeFactChecker<TypeFact>(
 ) : FirPropertyChecker(kind) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirProperty) {
-        val initializer = declaration.initializer ?: return
+        val initializer = declaration.storedInitializer ?: return
 
         val requiredTypeFact = variableTypeFactResolver.resolveTypeFactOf(declaration.symbol)
         val actualTypeFact = expressionTypeFactResolver.resolveTypeFactOf(initializer)

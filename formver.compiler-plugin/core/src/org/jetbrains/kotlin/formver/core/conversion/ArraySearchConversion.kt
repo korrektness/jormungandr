@@ -33,10 +33,7 @@ internal fun StmtConversionContext.convertArraySearch(call: FirFunctionCall, sym
     if (elementType == null || !hasKnownEquality(query.resolvedType)) {
         val indexesGenericArray = search == ArraySearchKind.IndexOf &&
                 symbol.resolvedReceiverType?.classId == GenericArrayEmbedding.classId
-        return unknownEqualitySearch(
-            call, symbol, operands.declarations + operands.values, embedType(call.resolvedType),
-            operands.values.first().takeIf { indexesGenericArray },
-        )
+        return unknownEqualitySearch(call, symbol, operands, embedType(call.resolvedType), indexesGenericArray)
     }
     registerFixedEquality(query.resolvedType)
     trust.recordArraySearch(symbol)

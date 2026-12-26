@@ -1416,7 +1416,7 @@ method mapChangedKeys() returns (v_ret_0: Ref)
       anon_builtin_8 >= 0 &&
       anon_builtin_8 < |iterationSequenceFromRef(anon_6)| ==>
       isSubtype(typeOf(iterationSequenceFromRef(anon_6)[anon_builtin_8]), Cell()))
-  inhale isSubtype(typeOf(anon_22), functionType())
+  inhale isSubtype(typeOf(anon_22), functionType(1))
   MutableMapModel_c_MapModel_upcast(counts)
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
@@ -1438,7 +1438,7 @@ method mapValuesModel(v_this_extension: Ref, transform: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), c_MapModel())
   requires acc(c_MapModel_unique(v_this_extension), write)
-  requires isSubtype(typeOf(transform), functionType())
+  requires isSubtype(typeOf(transform), functionType(1))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(c_MapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_9), c_MapModel())
@@ -2317,7 +2317,7 @@ method immutableCellKeys(counts: Ref) returns (v_ret_0: Ref)
       anon_builtin_0 >= 0 &&
       anon_builtin_0 < |iterationSequenceFromRef(anon_3)| ==>
       isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_0]), Cell()))
-  inhale isSubtype(typeOf(anon_19), functionType())
+  inhale isSubtype(typeOf(anon_19), functionType(1))
   anon_13 := mapValuesModel(anon_1, anon_19)
   copy := anon_13
   anon_20 := (unfolding acc(MapModel_unique(copy), wildcard) in
@@ -2332,7 +2332,7 @@ method mapValuesModel(v_this_extension: Ref, transform: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MapModel())
   requires acc(MapModel_unique(v_this_extension), write)
-  requires isSubtype(typeOf(transform), functionType())
+  requires isSubtype(typeOf(transform), functionType(1))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), MapModel())
@@ -4999,7 +4999,7 @@ method keys(names: Ref, points: Ref) returns (v_ret_0: Ref)
       anon_builtin_4 >= 0 &&
       anon_builtin_4 < |iterationSequenceFromRef(anon_0)| ==>
       isSubtype(typeOf(iterationSequenceFromRef(anon_0)[anon_builtin_4]), stringType()))
-  inhale isSubtype(typeOf(anon_17), functionType())
+  inhale isSubtype(typeOf(anon_17), functionType(1))
   anon_15 := mapValuesModel(names, anon_17)
   copy := anon_15
   anon_18 := (unfolding acc(MapModel_unique(copy), wildcard) in
@@ -5028,7 +5028,7 @@ method keys(names: Ref, points: Ref) returns (v_ret_0: Ref)
       anon_builtin_5 >= 0 &&
       anon_builtin_5 < |iterationSequenceFromRef(anon_4)| ==>
       isSubtype(typeOf(iterationSequenceFromRef(anon_4)[anon_builtin_5]), Point()))
-  inhale isSubtype(typeOf(anon_25), functionType())
+  inhale isSubtype(typeOf(anon_25), functionType(1))
   anon_19 := mapValuesModel(anon_2, anon_25)
   pointCopy := anon_19
   anon_26 := (unfolding acc(MapModel_unique(pointCopy), wildcard) in
@@ -5044,7 +5044,7 @@ method mapValuesModel(v_this_extension: Ref, transform: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MapModel())
   requires acc(MapModel_unique(v_this_extension), write)
-  requires isSubtype(typeOf(transform), functionType())
+  requires isSubtype(typeOf(transform), functionType(1))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_1), MapModel())

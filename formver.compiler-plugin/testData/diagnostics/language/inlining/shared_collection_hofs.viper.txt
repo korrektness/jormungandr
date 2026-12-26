@@ -330,7 +330,7 @@ method sharedNullableMap(xs: Ref) returns (v_ret_0: Ref)
   if (xs != nullValue()) {
     var anon_11: Ref
     var anon_0: Ref
-    inhale isSubtype(typeOf(anon_11), functionType())
+    inhale isSubtype(typeOf(anon_11), functionType(1))
     inhale isSubtype(typeOf(anon_0), ListModel())
     inhale acc(ListModel_unique(anon_0), write)
     anon_10 := anon_0
@@ -562,7 +562,7 @@ method sharedCallResultFilter(n: Ref) returns (v_ret_0: Ref)
   var anon_12: Ref
   var anon_0: Ref
   anon_11 := all(n)
-  inhale isSubtype(typeOf(anon_12), functionType())
+  inhale isSubtype(typeOf(anon_12), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_10 := anon_0
@@ -780,7 +780,7 @@ function indexOf(v_this: Ref, element: Ref): Ref
 
 method any(v_this_extension: Ref, par_predicate: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
@@ -790,7 +790,7 @@ method sharedAny(xs: Ref) returns (v_ret_0: Ref)
 {
   var found: Ref
   var anon_9: Ref
-  inhale isSubtype(typeOf(anon_9), functionType())
+  inhale isSubtype(typeOf(anon_9), functionType(1))
   found := any(xs, anon_9)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -1662,20 +1662,20 @@ function indexOf(this: Ref, element: Ref): Ref
 
 method capturedMapResult(xs: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(xs), ListModel())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var mapped: Ref
   var anon_10: Ref
   var anon_11: Ref
   var anon_0: Ref
   var anon_12: Ref
-  inhale isSubtype(typeOf(anon_11), functionType())
+  inhale isSubtype(typeOf(anon_11), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_10 := anon_0
   mapped := anon_10
   exhale acc(ListModel_unique(mapped), perm(ListModel_unique(mapped)))
-  inhale isSubtype(typeOf(anon_12), functionType())
+  inhale isSubtype(typeOf(anon_12), functionType(0))
   v_ret_0 := anon_12
   goto lbl_ret_0
   label lbl_ret_0
@@ -1885,7 +1885,7 @@ function indexOf(v_this: Ref, element: Ref): Ref
 
 method any(v_this_extension: Ref, par_predicate: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
@@ -1898,7 +1898,7 @@ method invoke() returns (v_ret_0: Ref)
   var anon_11: Ref
   inhale isSubtype(typeOf(anon_1), ListModel())
   anon_0 := anon_1
-  inhale isSubtype(typeOf(anon_11), functionType())
+  inhale isSubtype(typeOf(anon_11), functionType(1))
   found := any(anon_0, anon_11)
   refute boolFromRef(found)
   refute !boolFromRef(found)
@@ -2242,7 +2242,7 @@ method sharedMapThenLoop(xs: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_19: Ref
   var anon_20: Ref
-  inhale isSubtype(typeOf(anon_18), functionType())
+  inhale isSubtype(typeOf(anon_18), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_17 := anon_0
@@ -2462,7 +2462,7 @@ method sharedFilterThenAny(xs: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   var anon_17: Ref
-  inhale isSubtype(typeOf(anon_15), functionType())
+  inhale isSubtype(typeOf(anon_15), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_14 := anon_0
@@ -2772,7 +2772,7 @@ method sharedFilterForEach(xs: Ref) returns (v_ret_0: Ref)
   var anon_16: Ref
   var anon_3: Ref
   var anon_17: Ref
-  inhale isSubtype(typeOf(anon_15), functionType())
+  inhale isSubtype(typeOf(anon_15), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_14 := anon_0
@@ -3062,7 +3062,7 @@ method sharedMapThenCheckedMap(xs: Ref) returns (v_ret_0: Ref)
   var anon_21: Ref
   var anon_22: Ref
   var anon_23: Ref
-  inhale isSubtype(typeOf(anon_17), functionType())
+  inhale isSubtype(typeOf(anon_17), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_16 := anon_0
@@ -3721,7 +3721,7 @@ method appendAfterSharedMap(xs: Ref) returns (v_ret_0: Ref)
   var anon_11: Ref
   var anon_0: Ref
   var anon_12: Ref
-  inhale isSubtype(typeOf(anon_11), functionType())
+  inhale isSubtype(typeOf(anon_11), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_10 := anon_0
@@ -4201,7 +4201,7 @@ function indexOf(v_this: Ref, element: Ref): Ref
 
 method forEach(v_this_extension: Ref, action: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -4215,7 +4215,7 @@ method sharedOrEmptyAliasesReceiver(xs: Ref) returns (v_ret_0: Ref)
   var anon_12: Ref
   inhale isSubtype(typeOf(anon_0), ListModel())
   anon_11 := anon_0
-  inhale isSubtype(typeOf(anon_12), functionType())
+  inhale isSubtype(typeOf(anon_12), functionType(1))
   anon_10 := forEach(anon_11, anon_12)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -4554,7 +4554,7 @@ method con(par_items: Ref) returns (ret_3: Ref)
 
 method forEach(v_this_extension: Ref, action: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(1))
   ensures isSubtype(typeOf(ret_5), unitType())
 
 
@@ -4654,7 +4654,7 @@ method storedMapResultForEach(xs: Ref) returns (v_ret_0: Ref)
   box := con(ys)
   inhale typeOf(box) == ListBox()
   fold acc(ListBox_unique(box), write)
-  inhale isSubtype(typeOf(anon_20), functionType())
+  inhale isSubtype(typeOf(anon_20), functionType(1))
   anon_19 := forEach(ys, anon_20)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -4983,7 +4983,7 @@ method associateWith(v_this_extension: Ref, valueSelector: Ref)
   returns (ret_3: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(valueSelector), functionType())
+  requires isSubtype(typeOf(valueSelector), functionType(1))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_3), MapModel())
 
@@ -4991,7 +4991,7 @@ method associateWith(v_this_extension: Ref, valueSelector: Ref)
 method forEach(v_this_extension: Ref, action: Ref) returns (ret_5: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(1))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_5), unitType())
 
@@ -5092,9 +5092,9 @@ method sharedByUnmodelledCallForEach(xs: Ref) returns (v_ret_0: Ref)
     iterationSequenceFromRef(anon_2)
   anon_24 := anon_5
   ys := anon_24
-  inhale isSubtype(typeOf(anon_29), functionType())
+  inhale isSubtype(typeOf(anon_29), functionType(1))
   anon_28 := associateWith(ys, anon_29)
-  inhale isSubtype(typeOf(anon_31), functionType())
+  inhale isSubtype(typeOf(anon_31), functionType(1))
   anon_30 := forEach(ys, anon_31)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -5415,7 +5415,7 @@ method capturedMapResultForEach(xs: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(xs), ListModel())
   requires acc(ListModel_unique(xs), write)
   ensures acc(ListModel_unique(xs), write)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var ys: Ref
   var anon_15: Ref
@@ -5503,7 +5503,7 @@ method capturedMapResultForEach(xs: Ref) returns (v_ret_0: Ref)
   anon_15 := anon_5
   ys := anon_15
   exhale acc(ListModel_unique(ys), perm(ListModel_unique(ys)))
-  inhale isSubtype(typeOf(anon_19), functionType())
+  inhale isSubtype(typeOf(anon_19), functionType(0))
   v_ret_0 := anon_19
   goto lbl_ret_0
   label lbl_ret_0
@@ -5608,7 +5608,7 @@ function indexOf(v_this: Ref, element: Ref): Ref
 
 method forEach(v_this_extension: Ref, action: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -5621,7 +5621,7 @@ method invoke() returns (v_ret_0: Ref)
   var anon_12: Ref
   inhale isSubtype(typeOf(anon_1), ListModel())
   anon_0 := anon_1
-  inhale isSubtype(typeOf(anon_12), functionType())
+  inhale isSubtype(typeOf(anon_12), functionType(1))
   anon_11 := forEach(anon_0, anon_12)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

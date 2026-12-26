@@ -133,7 +133,7 @@ function size(this: Ref): Ref
 
 method stableRead(shape: Ref, run: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(shape), Shape())
-  requires isSubtype(typeOf(run), functionType())
+  requires isSubtype(typeOf(run), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var before: Ref

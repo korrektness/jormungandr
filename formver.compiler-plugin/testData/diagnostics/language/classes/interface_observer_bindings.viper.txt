@@ -738,6 +738,10 @@ method BindingCell_c_BindingView_restore(this: Ref)
       (unfolding acc(c_BindingView_unique(this), wildcard) in
         intFromRef(c_BindingView_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(BindingCell_f_value(this)) &&
+      intFromRef(BindingCell_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       BindingCell_f_scaled(this, factor) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
@@ -785,7 +789,43 @@ method BindingCell_c_BindingView_restore(this: Ref)
             2147483647 ?
               1 :
               0)) <=
-          0))) ==>
+          0))) &&
+      [perm(BindingArgument_unique(argument)) >= write,
+      perm(BindingArgument_unique(argument)) >= write] &&
+      ((unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (unaryMinusLong(longToRef(2147483648))) in
+          -longFromRef(longToRef(2147483648))) <
+        (let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) ?
+          -1 :
+          ((let anon_builtin ==
+            (unaryMinusLong(longToRef(2147483648))) in
+            -longFromRef(longToRef(2147483648))) >
+          (let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) ?
+            1 :
+            0)) <=
+        0) &&
+      (unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) <
+        2147483647 ?
+          -1 :
+          ((let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) >
+          2147483647 ?
+            1 :
+            0)) <=
+        0)) ==>
       BindingCell_f_read(this, argument) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
         c_BindingView_f_read(this, argument))))
@@ -1088,6 +1128,10 @@ method BindingCell_c_BindingView_restore(this: Ref)
       (unfolding acc(c_BindingView_unique(this), wildcard) in
         intFromRef(c_BindingView_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(BindingCell_f_value(this)) &&
+      intFromRef(BindingCell_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       BindingCell_f_scaled(this, factor) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
@@ -1135,7 +1179,43 @@ method BindingCell_c_BindingView_restore(this: Ref)
             2147483647 ?
               1 :
               0)) <=
-          0))) ==>
+          0))) &&
+      [perm(BindingArgument_unique(argument)) >= write,
+      perm(BindingArgument_unique(argument)) >= write] &&
+      ((unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (unaryMinusLong(longToRef(2147483648))) in
+          -longFromRef(longToRef(2147483648))) <
+        (let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) ?
+          -1 :
+          ((let anon_builtin ==
+            (unaryMinusLong(longToRef(2147483648))) in
+            -longFromRef(longToRef(2147483648))) >
+          (let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) ?
+            1 :
+            0)) <=
+        0) &&
+      (unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) <
+        2147483647 ?
+          -1 :
+          ((let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) >
+          2147483647 ?
+            1 :
+            0)) <=
+        0)) ==>
       BindingCell_f_read(this, argument) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
         c_BindingView_f_read(this, argument))))
@@ -1699,7 +1779,14 @@ method InheritedBindingCell_c_BindingView_restore(this: Ref)
       (unfolding acc(c_BindingView_unique(this), wildcard) in
         intFromRef(c_BindingView_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
+        (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
+          -715827882 <= intFromRef(BindingCell_f_value(this))) &&
+        (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
+          intFromRef(BindingCell_f_value(this)) <= 715827882) &&
+        0 <= intFromRef(factor) &&
+        intFromRef(factor) <= 3) ==>
       (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
         BindingCell_f_scaled(this, factor)) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
@@ -1747,7 +1834,46 @@ method InheritedBindingCell_c_BindingView_restore(this: Ref)
             2147483647 ?
               1 :
               0)) <=
-          0))) ==>
+          0))) &&
+      [perm(BindingArgument_unique(argument)) >= write,
+      perm(BindingArgument_unique(argument)) >= write] &&
+      (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
+        (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
+          (unfolding acc(BindingArgument_unique(argument), wildcard) in
+            ((let anon_builtin ==
+              (unaryMinusLong(longToRef(2147483648))) in
+              -longFromRef(longToRef(2147483648))) <
+            (let anon_builtin ==
+              (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+              longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+              longFromRef(convertIntToLong(argument.number))) ?
+              -1 :
+              ((let anon_builtin ==
+                (unaryMinusLong(longToRef(2147483648))) in
+                -longFromRef(longToRef(2147483648))) >
+              (let anon_builtin ==
+                (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+                longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+                longFromRef(convertIntToLong(argument.number))) ?
+                1 :
+                0)) <=
+            0)) &&
+        (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
+          (unfolding acc(BindingArgument_unique(argument), wildcard) in
+            ((let anon_builtin ==
+              (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+              longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+              longFromRef(convertIntToLong(argument.number))) <
+            2147483647 ?
+              -1 :
+              ((let anon_builtin ==
+                (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+                longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+                longFromRef(convertIntToLong(argument.number))) >
+              2147483647 ?
+                1 :
+                0)) <=
+            0))) ==>
       (unfolding acc(InheritedBindingCell_unique(this), wildcard) in
         BindingCell_f_read(this, argument)) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
@@ -2466,6 +2592,10 @@ method BindingCell_c_BindingView_restore(this: Ref)
       (unfolding acc(c_BindingView_unique(this), wildcard) in
         intFromRef(c_BindingView_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(BindingCell_f_value(this)) &&
+      intFromRef(BindingCell_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       BindingCell_f_scaled(this, factor) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
@@ -2513,7 +2643,43 @@ method BindingCell_c_BindingView_restore(this: Ref)
             2147483647 ?
               1 :
               0)) <=
-          0))) ==>
+          0))) &&
+      [perm(BindingArgument_unique(argument)) >= write,
+      perm(BindingArgument_unique(argument)) >= write] &&
+      ((unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (unaryMinusLong(longToRef(2147483648))) in
+          -longFromRef(longToRef(2147483648))) <
+        (let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) ?
+          -1 :
+          ((let anon_builtin ==
+            (unaryMinusLong(longToRef(2147483648))) in
+            -longFromRef(longToRef(2147483648))) >
+          (let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) ?
+            1 :
+            0)) <=
+        0) &&
+      (unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) <
+        2147483647 ?
+          -1 :
+          ((let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) >
+          2147483647 ?
+            1 :
+            0)) <=
+        0)) ==>
       BindingCell_f_read(this, argument) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
         c_BindingView_f_read(this, argument))))
@@ -2862,6 +3028,10 @@ method BindingCell_c_BindingView_restore(this: Ref)
       (unfolding acc(c_BindingView_unique(this), wildcard) in
         intFromRef(c_BindingView_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(BindingCell_f_value(this)) &&
+      intFromRef(BindingCell_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       BindingCell_f_scaled(this, factor) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
@@ -2909,7 +3079,43 @@ method BindingCell_c_BindingView_restore(this: Ref)
             2147483647 ?
               1 :
               0)) <=
-          0))) ==>
+          0))) &&
+      [perm(BindingArgument_unique(argument)) >= write,
+      perm(BindingArgument_unique(argument)) >= write] &&
+      ((unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (unaryMinusLong(longToRef(2147483648))) in
+          -longFromRef(longToRef(2147483648))) <
+        (let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) ?
+          -1 :
+          ((let anon_builtin ==
+            (unaryMinusLong(longToRef(2147483648))) in
+            -longFromRef(longToRef(2147483648))) >
+          (let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) ?
+            1 :
+            0)) <=
+        0) &&
+      (unfolding acc(BindingArgument_unique(argument), wildcard) in
+        ((let anon_builtin ==
+          (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+          longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+          longFromRef(convertIntToLong(argument.number))) <
+        2147483647 ?
+          -1 :
+          ((let anon_builtin ==
+            (plusLongLong(convertIntToLong(BindingCell_f_value(this)), convertIntToLong(argument.number))) in
+            longFromRef(convertIntToLong(BindingCell_f_value(this))) +
+            longFromRef(convertIntToLong(argument.number))) >
+          2147483647 ?
+            1 :
+            0)) <=
+        0)) ==>
       BindingCell_f_read(this, argument) ==
       old((unfolding acc(c_BindingView_unique(this), wildcard) in
         c_BindingView_f_read(this, argument))))

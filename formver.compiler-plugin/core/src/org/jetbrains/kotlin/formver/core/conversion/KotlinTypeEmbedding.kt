@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.fir.types.renderReadable
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -56,6 +57,8 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
     type.canBeNull(converter.session) -> embedNullable(type)
     type.isSomeFunctionType(converter.session) -> function {
         check(type is ConeClassLikeType) { "Expected a ConeClassLikeType for a function type, got $type" }
+        typeArity = type.fullyExpandedType(converter.session).typeArguments.size - 1
+        isSuspend = type.isSuspendOrKSuspendFunctionType(converter.session)
         type.receiverType(converter.session)?.let { withDispatchReceiver { embedTypeWithBuilder(it) } }
         type.valueParameterTypesWithoutReceivers(converter.session).forEach { param ->
             withParam { embedTypeWithBuilder(param) }

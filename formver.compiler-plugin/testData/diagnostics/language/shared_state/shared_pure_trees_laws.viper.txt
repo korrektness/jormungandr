@@ -1127,6 +1127,31 @@ method between(par_t: Ref, u: Ref, x: Ref) returns (v_ret_0: Ref)
   anon_10 := coerce(sel(sharedRoot().shared_bf_buffer, u), Array())
   assert 0 >= 0
   assert 0 < referenceArraySize(anon_10)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 0) ||
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) > 0) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     anon_10, els(sharedRoot().sharedHeldArrayElements, anon_10)[0 := x])
   label lbl_ret_0

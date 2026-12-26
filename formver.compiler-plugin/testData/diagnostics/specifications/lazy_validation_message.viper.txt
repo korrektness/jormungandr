@@ -20,7 +20,7 @@ method checkedLimit(input: Ref, parsed: Ref) returns (v_ret_0: Ref)
     anon_2 := andBools(leInts(intToRef(1), parsed), leInts(parsed, intToRef(16)))
   } else {
     anon_2 := boolToRef(false)}
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   anon_1 := require(anon_2, anon_3)
   v_ret_0 := parsed
   goto lbl_ret_0
@@ -29,7 +29,7 @@ method checkedLimit(input: Ref, parsed: Ref) returns (v_ret_0: Ref)
 
 method require(value: Ref, lazyMessage: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(value), boolType())
-  requires isSubtype(typeOf(lazyMessage), functionType())
+  requires isSubtype(typeOf(lazyMessage), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
   ensures true ==> boolFromRef(value)
 

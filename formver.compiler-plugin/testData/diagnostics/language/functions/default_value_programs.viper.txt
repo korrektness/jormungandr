@@ -1,0 +1,599 @@
+/default_value_programs.kt: info: Generated Viper text for Cell:
+field bf_x: Ref
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_x, write) &&
+    isSubtype(typeOf(v_ret_0.bf_x), intType())
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+{
+  v_ret_0 := new(bf_x)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_x := par_x
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/default_value_programs.kt: info: Generated Viper text for positive:
+method positive(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/default_value_programs.kt: info: Generated Viper text for falseClaim:
+method falseClaim(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+falseClaim.default.n:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_n(par_n: Ref) returns (v_ret_1: Ref)
+{
+  var v_ret_3: Ref
+  assert 1 == 2
+  v_ret_3 := intToRef(3)
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for brokenPrecondition:
+method brokenPrecondition(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+brokenPrecondition.default.n:
+method Default_n(par_n: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := positive(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires intFromRef(par_n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for callback:
+method callback(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+callback.default.f:
+method Default_f(par_f: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+callback.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 1 == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for unknownArgument:
+method unknownArgument(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedplusIntInt(a, b)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+unknownArgument.default.b:
+method Default_b(a: Ref, par_b: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(a), intType())
+{
+  var anon: Ref
+  anon := positive(a)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for impossibleValue:
+method impossibleValue(n: Ref) returns (v_ret_0: Ref)
+  requires false
+  requires isSubtype(typeOf(n), nothingType())
+  ensures false
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+impossibleValue.default.n:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_n(par_n: Ref) returns (v_ret_1: Ref)
+{
+  var v_ret_3: Ref
+  var anon: Ref
+  assert 1 == 2
+  anon := con()
+  inhale typeOf(anon) == IllegalStateException()
+  fold acc(Throwable_unique(anon), write)
+  fold acc(Exception_unique(anon), write)
+  fold acc(RuntimeException_unique(anon), write)
+  fold acc(IllegalStateException_unique(anon), write)
+  inhale false
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method con() returns (ret_6: Ref)
+  ensures isSubtype(typeOf(ret_6), IllegalStateException())
+  ensures isSubtype(typeOf(ret_6), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_6), RuntimeException()) &&
+    (isSubtype(typeOf(ret_6), Exception()) &&
+    isSubtype(typeOf(ret_6), Throwable())))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/default_value_programs.kt: info: Generated Viper text for readsUnique:
+field x: Ref
+
+method readsUnique(c: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+readsUnique.default.n:
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_n(c: Ref, par_n: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+{
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Cell_unique(c), write)
+  anon_0 := c.x
+  anon_1 := c.x
+  assert intFromRef(anon_0) == intFromRef(anon_1)
+  v_ret_3 := c.x
+  fold acc(Cell_unique(c), write)
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for pureFunction:
+function pureFunction(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  n
+}
+
+pureFunction.default.n:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_n(par_n: Ref) returns (v_ret_0: Ref)
+{
+  var v_ret_2: Ref
+  assert 1 == 2
+  v_ret_2 := intToRef(3)
+  goto lbl_ret_2
+  label lbl_ret_2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for optedOut:
+method optedOut(n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for Primary:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Primary())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Primary())
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Primary()
+  anon := par_x
+  inhale intFromRef(g_x(v_ret_0)) == intFromRef(anon)
+  fold acc(Primary_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Primary_unique(v_ret_0), write)
+}
+
+Primary.constructor0.default.x:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Primary())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_x(par_x: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := positive(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for Secondary:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Secondary())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_c_Secondary_args_Int(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), c_Secondary())
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+{
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == c_Secondary()
+  anon_0 := par_x
+  inhale intFromRef(g_x(v_ret_0)) == intFromRef(anon_0)
+  fold acc(c_Secondary_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(c_Secondary_unique(v_ret_0), write)
+}
+
+method con_c_Secondary_args_Int_Int(a: Ref, b: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_2), c_Secondary())
+  ensures intFromRef(g_x(v_ret_2)) ==
+    boundedInt(intFromRef(a) + intFromRef(b))
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == c_Secondary()
+  anon_1 := boundedplusIntInt(a, b)
+  anon_2 := anon_1
+  inhale intFromRef(g_x(v_ret_2)) == intFromRef(anon_2)
+  fold acc(c_Secondary_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(c_Secondary_unique(v_ret_2), write)
+}
+
+Secondary.constructor1.default.b:
+function x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Secondary())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_b(a: Ref, par_b: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(a), intType())
+{
+  var anon: Ref
+  anon := positive(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for Abstract:
+Abstract.constructor0.default.x:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Abstract())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_x(par_x: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := positive(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for scaled:
+method scaled(this: Ref, factor: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Shape())
+  requires isSubtype(typeOf(factor), intType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+scaled.default.factor:
+method Default_factor(this: Ref, par_factor: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), Shape())
+{
+  var anon: Ref
+  anon := positive(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for self:
+method self(this: Ref, other: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Shape())
+  requires isSubtype(typeOf(other), Shape())
+  ensures isSubtype(typeOf(ret), boolType())
+
+
+self.default.other:
+method Default_other(this: Ref, par_other: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), Shape())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for outer:
+method local(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method outer(limit: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(limit), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := local(intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for local:
+method local(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_limit_1111: Ref
+  inhale isSubtype(typeOf(captured_limit_1111), intType())
+  inhale isSubtype(typeOf(captured_limit_1111), intType())
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+local.default.n:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_n(par_n: Ref) returns (v_ret_1: Ref)
+{
+  var captured_limit_1111: Ref
+  var v_ret_3: Ref
+  inhale isSubtype(typeOf(captured_limit_1111), intType())
+  inhale isSubtype(typeOf(captured_limit_1111), intType())
+  assert intFromRef(captured_limit_1111) == 0
+  v_ret_3 := captured_limit_1111
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/default_value_programs.kt: info: Generated Viper text for extension:
+field x: Ref
+
+method extension(v_this_extension: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+extension.default.n:
+field x: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_n(v_this_extension: Ref, par_n: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), Cell())
+{
+  var anon: Ref
+  var v_ret_3: Ref
+  anon := v_this_extension
+  assert v_this_extension == v_this_extension
+  v_ret_3 := positive(intToRef(-1))
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(par_n: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires intFromRef(par_n) > 0
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for inlined:
+method inlined(f: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), nullable(anyType()))
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+inlined.default.n:
+method Default_n(f: Ref, par_n: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  var anon: Ref
+  anon := positive(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires intFromRef(par_n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/default_value_programs.kt: info: Generated Viper text for Width:
+function W(): Ref
+  ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 0
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Width())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == W() && intFromRef(result) == 64
+
+
+function half(this: Ref): Ref
+  requires isSubtype(typeOf(this), Width())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Width())
+  anon_0 := intToRef(64)
+  anon_1 := positive(anon_0)
+  anon_2 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_2)
+  anon_3 := anon_1
+  inhale intFromRef(half(v_ret_0)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Width_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method positive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())

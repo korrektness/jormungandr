@@ -34,7 +34,7 @@ private class LemmaBodyVisitor : ExprPurityVisitor(admitsInlinedCalls = true) {
     override fun visitGoto(e: Goto): Boolean = e.allChildrenPure(this)
     override fun visitLabelExp(e: LabelExp): Boolean = e.allChildrenPure(this)
     override fun visitNonDeterministically(e: NonDeterministically): Boolean = e.allChildrenPure(this)
-    override fun visitObjectEquality(e: ObjectEquality): Boolean = e.executed?.accept(this) ?: e.allChildrenPure(this)
+    override fun visitObjectEquality(e: ObjectEquality): Boolean = e.executed.accept(this)
     override fun visitCheckedCast(e: CheckedCast): Boolean = e.imperative.accept(this)
 
     override fun visitBinaryOperatorExpEmbedding(e: BinaryOperatorExpEmbedding): Boolean =

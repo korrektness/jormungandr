@@ -1689,28 +1689,28 @@ function indexOf(v_this: Ref, element: Ref): Ref
 
 method any(v_this_extension: Ref, par_predicate: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
 method count(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_3: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_3), intType())
 
 
 method forEach(v_this_extension: Ref, action: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method listCallsWithFunctionValues(xs: Ref, p: Ref, f: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(xs), ListModel())
-  requires isSubtype(typeOf(p), functionType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_9: Ref
@@ -1737,8 +1737,8 @@ method arrayAndStringCallsWithFunctionValues(a: Ref, s: Ref, p: Ref, q: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(p), functionType())
-  requires isSubtype(typeOf(q), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
+  requires isSubtype(typeOf(q), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var anon: Ref
@@ -1754,14 +1754,14 @@ method arrayAndStringCallsWithFunctionValues(a: Ref, s: Ref, p: Ref, q: Ref)
 method f_any_args_CharSequence_Boolean_ret_Boolean(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_3: Ref)
   requires isSubtype(typeOf(v_this_extension), CharSequence())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_3), boolType())
 
 
 method f_any_args_IntArray_Boolean_ret_Boolean(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), IntArray())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
@@ -1780,13 +1780,13 @@ function arraySize(v_this: Ref): Int
 
 method any(v_this_extension: Ref, par_predicate: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), IntArray())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
 method anyOf(a: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), IntArray())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   v_ret_0 := any(a, p)
@@ -1808,7 +1808,7 @@ function arraySize(this: Ref): Int
 method anyOf(a: Ref, p: Ref) returns (ret_1: Ref)
   requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(ret_1), boolType())
 

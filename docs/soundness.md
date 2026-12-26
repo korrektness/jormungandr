@@ -135,7 +135,7 @@ the result.
 
 Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. `nodeKind` in `locality` says what each node does: nothing beyond what its children do, control flow, or an invocation. The audit checks that conversion consumed each control flow node, each invocation and each supplied argument of a delegated constructor call. This includes constructor delegation, superinterface delegates, property initializers and `init` blocks. `initializationCode` in `locality` lists what the members of a class run when it is constructed, and the audit checks that conversion passed each of these to it, so a member that construction skips is an `INTERNAL_ERROR` too. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind. So is a node of a type that `nodeKind` does not list, whether or not conversion consumed it.
 
-A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. Default values of parameters are not audited. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered.
+A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. The default value of a parameter is audited in its own program, not where a call evaluates it. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered.
 
 The audit also checks the operands of each function call, property access, assignment, delegated constructor call, `==` and string template: receivers, context arguments and arguments, apart from literals and lambda literals. An operand binder such as `evaluateOperands` gives an operand the null check of its declared type at the point where Kotlin makes it, and records the operand. A conversion that evaluates operands in its own way calls `ExecutionAudit.exempt` on the call, so the callers of `exempt` are the list of exempt conversions, and the audit establishes nothing about the operands of their calls. An operand that no binder recorded, in a call that is not exempt, is an `INTERNAL_ERROR`. So is an exemption of a call each of whose operands a binder recorded.
 
@@ -435,16 +435,22 @@ ownership, since the body may write to the object at any point.
 A callee may keep the object of a parameter that is neither `@Borrowed` nor `@Unique`, or return it. If the function moved the object to another owner, a
 write through one reference would leave facts about the other stale, at any point after the call.
 `linearization/FoldState.kt::mayHaveOtherOwner` finds these operands from the same record, and the call or the store is rejected with
-`UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones unless their result is a value type, constructors, receivers, operators, setters, function objects, library calls, and the value that a property store, an array store or `fill` keeps. An object that a later
-operand only shares has no owner, so it is accepted. A `@Unique` parameter needs the predicate at the
-operand's path, so the verifier rejects a call where a later operand moved the object to another owner.
+`UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones unless their result is a value type, constructors, receivers, operators, setters, function objects, library calls, the value that a property store, an array store or `fill` keeps, and the elements of a vararg array, both when the array is built and when its call runs. An object that a later
+operand only shares has no owner, so it is accepted.
 
-A `@Unique` parameter also needs an object that no other code refers to, and sharing an object leaves its predicate behind.
+A `@Unique` parameter needs an object that has no other owner and that no other code refers to. The call is rejected in the same way
+where a later operand may have moved the object to another owner: Viper still has its predicate, so the verifier alone would
+accept the call, and `FoldState` would go on holding the object at its new path. Sharing an object also leaves its predicate behind.
 `FoldState` records each object that a call, a store or a lambda value takes as a shared one, also where a conditional may
 denote several. `linearization/FoldState.kt::mayBeShared` finds an operand whose object, or a part of it, a later operand shared, and
-the call is rejected with `UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones too, constructors, receivers and operators.
+the call is rejected with `UNSUPPORTED_OWNERSHIP`. Both rules cover functions, `@Pure` ones too, constructors, receivers and operators.
 
-Tests: `ownership/shared_operands.kt`, `language/ownership/moved_operands.kt`.
+An inline call stores such an operand in a temporary, which takes the predicate on entry to the body, after all operands have been
+evaluated. Until then the function holds the object at its path, so a write by a later operand is accounted for there. Both rules
+apply on entry. A call where a later operand stored another object at the path is rejected too, because the predicate held there is
+no longer that of the operand.
+
+Tests: `ownership/shared_operands.kt`, `ownership/values/vararg_operand_moves.kt`, `language/ownership/moved_operands.kt`.
 
 ### Pure callback parameters
 
@@ -524,13 +530,16 @@ state a `try` body may hold belongs to locals declared in it, and the function
 owns nothing else (SPECIFICATIONS.md, "Rejected constructs"). A `catch`,
 `finally` or later code cannot name those locals, so the permissions an
 exceptional exit carries for them go unused; they cover objects no other owned
-path reaches. An exceptional exit of a call forgets the shared state, which the callee may have written, except as [Frames of shared objects](#frames-of-shared-objects) says. A failing arithmetic operation, and an
+path reaches. An exceptional exit of a call forgets the shared state, which the callee may have written, except as [Frames of shared objects](#frames-of-shared-objects) says.
+So does that of `copyInto`, which may have copied some elements when a store throws an `ArrayStoreException`. A single store and `fill` throw it
+before they write anything (`conversion/ArrayStoreOperands.kt::storeMayThrow`). A failing arithmetic operation, and an
 primitive array, `Array<T>` or String index out of bounds, is a proof obligation instead, so a
 `catch` never needs to see it. An unmatched
 exhaustive `when` has no edge: see "Closed hierarchies".
 
 Tests: `language/control_flow/exception_sites.kt::midTry,castCatch,sharedGetCatch,shortArrayCatch`,
 `language/soundness/implicit_throws.kt`,
+`language/soundness/array_store_exceptions.kt`,
 `language/soundness/equality.kt::equalsCatch`,
 `language/classes/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch`.
 
@@ -734,6 +743,12 @@ that breaks the construction discipline is skipped, and its header then states
 no field values. Top-level initializers are unconverted; a read of such a
 property is an opaque call.
 
+The default value of a parameter is a Viper method of its own (`conversion/DefaultValues.kt`), verified for every receiver and
+earlier parameter of their types. It assumes no precondition of the function. A default value that is a literal, a `const val`,
+an object, an enum entry or an earlier parameter has nothing to check and gets no program. Nor does one of an enum constructor that
+an entry runs: only the enum's own construction can call it, and the entries verify the default values that they use. Calls do not rely on this proof: each
+call that omits the argument converts the default value again, with its own arguments.
+
 Property accessor bodies are verified against their callers' header
 (SPECIFICATIONS.md, "Verification Control"). The header of a setter states the
 setter's contract only where every write checks it: `conversion/SetterContracts.kt`
@@ -745,7 +760,8 @@ Tests: `language/soundness/accessors.kt`,
 `language/properties/setter_contracts.kt`,
 `language/soundness/constructor_bodies.kt`,
 `language/soundness/law_free_constructors.kt`,
-`language/soundness/construction_skips.kt`.
+`language/soundness/construction_skips.kt`,
+`language/functions/default_value_programs.kt`.
 
 ### Family transfers and observer views
 
@@ -885,6 +901,13 @@ and a `var` with a `@Synchronized` accessor, has an arbitrary value at each read
 its property in the same way. A generated `==` forgets where it reads such a `@Volatile` or `@Synchronized` property,
 and takes the other `var` properties it compares as arbitrary values.
 
+An `==` reads its operands as shared objects, unless `equals` is value or identity equality. The shared fields say nothing about an
+operand that the function owns, so the program forgets them for it before the comparison
+(`linearization/LinearizationVisitor.kt::shareYieldedOwned`), which also proves its class laws. Where `equals` may run code of the
+program (`implicitlyKeptOperands` in `locality`), that code may keep the operands: the function gives up those that it owns, and the
+comparison is rejected when a later operand moved one to another owner. A generated, `@Pure` or lawful `equals` that runs no such code
+keeps nothing, so the function goes on owning the operand.
+
 A call of a `@Pure` function keeps the fields, since its body changes nothing and sees no write of another thread. A
 source function or property that is `@Pure` may not be `@Synchronized`
 (`plugin/src/org/jetbrains/kotlin/formver/plugin/compiler/PureCheckers.kt` under `formver.compiler-plugin/`), and its
@@ -917,7 +940,8 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/array_allocation.kt::advances,elementsAcross,initializerWrites`,
 `language/shared_state/changes_clause_compiled_defaults.kt::omitsWithoutClause,omitsOwned,omitsOwnedInLoop,omitsOwnedProperty,omitsConditional,omitsAfterMove,omitsAfterReplacement,omitsAfterCallback,lendsPropertyWithDefault`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
-`language/classes/untracked_write.kt::writeThroughSharedParameter`.
+`language/classes/untracked_write.kt::writeThroughSharedParameter`,
+`ownership/owned_equality.kt`, `ownership/implicit_calls.kt`.
 
 ### Frames of shared objects
 
@@ -959,7 +983,11 @@ is evaluated before the call, is another object.
 `conversion/ConstructionCode.kt` lists the constructs that it allows and rejects every other one, also a call that omits an argument, unless it calls a constructor in the source, whose
 default values the visitor checks with its class. A read of an enum entry counts as a first use of the enum, described below. An assignment counts
 only on `this` of the class under construction. The check relies on constructors of `kotlin`, `kotlin.collections`, `java.lang` and `java.util`
-whose parameters are primitive values and strings to run no code of the program.
+whose parameters are primitive values and strings to run no code of the program, apart from overrides that a superclass constructor calls.
+`uniqueness/src/org/jetbrains/kotlin/formver/uniqueness/plugin/LibrarySuperclass.kt::constructorMayUse` decides whether it can call one. It assumes that the constructors of a `Throwable` in these
+packages call no other member of the object than `fillInStackTrace`, and that those of `Enum` and the abstract collection classes call none. The same decision applies to
+the superclass call in a construction proof, which also assumes that these constructors throw nothing when they run no code of the program
+(`conversion/ExceptionFreeLibraryCalls.kt::isExceptionFreeSuperclassConstructor`).
 
 The clause does not account for the initializers that a first use of a file, an object, a companion object or an enum runs. It assumes that they change no
 other object that exists, as [Shared `var` properties](#shared-var-properties) does. The check is made at the initializer and not at its
@@ -1252,9 +1280,11 @@ that of `Any` or `Enum`, generated for a data class, or [proved lawful](#lawful-
 three neither throw nor have effects; the trust report lists each bound query a verified declaration calls as
 `pure element equality`. A call with any other argument is an
 [opaque call](#reading-a-result) that may also change shared state (`convertUnknownEqualityQuery` in
-`conversion/KeyedCollections.kt`).
+`conversion/KeyedCollections.kt`). The caller gives up an owned argument whose `equals` or `hashCode` may run code of the
+program (`implicitlyKeptOperands` in `ImplicitCalls.kt` of `locality`), although the model is `@Pure`.
 
-Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/soundness/unknown_equality.kt`.
+Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/soundness/unknown_equality.kt`,
+`ownership/owned_queries.kt`.
 
 ### Searches of arrays
 
@@ -1554,7 +1584,7 @@ in its own program. Its inputs are shared: `registerLambdaValueBody` rejects one
 that a property initializer, delegate, `init` block, constructor, enum entry or
 superinterface delegate creates (`conversion/InitializerCallbacks.kt`). Where no
 program converts that code, the callbacks are found in the source, and the code
-that creates them is not checked. A callback there that captures an owned or
+that creates them is checked only in the default value of a parameter, which has its own program. A callback there that captures an owned or
 borrowed variable is rejected, as is a SAM conversion of anything but a literal.
 A callable reference in such code is not checked. Each captured `val`, parameter or receiver
 is one shared value of its type, declared on entry.
@@ -1609,6 +1639,10 @@ inhaling the subclass predicate minus the superclass part. `mustBeRefinedBy` dec
 the check, for written overrides and for lambdas: each one that has a specification, and every one when the
 implementation has a precondition.
 
+An inherited member of a library class and a member generated for a data or value class have no body to verify. The
+refinement method calls them with their own contract: that of the external model, which is trusted, or for a generated
+member the declared types alone (`ProgramConverter.registerInheritedImplementation`).
+
 A member forwarded with `by` has no body to verify. Its refinement method calls the member of the interface after `by` on
 an arbitrary object of that type, and asserts the inherited contract about `this`
 (`InheritedMemberSignature.kt::registerForwardingMember`). The delegate's class has its own
@@ -1617,6 +1651,7 @@ delegate is trusted to return values of its Kotlin types, as a library call is.
 
 Tests: `language/classes/override_contracts_negative.kt`,
 `language/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`,
+`language/classes/unwritten_implementations.kt::Component,ReplacedHash,ListAsEmpty`,
 `language/classes/delegated_members.kt::ForwardsPlain,ForwardsFluent,StrongerPrecondition,ForwardsThrowing`.
 
 ### Unreachable points

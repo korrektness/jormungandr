@@ -2,7 +2,7 @@
 method scaled(n: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(n) && intFromRef(n) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -63,9 +63,25 @@ method inlineCallWithDefault(n: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var v_ret_5: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
   var v_ret_7: Ref
   var anon_1: Ref
   anon_0 := intToRef(2)
+  if (-1000 <= intFromRef(n)) {
+    anon_4 := leInts(n, intToRef(1000))
+  } else {
+    anon_4 := boolToRef(false)}
+  if (boolFromRef(anon_4)) {
+    anon_3 := leInts(intToRef(-1000), anon_0)
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    anon_2 := leInts(anon_0, intToRef(1000))
+  } else {
+    anon_2 := boolToRef(false)}
+  assert boolFromRef(anon_2)
   anon_1 := boundedtimesIntInt(n, anon_0)
   v_ret_7 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_7
@@ -81,7 +97,7 @@ method inlineCallWithDefault(n: Ref) returns (v_ret_0: Ref)
 method scaled(n: Ref, k: Ref, f: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(n) && intFromRef(n) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -100,9 +116,25 @@ method inlineCallWithExplicitArgument(n: Ref) returns (v_ret_0: Ref)
 {
   var v_ret_5: Ref
   var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
   var v_ret_7: Ref
   var anon_1: Ref
   anon_0 := intToRef(3)
+  if (-1000 <= intFromRef(n)) {
+    anon_4 := leInts(n, intToRef(1000))
+  } else {
+    anon_4 := boolToRef(false)}
+  if (boolFromRef(anon_4)) {
+    anon_3 := leInts(intToRef(-1000), anon_0)
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    anon_2 := leInts(anon_0, intToRef(1000))
+  } else {
+    anon_2 := boolToRef(false)}
+  assert boolFromRef(anon_2)
   anon_1 := boundedtimesIntInt(n, anon_0)
   v_ret_7 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_7
@@ -118,7 +150,7 @@ method inlineCallWithExplicitArgument(n: Ref) returns (v_ret_0: Ref)
 method scaled(n: Ref, k: Ref, f: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(n) && intFromRef(n) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -195,9 +227,14 @@ method inlineCallWithDefaultInSpecification(n: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(v_ret_0) ==
     intFromRef((let anon_0 ==
       (intToRef(2)) in
-      (let anon_1 ==
-        (boundedtimesIntInt(n, anon_0)) in
-        plusInts(anon_1, intToRef(1)))))
+      (let anon_builtin ==
+        ((asserting (-1000 <= intFromRef(n) && intFromRef(n) <= 1000 &&
+          -1000 <= intFromRef(anon_0) &&
+          intFromRef(anon_0) <= 1000) in
+          true)) in
+        (let anon_1 ==
+          (boundedtimesIntInt(n, anon_0)) in
+          plusInts(anon_1, intToRef(1))))))
 {
   v_ret_0 := boundedplusIntInt(boundedtimesIntInt(n, intToRef(2)), intToRef(1))
   goto lbl_ret_0
@@ -207,7 +244,7 @@ method inlineCallWithDefaultInSpecification(n: Ref) returns (v_ret_0: Ref)
 method scaled(n: Ref, k: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(n) && intFromRef(n) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -218,7 +255,7 @@ method scaled(n: Ref, k: Ref, f: Ref) returns (ret_1: Ref)
 method scaled(n: Ref, k: Ref, f: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(n) && intFromRef(n) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -236,9 +273,25 @@ method wrongInlineCallWithDefault(n: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var v_ret_5: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
   var v_ret_7: Ref
   var anon_1: Ref
   anon_0 := intToRef(2)
+  if (-1000 <= intFromRef(n)) {
+    anon_4 := leInts(n, intToRef(1000))
+  } else {
+    anon_4 := boolToRef(false)}
+  if (boolFromRef(anon_4)) {
+    anon_3 := leInts(intToRef(-1000), anon_0)
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    anon_2 := leInts(anon_0, intToRef(1000))
+  } else {
+    anon_2 := boolToRef(false)}
+  assert boolFromRef(anon_2)
   anon_1 := boundedtimesIntInt(n, anon_0)
   v_ret_7 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_7
@@ -269,11 +322,19 @@ method span(lo: Ref, hi: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+span.default.hi:
+method Default_hi(lo: Ref, par_hi: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(lo), intType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /default_arguments.kt: info: Generated Viper text for doubled:
 method doubled(this: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(this) && intFromRef(this) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -284,6 +345,14 @@ method doubled(this: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+doubled.default.k:
+method Default_k(this: Ref, par_k: Ref, f: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), intType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
 /default_arguments.kt: info: Generated Viper text for defaultReadsEarlierParameter:
@@ -326,8 +395,24 @@ method defaultReadsReceiver(n: Ref) returns (v_ret_0: Ref)
       intFromRef(n) * intFromRef(intToRef(2)))
 {
   var v_ret_5: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
   var v_ret_7: Ref
   var anon_0: Ref
+  if (-1000 <= intFromRef(n)) {
+    anon_3 := leInts(n, intToRef(1000))
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    anon_2 := leInts(intToRef(-1000), n)
+  } else {
+    anon_2 := boolToRef(false)}
+  if (boolFromRef(anon_2)) {
+    anon_1 := leInts(n, intToRef(1000))
+  } else {
+    anon_1 := boolToRef(false)}
+  assert boolFromRef(anon_1)
   anon_0 := boundedplusIntInt(n, n)
   v_ret_7 := anon_0
   goto lbl_ret_7
@@ -343,7 +428,7 @@ method defaultReadsReceiver(n: Ref) returns (v_ret_0: Ref)
 method doubled(this: Ref, k: Ref, f: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), intType())
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires -1000 <= intFromRef(this) && intFromRef(this) <= 1000 &&
     -1000 <= intFromRef(k) &&
     intFromRef(k) <= 1000
@@ -376,7 +461,7 @@ method withCounter(c: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
@@ -385,6 +470,17 @@ method withCounter(c: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+withCounter.default.k:
+field x: Ref
+
+method Default_k(c: Ref, par_k: Ref, f: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
 /default_arguments.kt: info: Generated Viper text for counterPlus:
@@ -405,6 +501,17 @@ method counterPlus(c: Ref, k: Ref) returns (v_ret_0: Ref)
   v_ret_0 := boundedplusIntInt(k, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+counterPlus.default.k:
+field x: Ref
+
+method Default_k(c: Ref, par_k: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
 /default_arguments.kt: info: Generated Viper text for inlineDefaultReadsUniqueField:
@@ -438,7 +545,7 @@ method withCounter(c: Ref, k: Ref, f: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
   requires isSubtype(typeOf(k), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_2), intType())
 
@@ -540,7 +647,7 @@ method inlineArgumentCapturesMutableLocal() returns (v_ret_0: Ref)
 method retained(n: Ref, unused: Ref, mutate: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), nullable(anyType()))
   requires isSubtype(typeOf(unused), intType())
-  requires isSubtype(typeOf(mutate), functionType())
+  requires isSubtype(typeOf(mutate), functionType(0))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -575,7 +682,7 @@ method defaultCallCapturesMutableLocal() returns (v_ret_0: Ref)
 method retained(n: Ref, unused: Ref, mutate: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), nullable(anyType()))
   requires isSubtype(typeOf(unused), intType())
-  requires isSubtype(typeOf(mutate), functionType())
+  requires isSubtype(typeOf(mutate), functionType(0))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -610,7 +717,7 @@ method inlineArgumentCapturesNullableLocal() returns (v_ret_0: Ref)
 method retained(n: Ref, unused: Ref, mutate: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), nullable(anyType()))
   requires isSubtype(typeOf(unused), intType())
-  requires isSubtype(typeOf(mutate), functionType())
+  requires isSubtype(typeOf(mutate), functionType(0))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -626,6 +733,31 @@ function select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
   requires isSubtype(typeOf(last), intType())
   ensures isSubtype(typeOf(result), intType())
 
+
+select.default.source:
+field sharedVersion: Int
+
+function select(this: Ref, first: Ref, par_source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(par_source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_source(this: Ref, first: Ref, par_source: Ref, last: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(Selection_unique(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  ensures acc(sharedRoot().sharedVersion, write)
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
 
 /default_arguments.kt: info: Generated Viper text for select:
 field sharedVersion: Int

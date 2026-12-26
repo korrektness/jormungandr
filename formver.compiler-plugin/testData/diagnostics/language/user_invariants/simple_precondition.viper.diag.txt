@@ -1,0 +1,2 @@
+/simple_precondition.kt: error: Could not establish the precondition of 'inlineWithSpecification' at this call.
+Failing clause: `bool` (20:9)

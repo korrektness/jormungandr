@@ -587,7 +587,7 @@ method ListModel_c_CollectionModel_upcast(v_this: Ref)
 
 
 method captureConcatenatedList() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var keys: Ref
   var anon_9: Ref
@@ -599,7 +599,7 @@ method captureConcatenatedList() returns (v_ret_0: Ref)
   keys := plusAllModel(anon_9, anon_10)
   ListModel_c_CollectionModel_restore(anon_9)
   exhale acc(ListModel_unique(keys), perm(ListModel_unique(keys)))
-  inhale isSubtype(typeOf(anon_11), functionType())
+  inhale isSubtype(typeOf(anon_11), functionType(0))
   v_ret_0 := anon_11
   goto lbl_ret_0
   label lbl_ret_0

@@ -746,7 +746,7 @@ function typeId(this: Ref): Ref
 
 method con_Array(size: Ref, init: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(size), intType())
-  requires isSubtype(typeOf(init), functionType())
+  requires isSubtype(typeOf(init), functionType(1))
   ensures isSubtype(typeOf(ret_2), Array())
   ensures acc(Array_unique(ret_2), write)
 
@@ -758,7 +758,7 @@ method con_WireType_Companion() returns (v_ret_0: Ref)
   var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == WireType_Companion()
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_0 := con_Array(intToRef(8), anon_1)
   inhale byId(v_ret_0) == anon_0
   fold acc(WireType_Companion_unique(v_ret_0), write)
@@ -972,7 +972,7 @@ function ordinal(v_this: Ref): Ref
 
 method find(v_this_extension: Ref, par_predicate: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -987,7 +987,7 @@ method invoke(par_typeId: Ref) returns (v_ret_0: Ref)
   var anon_13: Ref
   inhale isSubtype(typeOf(anon_0), EnumEntries())
   anon_12 := anon_0
-  inhale isSubtype(typeOf(anon_13), functionType())
+  inhale isSubtype(typeOf(anon_13), functionType(1))
   anon_11 := find(anon_12, anon_13)
   anon_10 := anon_11
   inhale isSubtype(typeOf(anon_10), nullable(WireType()))
@@ -1159,7 +1159,7 @@ function sums(this: Ref): Ref
 method con_Array(size: Ref, init: Ref) returns (ret_5: Ref)
   requires acc(sharedRoot().sharedByteArrayElements, write)
   requires isSubtype(typeOf(size), intType())
-  requires isSubtype(typeOf(init), functionType())
+  requires isSubtype(typeOf(init), functionType(1))
   ensures acc(sharedRoot().sharedByteArrayElements, write)
   ensures isSubtype(typeOf(ret_5), Array())
   ensures acc(Array_unique(ret_5), write)
@@ -1284,7 +1284,7 @@ method con_Tables() returns (v_ret_0: Ref)
     anon_2, anon_15)
   fold acc(ByteArray_unique(anon_2), write)
   inhale bytes(v_ret_0) == anon_4
-  inhale isSubtype(typeOf(anon_17), functionType())
+  inhale isSubtype(typeOf(anon_17), functionType(1))
   anon_5 := con_Array(intToRef(4), anon_17)
   inhale boxed(v_ret_0) == anon_5
   anon_6 := intToRef(4)

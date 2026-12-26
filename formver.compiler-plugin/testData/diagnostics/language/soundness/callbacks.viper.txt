@@ -28,7 +28,7 @@ function size(this: Ref): Ref
 method callbackMutation(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Box())
   requires acc(Box_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Box_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -54,7 +54,7 @@ field n: Ref
 method callbackUnique(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Box())
   requires acc(Box_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Box_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -101,7 +101,7 @@ function size(this: Ref): Ref
 method callbackNested(h: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(h), Holder())
   requires acc(Holder_unique(h), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Holder_unique(h), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -142,7 +142,7 @@ method callbackOtherArgument(c: Ref, d: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(Box_unique(c), write)
   requires isSubtype(typeOf(d), Box())
   requires acc(Box_unique(d), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Box_unique(c), write)
   ensures acc(Box_unique(d), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
@@ -173,7 +173,7 @@ function size(this: Ref): Ref
 method callbackKeepsOwnership(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Box())
   requires acc(Box_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(Box_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -244,7 +244,7 @@ function size(this: Ref): Ref
 method lawAfterCallback(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), CountedBox())
   requires acc(CountedBox_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(CountedBox_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

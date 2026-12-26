@@ -1,0 +1,585 @@
+/vararg_operand_moves.kt: info: Generated Viper text for Element:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Element())
+  ensures isSubtype(typeOf(v_ret_0), Element()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Element()
+  v_ret_0.bf_n := par_n
+  fold acc(Element_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Element_unique(v_ret_0), write)
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for Holder:
+field bf_element: Ref
+
+field n: Ref
+
+method con(par_element: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_element), Element())
+  requires acc(Element_unique(par_element), write)
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures isSubtype(typeOf(v_ret_0), Holder()) &&
+    acc(v_ret_0.bf_element, write) &&
+    isSubtype(typeOf(v_ret_0.bf_element), Element()) &&
+    acc(Element_unique(v_ret_0.bf_element), write)
+  ensures v_ret_0.bf_element == par_element
+  ensures v_ret_0.bf_element == par_element
+{
+  v_ret_0 := new(bf_element)
+  inhale typeOf(v_ret_0) == Holder()
+  v_ret_0.bf_element := par_element
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for Pack:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(v_ret_0), Pack())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Pack()
+  fold acc(Pack_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Pack_unique(v_ret_0), write)
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for keep:
+field element: Ref
+
+field n: Ref
+
+method keep(holder: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+{
+  unfold acc(Holder_unique(holder), write)
+  holder.element := value
+  v_ret_0 := intToRef(1)
+  fold acc(Holder_unique(holder), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for accept:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method accept(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for acceptWithTag:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method acceptWithTag(items: Ref, tag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  requires isSubtype(typeOf(tag), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for acceptInline:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method acceptInline(items: Ref, tag: Ref, block: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  requires isSubtype(typeOf(tag), intType())
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/vararg_operand_moves.kt: info: Generated Viper text for arrayFactory:
+field element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method arrayFactory(value: Ref, holder: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(holder: Ref, value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for genericVararg:
+field element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method accept(items: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method genericVararg(value: Ref, holder: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(holder: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for namedArguments:
+field element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method acceptWithTag(items: Ref, tag: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), Array())
+  requires isSubtype(typeOf(tag), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method keep(holder: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+
+
+method namedArguments(value: Ref, holder: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for constructorVararg:
+field bf_n: Ref
+
+field element: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con_Element(par_n: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_3), Element())
+  ensures isSubtype(typeOf(ret_3), Element()) && acc(ret_3.bf_n, write) &&
+    isSubtype(typeOf(ret_3.bf_n), intType())
+  ensures intFromRef(ret_3.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_3.bf_n) == intFromRef(par_n)
+
+
+method con_Pack(items: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(ret_1), Pack())
+
+
+method constructorVararg(value: Ref, holder: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(holder: Ref, value: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_5), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.bf_n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.bf_n)))))
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for alongsideSpread:
+field element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method alongsideSpread(value: Ref, holder: Ref, rest: Ref)
+  returns (ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(rest), Array())
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(holder: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for listFactory:
+field bf_element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, par_element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(par_element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(par_element, get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(par_element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_1)) == par_element ==>
+      boolFromRef(result))
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, par_element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(par_element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, par_element))
+  ensures hasFixedEquality(par_element) && intFromRef(result) >= 0 ==>
+    equalsRelation(par_element, get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(par_element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(par_element, get(this, intToRef(anon_builtin_2))))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method keep(holder: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.bf_element), write) in
+        intFromRef(holder.bf_element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+
+
+method listFactory(value: Ref, holder: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method listOfModel(elements: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(elements), Array())
+  ensures isSubtype(typeOf(ret_1), ListModel())
+  ensures acc(ListModel_unique(ret_1), write)
+  ensures (unfolding acc(ListModel_unique(ret_1), wildcard) in
+      intFromRef(ListModel_g_size(ret_1)) == referenceArraySize(elements))
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for inlineVararg:
+field element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method acceptInline(items: Ref, tag: Ref, block: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), Array())
+  requires isSubtype(typeOf(tag), intType())
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method inlineVararg(value: Ref, holder: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method keep(holder: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))
+
+
+/vararg_operand_moves.kt: info: Generated Viper text for independentElement:
+field element: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method independentElement(value: Ref, other: Ref, holder: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  requires isSubtype(typeOf(other), Element())
+  requires acc(Element_unique(other), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  anon_1 := keep(holder, other)
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(value) ++ Seq(anon_1))
+  inhale isSubtype(typeOf(anon_0), Array())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keep(holder: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), Element())
+  requires acc(Element_unique(value), write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Element_unique(holder.element), write) in
+        intFromRef(holder.element.n) ==
+        old((unfolding acc(Element_unique(value), write) in
+          intFromRef(value.n)))))

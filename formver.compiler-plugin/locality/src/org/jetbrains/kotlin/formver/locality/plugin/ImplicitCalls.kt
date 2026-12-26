@@ -26,10 +26,13 @@ import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirOperation
 import org.jetbrains.kotlin.fir.expressions.FirStringConcatenationCall
 import org.jetbrains.kotlin.fir.expressions.arguments
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
+import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
@@ -48,26 +51,34 @@ import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderClassIds
 import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.isPure
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
-/** The calls that a syntax node makes without a call node of its own. */
+/** The calls that a syntax node or a library function makes without a call node of their own. */
 private enum class ImplicitCall {
     /** The `equals` of `==` and `!=`. */
     EQUALS,
 
     /** The `toString` of a string template, with the `hashCode` that an inherited `toString` runs. */
     TO_STRING,
+
+    /** The `hashCode` with which a library function looks a value up. */
+    HASH_CODE,
 }
 
 /**
  * The operands of [this] that the calls it makes implicitly may keep: those of `==`, `!=` or a string template that
- * may run code of the program. Such a callee may store what it receives, as any call may with an argument for a
- * parameter that does not borrow.
+ * may run code of the program, and the arguments of a library function with a bundled `@Pure` model whose `equals` or
+ * `hashCode` may. Such a callee may store what it receives, as any call may with an argument for a parameter that does
+ * not borrow. A `@Pure` model that the user supplies vouches for these calls too.
  */
 context(context: CheckerContext)
 fun FirCall.implicitlyKeptOperands(): List<FirExpression> = when (this) {
@@ -78,7 +89,41 @@ fun FirCall.implicitlyKeptOperands(): List<FirExpression> = when (this) {
     }
     is FirStringConcatenationCall ->
         arguments.filter { it !is FirLiteralExpression && ImplicitCall.TO_STRING.mayRunProgramCode(it.resolvedType) }
+    is FirFunctionCall ->
+        if (hasBundledPureModel()) arguments.filter { lookupMayRunProgramCode(it.resolvedType) } else emptyList()
     else -> emptyList()
+}
+
+/**
+ * The key of a [call][this] of `MutableMap.getOrPut` and the function that gives a missing value, when the search for the key,
+ * which runs before that function, may keep the key; `null` for any other call.
+ */
+context(context: CheckerContext)
+fun FirFunctionCall.keyKeptBeforeDefault(): Pair<FirExpression, FirExpression>? {
+    if (!isMutableMapGetOrPut()) return null
+    val arguments = resolvedArgumentMapping?.entries?.associate { (argument, parameter) -> parameter.name.asString() to argument } ?: return null
+    val key = arguments.getValue("key").takeIf { lookupMayRunProgramCode(it.resolvedType) } ?: return null
+    return key to arguments.getValue("defaultValue")
+}
+
+private val getOrPutId = CallableId(StandardClassIds.BASE_COLLECTIONS_PACKAGE, Name.identifier("getOrPut"))
+
+/** Whether this is a call of the library's `MutableMap.getOrPut`. */
+fun FirFunctionCall.isMutableMapGetOrPut(): Boolean {
+    val symbol = toResolvedCallableSymbol() ?: return false
+    return symbol.callableId == getOrPutId && symbol.isLibraryDeclaration() &&
+            symbol.resolvedReceiverTypeRef?.coneType?.classId == StandardClassIds.MutableMap
+}
+
+/** Whether the `equals` or `hashCode` that a library function calls on a value of [type] to look it up may run code. */
+context(context: CheckerContext)
+private fun lookupMayRunProgramCode(type: ConeKotlinType): Boolean =
+    ImplicitCall.EQUALS.mayRunProgramCode(type) || ImplicitCall.HASH_CODE.mayRunProgramCode(type)
+
+context(context: CheckerContext)
+private fun FirFunctionCall.hasBundledPureModel(): Boolean {
+    val callee = toResolvedCallableSymbol() ?: return false
+    return callee.calleeModel(context.session) == CalleeModel.BUNDLED && callee.isPure(context.session)
 }
 
 private val valueClassIds = StandardClassIds.primitiveTypes + StandardClassIds.unsignedTypes +
@@ -104,7 +149,7 @@ private fun ImplicitCall.mayRunProgramCode(type: ConeKotlinType, visited: Set<Fi
         is ConeIntersectionType -> expanded.intersectedTypes.all { mayRunProgramCode(it, visited) }
         is ConeTypeParameterType -> {
             val parameter = expanded.lookupTag.symbol
-            !(this == ImplicitCall.EQUALS && parameter.isLawfulEquality(context.session)) &&
+            !(this != ImplicitCall.TO_STRING && parameter.isLawfulEquality(context.session)) &&
                     parameter.resolvedBounds.all { mayRunProgramCode(it.coneType, visited) }
         }
         else -> {
@@ -115,6 +160,7 @@ private fun ImplicitCall.mayRunProgramCode(type: ConeKotlinType, visited: Set<Fi
             when (this) {
                 ImplicitCall.EQUALS -> equalsMayRunProgramCode(cls, visited + cls)
                 ImplicitCall.TO_STRING -> toStringMayRunProgramCode(cls, visited + cls)
+                ImplicitCall.HASH_CODE -> hashCodeMayRunProgramCode(cls, visited + cls)
             }
         }
     }
@@ -148,9 +194,23 @@ private fun toStringMayRunProgramCode(cls: FirRegularClassSymbol, visited: Set<F
         return cls.componentsMayRunProgramCode(ImplicitCall.TO_STRING, visited)
     }
     if (implementation.isPure(session)) return false
-    if (declaringClass != StandardClassIds.Any) return true
-    val hashCode = session.hashCodeImplementation(cls)
-    return hashCode.callableId.classId != StandardClassIds.Any && !hashCode.isPure(session)
+    return declaringClass != StandardClassIds.Any || hashCodeMayRunProgramCode(cls, visited)
+}
+
+context(context: CheckerContext)
+private fun hashCodeMayRunProgramCode(cls: FirRegularClassSymbol, visited: Set<FirRegularClassSymbol>): Boolean {
+    val session = context.session
+    if (cls.classKind == ClassKind.ENUM_CLASS) return false
+    if (cls.isSealed && cls.classKind != ClassKind.OBJECT) {
+        return session.sealedInheritors(cls)
+            .any { it == null || ImplicitCall.HASH_CODE.mayRunProgramCode(it.defaultType(), visited) }
+    }
+    if (!cls.isFinal) return true
+    val implementation = session.hashCodeImplementation(cls)
+    if ((cls.isData || cls.isInlineOrValue) && implementation.isGeneratedIn(cls)) {
+        return cls.componentsMayRunProgramCode(ImplicitCall.HASH_CODE, visited)
+    }
+    return implementation.callableId.classId != StandardClassIds.Any && !implementation.isPure(session)
 }
 
 /** Whether an entry of the enum class [this] may declare members of its own. */
@@ -169,7 +229,7 @@ private fun FirNamedFunctionSymbol.isGeneratedIn(cls: FirRegularClassSymbol): Bo
 
 /**
  * Whether [call] on a component of the data or value class [this], as its generated member makes it, may run code. The
- * generated `toString` prints the elements of an array component.
+ * generated `toString` prints the elements of an array component, and the generated `hashCode` hashes them.
  */
 @OptIn(DirectDeclarationsAccess::class)
 context(context: CheckerContext)
@@ -180,7 +240,7 @@ private fun FirRegularClassSymbol.componentsMayRunProgramCode(
         .filter { it.correspondingValueParameterFromPrimaryConstructor != null }
     return components.any {
         val type = it.resolvedReturnType
-        if (call == ImplicitCall.TO_STRING && type.classId == StandardClassIds.Array) {
+        if (call != ImplicitCall.EQUALS && type.classId == StandardClassIds.Array) {
             val element = type.typeArguments.single().type
             element == null || call.mayRunProgramCode(element, visited)
         } else call.mayRunProgramCode(type, visited)

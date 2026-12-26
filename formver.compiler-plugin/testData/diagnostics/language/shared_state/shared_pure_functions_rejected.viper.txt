@@ -235,3 +235,17 @@ function other(v_this_extension: Ref, d: Ref, d_picture: Picture): Ref
 {
   coerce(Picture_shared_bf_n(d_picture), intType())
 }
+
+other.default.d:
+field n: Ref
+
+field next: Ref
+
+field seen: Ref
+
+method Default_d(v_this_extension: Ref, par_d: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Node())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

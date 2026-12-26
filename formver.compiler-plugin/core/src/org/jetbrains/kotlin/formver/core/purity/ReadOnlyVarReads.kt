@@ -161,6 +161,7 @@ fun ExpEmbedding.checkSpecificationVarReads(source: KtSourceElement, errors: Err
             }
             is Assert -> embedding.exp.check(specSource, allowsShared = true)
             is Refute -> embedding.exp.check(specSource, allowsShared = true)
+            is InlinePrecondition -> embedding.condition.check(specSource, allowsShared = true)
             else -> {}
         }
     }

@@ -144,13 +144,13 @@ interface SecondCastBound
 
 @Pure
 @Suppress("UNCHECKED_CAST")
-fun <U, T : U> <!VIPER_TEXT!>transitiveInterfaceCast<!>(x: FirstCastBound): Boolean
-    where U : FirstCastBound, U : SecondCastBound = (x as T) === x
+fun <U, T : U> <!VIPER_TEXT!>transitiveInterfaceCast<!>(x: FirstCastBound): FirstCastBound
+    where U : FirstCastBound, U : SecondCastBound = x as T
 
 @Pure
 @Suppress("UNCHECKED_CAST")
-fun <U, T : U> <!VIPER_TEXT!>wrongTransitiveInterfaceCast<!>(x: SecondCastBound): Boolean
-    where U : FirstCastBound, U : SecondCastBound = (<!CAST_NOT_ESTABLISHED!>x as T<!>) === x
+fun <U, T : U> <!VIPER_TEXT!>wrongTransitiveInterfaceCast<!>(x: SecondCastBound): FirstCastBound
+    where U : FirstCastBound, U : SecondCastBound = <!CAST_NOT_ESTABLISHED!>x as T<!>
 
 @Pure
 @Suppress("UNCHECKED_CAST")

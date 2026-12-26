@@ -2518,6 +2518,28 @@ method con(par_cell: Ref, par_size: Ref) returns (v_ret_0: Ref)
   unfold acc(WritesInDefault_unique(v_ret_0), write)
 }
 
+WritesInDefault.constructor0.default.size:
+field n: Ref
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), WritesInDefault())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), WritesInDefault())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_size(par_cell: Ref, par_size: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+{
+  if (true) {
+  }
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /construction_keeps_facts.kt: info: Generated Viper text for OmitsWriting:
 field n: Ref
 

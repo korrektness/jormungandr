@@ -30,10 +30,10 @@ method invoke(n: Ref) returns (v_ret_0: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for nestedBad:
 nestedBad.lambda0.invoke:
 method invoke() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(0))
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -451,7 +451,7 @@ method invoke(it: Ref) returns (v_ret_0: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for MemberInitializer:
 function member(this: Ref): Ref
   requires isSubtype(typeOf(this), MemberInitializer())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function sam(this: Ref): Ref
@@ -469,7 +469,7 @@ method con(limit: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == MemberInitializer()
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_0 := anon_2
   inhale member(v_ret_0) == anon_0
   inhale isSubtype(typeOf(anon_3), Consumer())
@@ -860,7 +860,7 @@ method visibility(v_this: Ref) returns (ret_11: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for InitBlock:
 function stored(this: Ref): Ref
   requires isSubtype(typeOf(this), InitBlock())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 method con() returns (v_ret_0: Ref)
@@ -870,7 +870,7 @@ method con() returns (v_ret_0: Ref)
   var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == InitBlock()
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   anon_0 := anon_1
   inhale stored(v_ret_0) == anon_0
   fold acc(InitBlock_unique(v_ret_0), write)
@@ -895,7 +895,7 @@ method invoke() returns (v_ret_0: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for Singleton:
 function action(this: Ref): Ref
   requires isSubtype(typeOf(this), Singleton())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 method con() returns (v_ret_0: Ref)
@@ -905,7 +905,7 @@ method con() returns (v_ret_0: Ref)
   var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Singleton()
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   anon_0 := anon_1
   inhale action(v_ret_0) == anon_0
   fold acc(Singleton_unique(v_ret_0), write)
@@ -941,7 +941,7 @@ method con() returns (v_ret_0: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for Companion:
 function action(this: Ref): Ref
   requires isSubtype(typeOf(this), Companioned_Companion())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 method con() returns (v_ret_0: Ref)
@@ -951,7 +951,7 @@ method con() returns (v_ret_0: Ref)
   var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Companioned_Companion()
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   anon_0 := anon_1
   inhale action(v_ret_0) == anon_0
   fold acc(Companioned_Companion_unique(v_ret_0), write)
@@ -1005,7 +1005,7 @@ method invoke() returns (v_ret_0: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for EnumInitializer:
 function action(this: Ref): Ref
   requires isSubtype(typeOf(this), EnumInitializer())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function name(this: Ref): Ref
@@ -1025,7 +1025,7 @@ method construct() returns (v_ret_0: Ref)
   var anon_1: Ref
   v_ret_0 := new()
   inhale isSubtype(typeOf(v_ret_0), EnumInitializer())
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_0 := anon_2
   anon_1 := anon_0
   inhale action(v_ret_0) == anon_1
@@ -1066,7 +1066,7 @@ method act(this: Ref) returns (v_ret_0: Ref)
 /initializer_callbacks.kt: info: Generated Viper text for ConstructorCode:
 function g_action(this: Ref): Ref
   requires isSubtype(typeOf(this), c_ConstructorCode())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 method con_c_ConstructorCode_args_Int(n: Ref) returns (v_ret_2: Ref)
@@ -1078,7 +1078,7 @@ method con_c_ConstructorCode_args_Int(n: Ref) returns (v_ret_2: Ref)
   var anon_2: Ref
   v_ret_2 := new()
   inhale typeOf(v_ret_2) == c_ConstructorCode()
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   anon_1 := anon_3
   anon_2 := anon_1
   inhale g_action(v_ret_2) == anon_2
@@ -1089,7 +1089,7 @@ method con_c_ConstructorCode_args_Int(n: Ref) returns (v_ret_2: Ref)
 
 method con_c_ConstructorCode_args_Unit(par_action: Ref)
   returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_action), functionType())
+  requires isSubtype(typeOf(par_action), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), c_ConstructorCode())
   ensures g_action(v_ret_0) == par_action
   ensures g_action(v_ret_0) == par_action
@@ -1102,6 +1102,20 @@ method con_c_ConstructorCode_args_Unit(par_action: Ref)
   fold acc(c_ConstructorCode_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(c_ConstructorCode_unique(v_ret_0), write)
+}
+
+ConstructorCode.constructor0.default.action:
+function g_action(this: Ref): Ref
+  requires isSubtype(typeOf(this), ConstructorCode())
+  ensures isSubtype(typeOf(result), functionType(0))
+
+
+method Default_action(par_action: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
 ConstructorCode.lambda0.invoke:
@@ -1837,3 +1851,230 @@ method value(v_this: Ref) returns (ret_2: Ref)
 method visibility(v_this: Ref) returns (ret_11: Ref)
   requires isSubtype(typeOf(v_this), anyType())
   ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+/initializer_callbacks.kt: info: Generated Viper text for defaultValue:
+method defaultValue(limit: Ref, action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(limit), intType())
+  requires isSubtype(typeOf(action), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+defaultValue.default.action:
+method Default_action(limit: Ref, par_action: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(limit), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+defaultValue.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_0 := anon_1
+  assert intFromRef(anon_0) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for defaultValueGood:
+method defaultValueGood(limit: Ref, action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(limit), intType())
+  requires isSubtype(typeOf(action), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+defaultValueGood.default.action:
+method Default_action(limit: Ref, par_action: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(limit), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+defaultValueGood.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_0 := anon_1
+  if (intFromRef(anon_0) > 0) {
+    v_ret_0 := boundedminusIntInt(anon_0, intToRef(1))
+  } else {
+    v_ret_0 := intToRef(0)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for defaultValueNested:
+method defaultValueNested(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+defaultValueNested.default.action:
+method Default_action(par_action: Ref) returns (v_ret_1: Ref)
+{
+  var v_ret_3: Ref
+  var bound: Ref
+  var anon: Ref
+  bound := intToRef(3)
+  inhale isSubtype(typeOf(anon), functionType(0))
+  v_ret_3 := anon
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+defaultValueNested.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_0 := anon_1
+  assert intFromRef(anon_0) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for defaultValueSam:
+method defaultValueSam(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), Consumer())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+defaultValueSam.default.action:
+method Default_action(par_action: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Consumer())
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+defaultValueSam.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for defaultValueInline:
+method defaultValueInline(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+defaultValueInline.default.action:
+method Default_action(par_action: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+defaultValueInline.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for member:
+method member(this: Ref, action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), DefaultValueMember())
+  requires isSubtype(typeOf(action), functionType(0))
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+member.default.action:
+method Default_action(this: Ref, par_action: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), DefaultValueMember())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+member.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for defaultValueTrusted:
+method defaultValueTrusted(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType(0))
+  ensures isSubtype(typeOf(ret), unitType())

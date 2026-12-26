@@ -4730,34 +4730,31 @@ method public_g_size(this: Ref) returns (ret_1: Ref)
 /library_superclass_laws.kt: info: Generated Viper text for Failure:
 field bf_count: Ref
 
+field shared_bf_count: FieldMap
+
 method cause(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_count, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_bf_count, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method con(par_count: Ref) returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_count, write)
   requires isSubtype(typeOf(par_count), intType())
+  ensures acc(sharedRoot().shared_bf_count, write)
   ensures isSubtype(typeOf(v_ret_2), Failure())
-  ensures isSubtype(typeOf(v_ret_2), Failure()) &&
-    acc(v_ret_2.bf_count, write) &&
-    isSubtype(typeOf(v_ret_2.bf_count), intType()) &&
-    (isSubtype(typeOf(v_ret_2), Exception()) &&
-    isSubtype(typeOf(v_ret_2), Throwable())) &&
-    (let this ==
-      (v_ret_2) in
-      true &&
-      boolFromRef((let anon_0_0 ==
-        (this.bf_count) in
-        geInts(anon_0_0, intToRef(0)))))
-  ensures intFromRef(v_ret_2.bf_count) == intFromRef(par_count)
-  ensures intFromRef(v_ret_2.bf_count) == intFromRef(par_count)
 {
   var anon_1: Ref
   var anon_2: Ref
   v_ret_2 := new(bf_count)
   inhale typeOf(v_ret_2) == Failure()
+  exhale acc(sharedRoot().shared_bf_count, write)
+  inhale acc(sharedRoot().shared_bf_count, write)
   v_ret_2.bf_count := par_count
-  anon_2 := v_ret_2.bf_count
+  exhale acc(sharedRoot().shared_bf_count, write)
+  inhale acc(sharedRoot().shared_bf_count, write)
+  anon_2 := coerce(sel(sharedRoot().shared_bf_count, v_ret_2), intType())
   anon_1 := require(geInts(anon_2, intToRef(0)))
   fold acc(Throwable_unique(v_ret_2), write)
   fold acc(Exception_unique(v_ret_2), write)
@@ -4770,13 +4767,14 @@ method con(par_count: Ref) returns (v_ret_2: Ref)
             geInts(anon_0_0, intToRef(0)))))))
   fold acc(Failure_unique(v_ret_2), write)
   label lbl_ret_2
-  unfold acc(Failure_unique(v_ret_2), write)
-  unfold acc(Exception_unique(v_ret_2), write)
-  unfold acc(Throwable_unique(v_ret_2), write)
+  exhale acc(sharedRoot().shared_bf_count, write)
+  inhale acc(sharedRoot().shared_bf_count, write)
 }
 
 method message(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_count, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_bf_count, write)
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 

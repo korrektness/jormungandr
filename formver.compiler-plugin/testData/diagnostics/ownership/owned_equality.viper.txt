@@ -1,0 +1,1036 @@
+/owned_equality.kt: info: Generated Viper text for Custom:
+field n: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Custom())
+  ensures isSubtype(typeOf(v_ret_0), Custom()) && acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType())
+  ensures intFromRef(v_ret_0.n) == 0
+{
+  v_ret_0 := new(n)
+  inhale typeOf(v_ret_0) == Custom()
+  v_ret_0.n := intToRef(0)
+  fold acc(Custom_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Custom_unique(v_ret_0), write)
+}
+
+/owned_equality.kt: info: Generated Viper text for equals:
+field n: Ref
+
+method equals(this: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Custom())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/owned_equality.kt: info: Generated Viper text for hashCode:
+field n: Ref
+
+method hashCode(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Custom())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/owned_equality.kt: info: Generated Viper text for Plain:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Plain())
+  ensures isSubtype(typeOf(v_ret_0), Plain()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Plain()
+  v_ret_0.bf_n := par_n
+  fold acc(Plain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Plain_unique(v_ret_0), write)
+}
+
+/owned_equality.kt: info: Generated Viper text for Point:
+field bf_x: Ref
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Point())
+  ensures isSubtype(typeOf(v_ret_0), Point()) && acc(v_ret_0.bf_x, write) &&
+    isSubtype(typeOf(v_ret_0.bf_x), intType())
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+{
+  v_ret_0 := new(bf_x)
+  inhale typeOf(v_ret_0) == Point()
+  v_ret_0.bf_x := par_x
+  fold acc(Point_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Point_unique(v_ret_0), write)
+}
+
+/owned_equality.kt: info: Generated Viper text for Fixed:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Fixed())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Fixed())
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Fixed()
+  anon := par_x
+  inhale intFromRef(g_x(v_ret_0)) == intFromRef(anon)
+  fold acc(Fixed_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Fixed_unique(v_ret_0), write)
+}
+
+/owned_equality.kt: info: Generated Viper text for Line:
+field bf_start: Ref
+
+field x: Ref
+
+method con(par_start: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_start), Point())
+  ensures isSubtype(typeOf(v_ret_0), Line())
+  ensures isSubtype(typeOf(v_ret_0), Line()) &&
+    acc(v_ret_0.bf_start, write) &&
+    isSubtype(typeOf(v_ret_0.bf_start), Point())
+  ensures v_ret_0.bf_start == par_start
+  ensures v_ret_0.bf_start == par_start
+{
+  v_ret_0 := new(bf_start)
+  inhale typeOf(v_ret_0) == Line()
+  v_ret_0.bf_start := par_start
+  fold acc(Line_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Line_unique(v_ret_0), write)
+}
+
+/owned_equality.kt: info: Generated Viper text for moved:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Custom())
+  ensures isSubtype(typeOf(ret_1), Custom()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 0
+
+
+method equals(this: Ref, other: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Custom())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+method moved(o: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(o), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_2: FieldMap
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  anon_2 := sharedRoot().shared_n
+  a := con()
+  inhale sharedRoot().shared_n == anon_2
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  anon_0 := a
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  anon_3 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_3) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for movedOnTheRight:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Custom())
+  ensures isSubtype(typeOf(ret_1), Custom()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 0
+
+
+method movedOnTheRight(o: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(o), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_3: FieldMap
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  anon_3 := sharedRoot().shared_n
+  a := con()
+  inhale sharedRoot().shared_n == anon_3
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  anon_0 := o
+  anon_1 := a
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  inhale isSubtype(typeOf(anon_2), boolType())
+  l0_r := anon_2
+  anon_4 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_4) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for reassigned:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Custom())
+  ensures isSubtype(typeOf(ret_1), Custom()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 0
+
+
+method equals(this: Ref, other: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Custom())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+method reassigned(o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con()
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  anon_0 := a
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  a := con()
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  unfold acc(Custom_unique(a), write)
+  a.n := intToRef(1)
+  anon_2 := a.n
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for reassignedFalse:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Custom())
+  ensures isSubtype(typeOf(ret_1), Custom()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 0
+
+
+method equals(this: Ref, other: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Custom())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+method reassignedFalse(o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con()
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  anon_0 := a
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  a := con()
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  unfold acc(Custom_unique(a), write)
+  a.n := intToRef(1)
+  anon_2 := a.n
+  assert intFromRef(anon_2) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for otherKept:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_Custom() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Custom())
+  ensures isSubtype(typeOf(ret_1), Custom()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == 0
+
+
+method con_Plain(par_n: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_3), Plain())
+  ensures isSubtype(typeOf(ret_3), Plain()) && acc(ret_3.bf_n, write) &&
+    isSubtype(typeOf(ret_3.bf_n), intType())
+  ensures intFromRef(ret_3.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_3.bf_n) == intFromRef(par_n)
+
+
+method equals(this: Ref, other: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), Custom())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_5), boolType())
+
+
+method otherKept(o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var p: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con_Custom()
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  p := con_Plain(intToRef(1))
+  inhale typeOf(p) == Plain()
+  fold acc(Plain_unique(p), write)
+  anon_0 := a
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  unfold acc(Plain_unique(p), write)
+  anon_2 := p.bf_n
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for otherKeptFalse:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_Custom() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Custom())
+  ensures isSubtype(typeOf(ret_1), Custom()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == 0
+
+
+method con_Plain(par_n: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_3), Plain())
+  ensures isSubtype(typeOf(ret_3), Plain()) && acc(ret_3.bf_n, write) &&
+    isSubtype(typeOf(ret_3.bf_n), intType())
+  ensures intFromRef(ret_3.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_3.bf_n) == intFromRef(par_n)
+
+
+method equals(this: Ref, other: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), Custom())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_5), boolType())
+
+
+method otherKeptFalse(o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var p: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con_Custom()
+  inhale typeOf(a) == Custom()
+  fold acc(Custom_unique(a), write)
+  p := con_Plain(intToRef(1))
+  inhale typeOf(p) == Plain()
+  fold acc(Plain_unique(p), write)
+  anon_0 := a
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  unfold acc(Plain_unique(p), write)
+  anon_2 := p.bf_n
+  assert intFromRef(anon_2) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for dataKeepsOwnership:
+field bf_x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(ret_1), Point())
+  ensures isSubtype(typeOf(ret_1), Point()) && acc(ret_1.bf_x, write) &&
+    isSubtype(typeOf(ret_1.bf_x), intType())
+  ensures intFromRef(ret_1.bf_x) == intFromRef(par_x)
+  ensures intFromRef(ret_1.bf_x) == intFromRef(par_x)
+
+
+method dataKeepsOwnership(q: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(q), Point())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var p: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  p := con(intToRef(1))
+  inhale typeOf(p) == Point()
+  fold acc(Point_unique(p), write)
+  anon_0 := p
+  anon_1 := q
+  if (anon_0 == anon_1) {
+    l0_r := boolToRef(true)
+  } elseif (isSubtype(typeOf(anon_1), Point())) {
+    var anon_2: Ref
+    var anon_3: Ref
+    anon_2 := havoc(intType())
+    anon_3 := havoc(intType())
+    l0_r := boolToRef(intFromRef(anon_2) == intFromRef(anon_3))
+  } else {
+    l0_r := boolToRef(false)}
+  unfold acc(Point_unique(p), write)
+  anon_4 := p.bf_x
+  assert intFromRef(anon_4) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for dataVarUnknown:
+field bf_x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(ret_1), Point())
+  ensures isSubtype(typeOf(ret_1), Point()) && acc(ret_1.bf_x, write) &&
+    isSubtype(typeOf(ret_1.bf_x), intType())
+  ensures intFromRef(ret_1.bf_x) == intFromRef(par_x)
+  ensures intFromRef(ret_1.bf_x) == intFromRef(par_x)
+
+
+method dataVarUnknown() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var p: Ref
+  var q: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  p := con(intToRef(1))
+  inhale typeOf(p) == Point()
+  fold acc(Point_unique(p), write)
+  q := con(intToRef(1))
+  inhale typeOf(q) == Point()
+  fold acc(Point_unique(q), write)
+  anon_0 := p
+  anon_1 := q
+  if (anon_0 == anon_1) {
+    l0_r := boolToRef(true)
+  } elseif (isSubtype(typeOf(anon_1), Point())) {
+    var anon_2: Ref
+    var anon_3: Ref
+    anon_2 := havoc(intType())
+    anon_3 := havoc(intType())
+    l0_r := boolToRef(intFromRef(anon_2) == intFromRef(anon_3))
+  } else {
+    l0_r := boolToRef(false)}
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for dataVarUnequal:
+field bf_x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(ret_1), Point())
+  ensures isSubtype(typeOf(ret_1), Point()) && acc(ret_1.bf_x, write) &&
+    isSubtype(typeOf(ret_1.bf_x), intType())
+  ensures intFromRef(ret_1.bf_x) == intFromRef(par_x)
+  ensures intFromRef(ret_1.bf_x) == intFromRef(par_x)
+
+
+method dataVarUnequal() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var p: Ref
+  var q: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  p := con(intToRef(1))
+  inhale typeOf(p) == Point()
+  fold acc(Point_unique(p), write)
+  unfold acc(Point_unique(p), write)
+  p.bf_x := intToRef(2)
+  q := con(intToRef(1))
+  inhale typeOf(q) == Point()
+  fold acc(Point_unique(q), write)
+  anon_0 := p
+  anon_1 := q
+  fold acc(Point_unique(p), write)
+  if (anon_0 == anon_1) {
+    l0_r := boolToRef(true)
+  } elseif (isSubtype(typeOf(anon_1), Point())) {
+    var anon_2: Ref
+    var anon_3: Ref
+    anon_2 := havoc(intType())
+    anon_3 := havoc(intType())
+    l0_r := boolToRef(intFromRef(anon_2) == intFromRef(anon_3))
+  } else {
+    l0_r := boolToRef(false)}
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for dataValKnown:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Fixed())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(ret_1), Fixed())
+  ensures intFromRef(g_x(ret_1)) == intFromRef(par_x)
+  ensures intFromRef(g_x(ret_1)) == intFromRef(par_x)
+
+
+method dataValKnown() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var p: Ref
+  var q: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  p := con(intToRef(1))
+  inhale typeOf(p) == Fixed()
+  fold acc(Fixed_unique(p), write)
+  q := con(intToRef(1))
+  inhale typeOf(q) == Fixed()
+  fold acc(Fixed_unique(q), write)
+  anon_0 := p
+  anon_1 := q
+  if (anon_0 == anon_1) {
+    l0_r := boolToRef(true)
+  } elseif (isSubtype(typeOf(anon_1), Fixed())) {
+    l0_r := boolToRef(intFromRef(g_x(anon_0)) == intFromRef(g_x(anon_1)))
+  } else {
+    l0_r := boolToRef(false)}
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for dataValUnequal:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Fixed())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(ret_1), Fixed())
+  ensures intFromRef(g_x(ret_1)) == intFromRef(par_x)
+  ensures intFromRef(g_x(ret_1)) == intFromRef(par_x)
+
+
+method dataValUnequal() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var p: Ref
+  var q: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  p := con(intToRef(1))
+  inhale typeOf(p) == Fixed()
+  fold acc(Fixed_unique(p), write)
+  q := con(intToRef(2))
+  inhale typeOf(q) == Fixed()
+  fold acc(Fixed_unique(q), write)
+  anon_0 := p
+  anon_1 := q
+  if (anon_0 == anon_1) {
+    l0_r := boolToRef(true)
+  } elseif (isSubtype(typeOf(anon_1), Fixed())) {
+    l0_r := boolToRef(intFromRef(g_x(anon_0)) == intFromRef(g_x(anon_1)))
+  } else {
+    l0_r := boolToRef(false)}
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for nestedWritten:
+field bf_start: Ref
+
+field bf_x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_Line(par_start: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_start), Point())
+  ensures isSubtype(typeOf(ret_1), Line())
+  ensures isSubtype(typeOf(ret_1), Line()) && acc(ret_1.bf_start, write) &&
+    isSubtype(typeOf(ret_1.bf_start), Point())
+  ensures ret_1.bf_start == par_start
+  ensures ret_1.bf_start == par_start
+
+
+method con_Point(par_x: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(ret_3), Point())
+  ensures isSubtype(typeOf(ret_3), Point()) && acc(ret_3.bf_x, write) &&
+    isSubtype(typeOf(ret_3.bf_x), intType())
+  ensures intFromRef(ret_3.bf_x) == intFromRef(par_x)
+  ensures intFromRef(ret_3.bf_x) == intFromRef(par_x)
+
+
+method nestedWritten(l: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(l), Line())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var m: Ref
+  var anon_2: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_2 := con_Point(intToRef(1))
+  inhale typeOf(anon_2) == Point()
+  fold acc(Point_unique(anon_2), write)
+  m := con_Line(anon_2)
+  inhale typeOf(m) == Line()
+  fold acc(Line_unique(m), write)
+  anon_0 := m
+  anon_1 := l
+  if (anon_0 == anon_1) {
+    l0_r := boolToRef(true)
+  } elseif (isSubtype(typeOf(anon_1), Line())) {
+    var anon_3: Ref
+    var anon_4: Ref
+    anon_3 := havoc(Point())
+    anon_4 := havoc(Point())
+    if (anon_3 == anon_4) {
+      l0_r := boolToRef(true)
+    } else {
+      var anon_5: Ref
+      anon_5 := havoc(Point())
+      if (isSubtype(typeOf(anon_5), Point())) {
+        var anon_6: Ref
+        var anon_7: Ref
+        anon_6 := havoc(intType())
+        anon_7 := havoc(intType())
+        l0_r := boolToRef(intFromRef(anon_6) == intFromRef(anon_7))
+      } else {
+        l0_r := boolToRef(false)}
+    }
+  } else {
+    l0_r := boolToRef(false)}
+  assert !boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for Entity:
+field bf_note: Ref
+
+function equals(this: Ref, other: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(other), Entity()) &&
+  intFromRef(g_id(other)) == intFromRef(g_id(this)))
+}
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function hashCode(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+{
+  g_id(this)
+}
+
+method con(par_id: Ref, par_note: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_note), intType())
+  ensures isSubtype(typeOf(v_ret_0), Entity())
+  ensures isSubtype(typeOf(v_ret_0), Entity()) &&
+    acc(v_ret_0.bf_note, write) &&
+    isSubtype(typeOf(v_ret_0.bf_note), intType())
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+  ensures intFromRef(v_ret_0.bf_note) == intFromRef(par_note)
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+  ensures intFromRef(v_ret_0.bf_note) == intFromRef(par_note)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_note)
+  inhale typeOf(v_ret_0) == Entity()
+  anon := par_id
+  inhale intFromRef(g_id(v_ret_0)) == intFromRef(anon)
+  v_ret_0.bf_note := par_note
+  fold acc(Entity_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Entity_unique(v_ret_0), write)
+}
+
+method equality_hash_code(arg_0: Ref, arg_1: Ref, arg_2: Ref, arg_3: Ref)
+  requires isSubtype(typeOf(arg_0), Entity())
+  requires isSubtype(typeOf(arg_1), Entity())
+  requires isSubtype(typeOf(arg_2), Entity())
+  requires isSubtype(typeOf(arg_3), nullable(anyType()))
+{
+  assert boolFromRef(equals(arg_0, arg_1)) ==>
+    intFromRef(hashCode(arg_0)) == intFromRef(hashCode(arg_1))
+}
+
+method equality_reflexive(arg_0: Ref, arg_1: Ref, arg_2: Ref, arg_3: Ref)
+  requires isSubtype(typeOf(arg_0), Entity())
+  requires isSubtype(typeOf(arg_1), Entity())
+  requires isSubtype(typeOf(arg_2), Entity())
+  requires isSubtype(typeOf(arg_3), nullable(anyType()))
+{
+  assert boolFromRef(equals(arg_0, arg_0))
+}
+
+method equality_same_class(arg_0: Ref, arg_1: Ref, arg_2: Ref, arg_3: Ref)
+  requires isSubtype(typeOf(arg_0), Entity())
+  requires isSubtype(typeOf(arg_1), Entity())
+  requires isSubtype(typeOf(arg_2), Entity())
+  requires isSubtype(typeOf(arg_3), nullable(anyType()))
+{
+  assert boolFromRef(equals(arg_0, arg_3)) ==>
+    isSubtype(typeOf(arg_3), Entity())
+}
+
+method equality_symmetric(arg_0: Ref, arg_1: Ref, arg_2: Ref, arg_3: Ref)
+  requires isSubtype(typeOf(arg_0), Entity())
+  requires isSubtype(typeOf(arg_1), Entity())
+  requires isSubtype(typeOf(arg_2), Entity())
+  requires isSubtype(typeOf(arg_3), nullable(anyType()))
+{
+  assert boolFromRef(equals(arg_0, arg_1)) ==
+    boolFromRef(equals(arg_1, arg_0))
+}
+
+method equality_transitive(arg_0: Ref, arg_1: Ref, arg_2: Ref, arg_3: Ref)
+  requires isSubtype(typeOf(arg_0), Entity())
+  requires isSubtype(typeOf(arg_1), Entity())
+  requires isSubtype(typeOf(arg_2), Entity())
+  requires isSubtype(typeOf(arg_3), nullable(anyType()))
+{
+  assert boolFromRef(equals(arg_0, arg_1)) &&
+    boolFromRef(equals(arg_1, arg_2)) ==>
+    boolFromRef(equals(arg_0, arg_2))
+}
+
+/owned_equality.kt: info: Generated Viper text for equals:
+field note: Ref
+
+function equals(this: Ref, other: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(other), Entity()) &&
+  intFromRef(id(other)) == intFromRef(id(this)))
+}
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/owned_equality.kt: info: Generated Viper text for hashCode:
+field note: Ref
+
+function hashCode(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+{
+  id(this)
+}
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/owned_equality.kt: info: Generated Viper text for lawfulKeepsOwnership:
+field bf_note: Ref
+
+function equals(this: Ref, other: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(other), Entity()) &&
+  intFromRef(g_id(other)) == intFromRef(g_id(this)))
+}
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_id: Ref, par_note: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_note), intType())
+  ensures isSubtype(typeOf(ret_1), Entity())
+  ensures isSubtype(typeOf(ret_1), Entity()) && acc(ret_1.bf_note, write) &&
+    isSubtype(typeOf(ret_1.bf_note), intType())
+  ensures intFromRef(g_id(ret_1)) == intFromRef(par_id)
+  ensures intFromRef(ret_1.bf_note) == intFromRef(par_note)
+  ensures intFromRef(g_id(ret_1)) == intFromRef(par_id)
+  ensures intFromRef(ret_1.bf_note) == intFromRef(par_note)
+
+
+method lawfulKeepsOwnership(o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con(intToRef(1), intToRef(2))
+  inhale typeOf(a) == Entity()
+  fold acc(Entity_unique(a), write)
+  anon_0 := a
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  unfold acc(Entity_unique(a), write)
+  a.bf_note := intToRef(3)
+  anon_2 := a.bf_note
+  assert intFromRef(anon_2) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for lawfulRightOperand:
+field bf_note: Ref
+
+function equals(this: Ref, other: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(other), Entity()) &&
+  intFromRef(g_id(other)) == intFromRef(g_id(this)))
+}
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_id: Ref, par_note: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_note), intType())
+  ensures isSubtype(typeOf(ret_1), Entity())
+  ensures isSubtype(typeOf(ret_1), Entity()) && acc(ret_1.bf_note, write) &&
+    isSubtype(typeOf(ret_1.bf_note), intType())
+  ensures intFromRef(g_id(ret_1)) == intFromRef(par_id)
+  ensures intFromRef(ret_1.bf_note) == intFromRef(par_note)
+  ensures intFromRef(g_id(ret_1)) == intFromRef(par_id)
+  ensures intFromRef(ret_1.bf_note) == intFromRef(par_note)
+
+
+method lawfulRightOperand(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), Entity())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con(intToRef(1), intToRef(2))
+  inhale typeOf(a) == Entity()
+  fold acc(Entity_unique(a), write)
+  anon_0 := b
+  anon_1 := a
+  l0_r := equals(anon_0, anon_1)
+  unfold acc(Entity_unique(a), write)
+  anon_2 := a.bf_note
+  assert intFromRef(anon_2) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owned_equality.kt: info: Generated Viper text for lawfulFalse:
+field bf_note: Ref
+
+function equals(this: Ref, other: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(other), Entity()) &&
+  intFromRef(g_id(other)) == intFromRef(g_id(this)))
+}
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_id: Ref, par_note: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_note), intType())
+  ensures isSubtype(typeOf(ret_1), Entity())
+  ensures isSubtype(typeOf(ret_1), Entity()) && acc(ret_1.bf_note, write) &&
+    isSubtype(typeOf(ret_1.bf_note), intType())
+  ensures intFromRef(g_id(ret_1)) == intFromRef(par_id)
+  ensures intFromRef(ret_1.bf_note) == intFromRef(par_note)
+  ensures intFromRef(g_id(ret_1)) == intFromRef(par_id)
+  ensures intFromRef(ret_1.bf_note) == intFromRef(par_note)
+
+
+method lawfulFalse(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), Entity())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  a := con(intToRef(1), intToRef(2))
+  inhale typeOf(a) == Entity()
+  fold acc(Entity_unique(a), write)
+  anon_0 := b
+  anon_1 := a
+  l0_r := equals(anon_0, anon_1)
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

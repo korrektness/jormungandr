@@ -58,7 +58,7 @@ method read(this: Ref) returns (ret: Ref)
 
 /capture_path_flow_types.kt: info: Generated Viper text for later:
 method later(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   v_ret_0 := intToRef(0)
@@ -399,7 +399,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -409,7 +409,7 @@ method readThisInLambda(this: Ref) returns (v_ret_0: Ref)
 {
   if (isSubtype(typeOf(own(this)), Circle())) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1054,7 +1054,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1064,7 +1064,7 @@ method memberValInLambda(h: Ref) returns (v_ret_0: Ref)
 {
   if (isSubtype(typeOf(Holder_g_shape(h)), Circle())) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1141,7 +1141,7 @@ function radius(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1161,7 +1161,7 @@ method receiverCastThenMember(b: Ref) returns (v_ret_0: Ref)
     anon_0 := boolToRef(false)}
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := later(anon_1)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1244,7 +1244,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1254,7 +1254,7 @@ method verifyInLambda(h: Ref) returns (v_ret_0: Ref)
 {
   if (isSubtype(typeOf(Holder_g_shape(h)), Circle())) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1354,7 +1354,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_3: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_3), intType())
 
 
@@ -1374,7 +1374,7 @@ method tested(h: Ref) returns (v_ret_0: Ref)
   anon_1 := requireNotNull(Holder_g_shape(h))
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), Shape())
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   v_ret_0 := later(anon_2)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1470,7 +1470,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1485,7 +1485,7 @@ method nestedPath(h: Ref) returns (v_ret_0: Ref)
     anon_0 := boolToRef(false)}
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := later(anon_1)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1542,14 +1542,14 @@ method invoke() returns (v_ret_1: Ref)
   inhale isSubtype(typeOf(inner(anon_0)), Inner())
   inhale isSubtype(typeOf(Inner_g_shape(inner(anon_0))), Circle())
   inhale isSubtype(typeOf(Inner_g_shape(inner(anon_0))), Shape())
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   v_ret_1 := later(anon_2)
   goto lbl_ret_1
   label lbl_ret_1
 }
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1631,7 +1631,7 @@ method genericPath(g: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_0), nullable(Shape()))
   if (isSubtype(typeOf(anon_0), Circle())) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := later(anon_1)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1640,7 +1640,7 @@ method genericPath(g: Ref) returns (v_ret_0: Ref)
 }
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -1718,7 +1718,7 @@ method aliasedRoot(h: Ref) returns (v_ret_0: Ref)
   alias := h
   if (isSubtype(typeOf(Holder_g_shape(h)), Circle())) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1732,7 +1732,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1800,7 +1800,7 @@ function value(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -1810,7 +1810,7 @@ method platformPath(p: Ref) returns (v_ret_0: Ref)
 {
   if (!(value(p) == nullValue())) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(0)}
@@ -1849,7 +1849,7 @@ function value(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -1858,7 +1858,7 @@ method untestedPlatformPath(p: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(0))
   v_ret_0 := later(anon)
   goto lbl_ret_0
   label lbl_ret_0
@@ -2038,7 +2038,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_3: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_3), intType())
 
 
@@ -2056,7 +2056,7 @@ method pathAfterJoin(h: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     anon_0 := needsCircle(Holder_g_shape(h))
   }
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   v_ret_0 := later(anon_1)
   goto lbl_ret_0
   label lbl_ret_0
@@ -2159,7 +2159,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 method varRootPath(a: Ref, b: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), Holder())
   requires isSubtype(typeOf(b), Holder())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var h: Ref
   var f: Ref
@@ -2167,11 +2167,11 @@ method varRootPath(a: Ref, b: Ref) returns (v_ret_0: Ref)
   h := a
   if (!isSubtype(typeOf(Holder_g_shape(h)), Circle())) {
     var anon_0: Ref
-    inhale isSubtype(typeOf(anon_0), functionType())
+    inhale isSubtype(typeOf(anon_0), functionType(0))
     v_ret_0 := anon_0
     goto lbl_ret_0
   }
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   f := anon_1
   h := b
   v_ret_0 := f
@@ -2322,7 +2322,7 @@ method testedAfterCreation(h: Ref) returns (v_ret_0: Ref)
   var early: Ref
   var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   early := anon_0
   if (!isSubtype(typeOf(Holder_g_shape(h)), Circle())) {
     v_ret_0 := intToRef(0)
@@ -2439,7 +2439,7 @@ method disjunction(h: Ref) returns (v_ret_0: Ref)
     anon_0 := boolToRef(isSubtype(typeOf(Holder_g_shape(h)), Square()))}
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := later(anon_1)
   } else {
     v_ret_0 := intToRef(0)}
@@ -2448,7 +2448,7 @@ method disjunction(h: Ref) returns (v_ret_0: Ref)
 }
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -2548,7 +2548,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -2559,7 +2559,7 @@ method otherRoot(a: Ref, b: Ref) returns (v_ret_0: Ref)
 {
   if (isSubtype(typeOf(Holder_g_shape(a)), Circle())) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(0)}
@@ -2784,7 +2784,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 method later(f: Ref) returns (ret_2: Ref)
   requires acc(sharedRoot().shared_mutable, write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(sharedRoot().shared_mutable, write)
   ensures isSubtype(typeOf(ret_2), intType())
 
@@ -2799,7 +2799,7 @@ method mutableMember(h: Ref) returns (v_ret_0: Ref)
   anon_0 := coerce(sel(sharedRoot().shared_mutable, h), nullable(Shape()))
   if (isSubtype(typeOf(anon_0), Circle())) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := later(anon_1)
   } else {
     v_ret_0 := intToRef(0)}
@@ -2920,7 +2920,7 @@ method customGetter(h: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_0), nullable(Shape()))
   if (isSubtype(typeOf(anon_0), Circle())) {
     var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), functionType())
+    inhale isSubtype(typeOf(anon_2), functionType(0))
     v_ret_0 := later(anon_2)
   } else {
     v_ret_0 := intToRef(0)}
@@ -2929,7 +2929,7 @@ method customGetter(h: Ref) returns (v_ret_0: Ref)
 }
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -3164,7 +3164,7 @@ method delegatedVal(d: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_12), nullable(Shape()))
   if (isSubtype(typeOf(anon_12), Circle())) {
     var anon_16: Ref
-    inhale isSubtype(typeOf(anon_16), functionType())
+    inhale isSubtype(typeOf(anon_16), functionType(0))
     v_ret_0 := later(anon_16)
   } else {
     v_ret_0 := intToRef(0)}
@@ -3276,7 +3276,7 @@ method isValue(v_this: Ref) returns (ret_35: Ref)
 
 
 method later(f: Ref) returns (ret_49: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_49), intType())
 
 
@@ -3702,7 +3702,7 @@ function radius(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -3717,7 +3717,7 @@ method openVal(h: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_0), nullable(Shape()))
   if (isSubtype(typeOf(anon_0), Circle())) {
     var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), functionType())
+    inhale isSubtype(typeOf(anon_2), functionType(0))
     v_ret_0 := later(anon_2)
   } else {
     v_ret_0 := intToRef(0)}
@@ -3783,7 +3783,7 @@ function second(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -3796,7 +3796,7 @@ method otherModuleVal(p: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_0), anyType())
   if (isSubtype(typeOf(anon_0), Circle())) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := later(anon_1)
   } else {
     v_ret_0 := intToRef(0)}
@@ -3970,7 +3970,7 @@ method custom(this: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -3985,7 +3985,7 @@ method uncheckedArguments(h: Ref) returns (v_ret_0: Ref)
     inhale isSubtype(typeOf(anon_0), ListModel())
   } else {
     inhale false}
-  inhale isSubtype(typeOf(anon_10), functionType())
+  inhale isSubtype(typeOf(anon_10), functionType(0))
   v_ret_0 := later(anon_10)
   goto lbl_ret_0
   label lbl_ret_0
@@ -4155,7 +4155,7 @@ function shape(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -4165,7 +4165,7 @@ method peek(this: Ref) returns (v_ret_0: Ref)
 {
   if (shape(this) == nullValue()) {
     var anon: Ref
-    inhale isSubtype(typeOf(anon), functionType())
+    inhale isSubtype(typeOf(anon), functionType(0))
     v_ret_0 := later(anon)
   } else {
     v_ret_0 := intToRef(1)}
@@ -4207,7 +4207,7 @@ method invoke() returns (v_ret_0: Ref)
 ReadInInit.lambda0.invoke:
 function early(this: Ref): Ref
   requires isSubtype(typeOf(this), ReadInInit())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function shape(this: Ref): Ref
@@ -4252,7 +4252,7 @@ function radius(this: Ref): Ref
 
 function reader(this: Ref): Ref
   requires isSubtype(typeOf(this), ReadAfterInit())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function shape(this: Ref): Ref

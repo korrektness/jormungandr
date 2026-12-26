@@ -3689,14 +3689,14 @@ function indexOf(this: Ref, element: Ref): Ref
 
 method observeCapturedOrEmpty(input: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(input), nullable(ListModel()))
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var values: Ref
   var anon_0: Ref
   var anon_10: Ref
   inhale isSubtype(typeOf(anon_0), ListModel())
   values := anon_0
-  inhale isSubtype(typeOf(anon_10), functionType())
+  inhale isSubtype(typeOf(anon_10), functionType(0))
   v_ret_0 := anon_10
   goto lbl_ret_0
   label lbl_ret_0

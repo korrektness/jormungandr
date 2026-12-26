@@ -1,6 +1,6 @@
-/array_element_readers.kt: error: Could not establish a generated Kotlin obligation [application.precondition/assertion.false]: Precondition of function ElementBuffer_f_elementAt might not hold. Assertion intFromRef(i) < referenceArraySize(elementData(this)) might not hold.
+/array_element_readers.kt: error: Could not establish that this override satisfies the contract of 'Elements.elementAt': its precondition may not follow from the overridden one.
 
-/array_element_readers.kt: error: Could not establish a generated Kotlin obligation [application.precondition/assertion.false]: Precondition of function ElementBuffer_f_elementAt might not hold. Assertion intFromRef(i) >= 0 might not hold.
+/array_element_readers.kt: error: Could not establish that this override satisfies the contract of 'Elements.elementAt': its precondition may not follow from the overridden one.
 
 /array_element_readers.kt: error: Could not establish a generated Kotlin obligation [function.not.wellformed/seq.index.length]: Function might not be well-formed. Index referenceArraySize(anon_1_0) into anon_0_0.referenceContents might exceed sequence length.
 

@@ -11,7 +11,7 @@ method con() returns (v_ret_0: Ref)
 
 /shared_var_smart_casts.kt: info: Generated Viper text for later:
 method later(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -30,7 +30,7 @@ method needsItem(item: Ref) returns (v_ret_0: Ref)
 
 /shared_var_smart_casts.kt: info: Generated Viper text for onlyItemsWritten:
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -52,7 +52,7 @@ method onlyItemsWritten(item: Ref) returns (v_ret_0: Ref)
   anon_0 := boolToRef(false)
   x := nullValue()
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   anon_3 := later(anon_4)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -111,7 +111,7 @@ method distinctReads(item: Ref) returns (v_ret_0: Ref)
   anon_0 := boolToRef(false)
   x := nullValue()
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_5), functionType())
+  inhale isSubtype(typeOf(anon_5), functionType(0))
   anon_4 := later(anon_5)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -142,7 +142,7 @@ method distinctReads(item: Ref) returns (v_ret_0: Ref)
 }
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -167,7 +167,7 @@ function size(this: Ref): Ref
 
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -184,7 +184,7 @@ method nullWritten(item: Ref) returns (v_ret_0: Ref)
   anon_0 := boolToRef(false)
   x := item
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   anon_3 := later(anon_4)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -218,7 +218,7 @@ method invoke() returns (v_ret_0: Ref)
 
 /shared_var_smart_casts.kt: info: Generated Viper text for nullWrittenLater:
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -231,7 +231,7 @@ method nullWrittenLater(item: Ref) returns (v_ret_0: Ref)
   if (!(x == nullValue())) {
     var anon_0: Ref
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     anon_0 := later(anon_1)
     x := nullValue()
   }
@@ -260,7 +260,7 @@ method invoke() returns (v_ret_0: Ref)
 
 /shared_var_smart_casts.kt: info: Generated Viper text for readInLambda:
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -273,7 +273,7 @@ method readInLambda(item: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   x := nullValue()
   x := item
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   anon_0 := later(anon_1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -307,7 +307,7 @@ method needsItem(item: Ref) returns (ret_1: Ref)
 
 /shared_var_smart_casts.kt: info: Generated Viper text for nullWrittenByEarlierLambda:
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -324,9 +324,9 @@ method nullWrittenByEarlierLambda(item: Ref) returns (v_ret_0: Ref)
   anon_0 := boolToRef(false)
   x := item
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_1 := later(anon_2)
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   anon_3 := later(anon_4)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -370,7 +370,7 @@ method needsItem(item: Ref) returns (ret_1: Ref)
 
 /shared_var_smart_casts.kt: info: Generated Viper text for nullWrittenByLaterLambda:
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -386,10 +386,10 @@ method nullWrittenByLaterLambda(item: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   anon_0 := boolToRef(false)
   x := item
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_1 := later(anon_2)
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   anon_3 := later(anon_4)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -434,7 +434,7 @@ method invoke() returns (v_ret_0: Ref)
 /shared_var_smart_casts.kt: info: Generated Viper text for nullWrittenInLambda:
 method nullWrittenInLambda(item: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(item), nullable(Item()))
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var anon_0: Ref
   var x: Ref
@@ -442,7 +442,7 @@ method nullWrittenInLambda(item: Ref) returns (v_ret_0: Ref)
   anon_0 := boolToRef(false)
   x := item
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0

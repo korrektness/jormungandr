@@ -220,11 +220,11 @@ method reassigned(c: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   anon_0 := c
   exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   f := anon_2
   anon_1 := c
   exhale acc(Source_unique(anon_1), perm(Source_unique(anon_1)))
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   f := anon_3
   inhale isSubtype(typeOf(anon_4), Cell())
   v_ret_0 := anon_4
@@ -300,14 +300,14 @@ method branches(c: Ref, b: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     anon_0 := c
     exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-    inhale isSubtype(typeOf(anon_2), functionType())
+    inhale isSubtype(typeOf(anon_2), functionType(0))
     f := anon_2
   } else {
     var anon_1: Ref
     var anon_3: Ref
     anon_1 := c
     exhale acc(Source_unique(anon_1), perm(Source_unique(anon_1)))
-    inhale isSubtype(typeOf(anon_3), functionType())
+    inhale isSubtype(typeOf(anon_3), functionType(0))
     f := anon_3
   }
   inhale isSubtype(typeOf(anon_4), Cell())
@@ -385,11 +385,11 @@ method inferredLocal(c: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   anon_0 := c
   exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   f := anon_2
   anon_1 := c
   exhale acc(Source_unique(anon_1), perm(Source_unique(anon_1)))
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   f := anon_3
   inhale isSubtype(typeOf(anon_4), Cell())
   x := anon_4
@@ -463,10 +463,10 @@ method lambdaVar(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   exhale acc(Source_unique(c), perm(Source_unique(c)))
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   f := anon_0
   exhale acc(Source_unique(c), perm(Source_unique(c)))
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   f := anon_1
   inhale isSubtype(typeOf(anon_2), Cell())
   v_ret_0 := anon_2
@@ -536,7 +536,7 @@ method lambdaVal(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   exhale acc(Source_unique(c), perm(Source_unique(c)))
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   f := anon_0
   inhale isSubtype(typeOf(anon_1), Cell())
   v_ret_0 := anon_1
@@ -589,7 +589,7 @@ method lambdaMixed(c: Ref, b: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   exhale acc(Source_unique(c), perm(Source_unique(c)))
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   f := anon_0
   inhale isSubtype(typeOf(anon_1), Cell())
   v_ret_0 := anon_1
@@ -628,7 +628,7 @@ field n: Ref
 
 function f(this: Ref): Ref
   requires isSubtype(typeOf(this), Holder())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function kept(this: Ref): Ref
@@ -640,7 +640,7 @@ method con(c: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Source())
   ensures isSubtype(typeOf(v_ret_0), Holder())
   ensures isSubtype(typeOf(v_ret_0), Holder()) && acc(v_ret_0.g, write) &&
-    isSubtype(typeOf(v_ret_0.g), functionType())
+    isSubtype(typeOf(v_ret_0.g), functionType(0))
 {
   var anon_1: Ref
   var anon_0: Ref
@@ -651,11 +651,11 @@ method con(c: Ref) returns (v_ret_0: Ref)
   v_ret_0 := new(g)
   inhale typeOf(v_ret_0) == Holder()
   anon_0 := c
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   anon_1 := anon_3
   inhale f(v_ret_0) == anon_1
   anon_2 := c
-  inhale isSubtype(typeOf(anon_5), functionType())
+  inhale isSubtype(typeOf(anon_5), functionType(0))
   anon_4 := anon_5
   v_ret_0.g := anon_4
   fold acc(Holder_unique(v_ret_0), write)
@@ -718,7 +718,7 @@ field n: Ref
 
 function f(this: Ref): Ref
   requires isSubtype(typeOf(this), Holder())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 method property(h: Ref) returns (v_ret_0: Ref)
@@ -744,7 +744,7 @@ field shared_g: FieldMap
 
 function f(this: Ref): Ref
   requires isSubtype(typeOf(this), Holder())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function kept(this: Ref): Ref
@@ -766,7 +766,7 @@ method mutableProperty(h: Ref, c: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   anon_0 := c
   exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_1 := anon_2
   sharedRoot().shared_g := upd(sharedRoot().shared_g, h, anon_1)
   exhale acc(sharedRoot().shared_g, write)
@@ -784,7 +784,7 @@ field n: Ref
 
 function f(this: Ref): Ref
   requires isSubtype(typeOf(this), Holder())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function kept(this: Ref): Ref
@@ -830,11 +830,11 @@ method inScope(c: Ref) returns (v_ret_0: Ref)
   var anon_5: Ref
   anon_0 := c
   exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   f := anon_2
   anon_1 := c
   exhale acc(Source_unique(anon_1), perm(Source_unique(anon_1)))
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   f := anon_3
   inhale isSubtype(typeOf(anon_5), Cell())
   v_ret_2 := anon_5
@@ -917,11 +917,11 @@ method inLet(c: Ref) returns (v_ret_0: Ref)
   var anon_6: Ref
   anon_0 := c
   exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   f := anon_3
   anon_1 := c
   exhale acc(Source_unique(anon_1), perm(Source_unique(anon_1)))
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   f := anon_4
   anon_2 := f
   inhale isSubtype(typeOf(anon_6), Cell())

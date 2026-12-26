@@ -77,7 +77,7 @@ open <!VIPER_TEXT!>class Base<!>(@param:OverflowSensitive val size: Int)
 
 <!VIPER_TEXT!>class Derived<!>(x: Int) : Base(<!INTEGER_OVERFLOW!>x + 1<!>)
 
-fun <!VIPER_TEXT!>takes<!>(@OverflowSensitive x: Int, y: Int, @OverflowSensitive z: Int = <!INTEGER_OVERFLOW, INTEGER_OVERFLOW!>y * 2<!>) {}
+fun <!VIPER_TEXT!>takes<!>(@OverflowSensitive x: Int, y: Int, @OverflowSensitive z: Int = <!INTEGER_OVERFLOW, INTEGER_OVERFLOW, INTEGER_OVERFLOW!>y * 2<!>) {}
 
 fun <!VIPER_TEXT!>arguments<!>(a: Int) {
     takes(<!INTEGER_OVERFLOW!>a + 1<!>, a + 2, 0)

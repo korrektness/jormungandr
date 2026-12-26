@@ -45,11 +45,17 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     val result = if (copies) freshAnonVar(embedType(call)) else null
     val padsWithNull = kind == ArrayBulk.CopyOf && primitive == null && mapping.isNotEmpty()
     val elementType = if (padsWithNull) receiver.resolvedType.readElementType()?.let(::embedType) else null
+    val mayThrow = primitive == null && when (kind) {
+        ArrayBulk.Fill -> storeMayThrow(receiver, mapping.entries.single { it.value.name.asString() == "element" }.key.resolvedType)
+        ArrayBulk.CopyInto -> storeMayThrow(mapping.entries.single { it.value.name.asString() == "destination" }.key, stored = null)
+        ArrayBulk.CopyOf, ArrayBulk.CopyOfRange -> false
+    }
+    val exit = if (mayThrow) arrayStoreExit(if (kind == ArrayBulk.Fill) throwEffect else Effect.Unknown) else null
     executionAudit.exempt(call)
     return WithPosition(ArrayBulkUpdate(kind, convertArgumentOf(call, receiver), mapping.map { (argument, parameter) ->
         parameter.name.asString() to convertArgumentOf(call, argument)
     }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver),
-        elementType?.takeUnless { it.isNullable }), checkNotNull(call.source))
+        elementType?.takeUnless { it.isNullable }, mayThrow, exit), checkNotNull(call.source))
 }
 
 /** The static type of an element read from an array of this type, or `null` when a projection hides it. */

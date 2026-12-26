@@ -40,7 +40,7 @@ interface Wrappable
 @OptIn(ExperimentalContracts::class)
 fun <T : Wrappable> <!VIPER_TEXT!>checkGenericMemberAccess<!>(box: Box<T>): Boolean {
     contract {
-        returns(true)
+        <!UNEXPECTED_RETURNED_VALUE!>returns(true)<!>
     }
 
     box.runWithId {
@@ -48,7 +48,7 @@ fun <T : Wrappable> <!VIPER_TEXT!>checkGenericMemberAccess<!>(box: Box<T>): Bool
     }
 
     Box(box.wrapped).copiedRun {
-        return wrapped === box.wrapped
+        return <!UNSUPPORTED_FEATURE!>wrapped === box.wrapped<!>
     }
 }
 

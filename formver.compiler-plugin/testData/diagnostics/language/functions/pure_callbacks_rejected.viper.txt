@@ -1,6 +1,6 @@
 /pure_callbacks_rejected.kt: info: Generated Viper text for applyChecked:
 method applyChecked(f: Ref, x: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == applyInt(f, x)
@@ -17,7 +17,7 @@ function size(this: Ref): Ref
 
 
 method applyChecked(f: Ref, x: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_1), intType())
   ensures intFromRef(ret_1) == applyInt(f, x)
@@ -31,7 +31,7 @@ method checkedIdentity() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_1: Ref
   var anon_4: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyInt(anon_2, anon_0) }

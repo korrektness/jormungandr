@@ -113,14 +113,14 @@ method message(this: Ref) returns (ret_3: Ref)
 /exception_free_library_calls.kt: info: Generated Viper text for letFunctionObject:
 function throws_letFunctionObject(x: Ref, f: Ref): Bool
   requires isSubtype(typeOf(x), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
 {
   false
 }
 
 method letFunctionObject(x: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
@@ -666,7 +666,7 @@ function throws_forEachShared(list: Ref): Bool
 
 method forEach(v_this_extension: Ref, action: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -677,7 +677,7 @@ method forEachShared(list: Ref) returns (v_ret_0: Ref)
   var anon_9: Ref
   var anon_10: Ref
   var anon_11: Ref
-  inhale isSubtype(typeOf(anon_10), functionType())
+  inhale isSubtype(typeOf(anon_10), functionType(1))
   if (boolFromRef(anon_11)) {
     var anon_12: Ref
     assert old(throws_forEachShared(list))

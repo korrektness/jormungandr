@@ -509,7 +509,7 @@ function size(this: Ref): Ref
 method unknownCall(a: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   requires arraySize(a) == 1
   requires intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0],
     intType())) ==
@@ -657,7 +657,7 @@ function size(this: Ref): Ref
 method caughtException(a: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   requires arraySize(a) == 1
   ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())

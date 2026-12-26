@@ -144,6 +144,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 LawRule.ABSTRACT_OBSERVER -> "Abstract observer in class law."
                 LawRule.RECURSIVE_OBSERVER -> "Recursive observer in class law."
                 LawRule.DELEGATED_PROPERTY -> "Delegated property; see Class laws."
+                LawRule.EXPLICIT_BACKING_FIELD -> "Property with an explicit backing field; see Class laws."
                 LawRule.CONSTRUCTION_THIS_USE -> "Phase-one this use; see Class laws."
                 LawRule.CONSTRUCTION_CALL -> "Phase-one member call; see Class laws."
                 LawRule.CONSTRUCTION_READ -> "Phase-one property read; see Class laws."
@@ -508,8 +509,9 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             FoldOwnershipRule.BORROWED_ASSIGNMENT -> "${path()} is assigned while an inline function borrows it, so the borrowed value cannot be handed back."
             FoldOwnershipRule.DOWNCAST -> "Ownership cannot be downcast to `${type()}`."
             FoldOwnershipRule.BORROWED_VIEW_ESCAPE -> "An owned-source view of ${path()} occurs in an unsupported flow."
-            FoldOwnershipRule.MOVED_OPERAND -> "The callee may keep ${path()}, but an operand evaluated after it may have moved it to another owner."
+            FoldOwnershipRule.MOVED_OPERAND -> "The callee may keep or own ${path()}, but an operand evaluated after it may have moved it to another owner."
             FoldOwnershipRule.SHARED_OPERAND -> "The callee owns ${path()}, but an operand evaluated after it may have let other code keep it."
+            FoldOwnershipRule.REPLACED_OPERAND -> "The inline callee owns ${path()}, but an operand evaluated after it may have stored another object there."
         }
         return "$message [${value.rule.name}]"
     }

@@ -93,7 +93,12 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
         val iterationSequenceType: DomainFunc = createNewTypeDomainFunc("iterationSequenceType")
         val nothingType: DomainFunc = createNewTypeDomainFunc("nothingType")
         val anyType: DomainFunc = createNewTypeDomainFunc("anyType")
-        val functionType: DomainFunc = createNewTypeDomainFunc("functionType")
+        private val arity = domainVar("arity", Type.Int)
+        val functionType: DomainFunc =
+            createDomainFunc(UnqualifiedDomainFuncName("functionType"), listOf(arity.decl()), RuntimeType)
+        val suspendFunctionType: DomainFunc =
+            createDomainFunc(UnqualifiedDomainFuncName("suspendFunctionType"), listOf(arity.decl()), RuntimeType)
+        private val functionTypes = listOf(functionType, suspendFunctionType)
 
         // for creation of user types
         fun classTypeFunc(name: SymbolicName) = createDomainFunc(name, emptyList(), RuntimeType, true)
@@ -133,7 +138,7 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
             iterationSequenceInjection.takeIf { typeResolver.usesIterationSequence },
         )
     val builtinTypes: List<DomainFunc> =
-        listOf(intType, longType, shortType, byteType, boolType, charType, unitType, nothingType, anyType, functionType, stringType) +
+        listOf(intType, longType, shortType, byteType, boolType, charType, unitType, nothingType, anyType, stringType) +
                 unsignedInjections.takeIf { usesUnsigned }.orEmpty().map { it.typeFunction } +
                 listOfNotNull(multisetType.takeIf { usesMultiset }, iterationSequenceType.takeIf { typeResolver.usesIterationSequence })
     private val userTypes: List<DomainFunc> =
@@ -144,7 +149,7 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
     private val collectionElementTypes = typeResolver.collectionElementTypes.map { it.runtimeType }.distinct()
     override val functions: List<DomainFunc> = nonNullableTypes + listOf(
         nullValue, unitValue, isSubtype, typeOf, nullable
-    ) + listOfNotNull(ancestorAt.takeIf { nominalClassChains.isNotEmpty() },
+    ) + functionTypes + listOfNotNull(ancestorAt.takeIf { nominalClassChains.isNotEmpty() },
         typedCollectionElement.takeIf { collectionElementTypes.isNotEmpty() }) + allInjections.flatMap { listOf(it.toRef, it.fromRef) }
     override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
         axiom("subtypeReflexive") {
@@ -203,6 +208,11 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
         }
         nonNullableTypes.forEach {
             axiom { it() subtype anyType() }
+        }
+        functionTypes.forEach { functionKind ->
+            axiom {
+                Exp.forall(arity) { arity -> simpleTrigger { functionKind(arity) } subtype anyType() }
+            }
         }
         nominalClassChains.forEach { (name, chain) ->
             val cls = classTypeFunc(name)()

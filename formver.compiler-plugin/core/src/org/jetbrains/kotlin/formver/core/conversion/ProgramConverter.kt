@@ -224,6 +224,7 @@ class ProgramConverter(
     override val whileIndexProducer = indexProducer()
     override val catchLabelNameProducer = simpleFreshEntityProducer(::CatchLabelName)
     override val tryExitLabelNameProducer = simpleFreshEntityProducer(::TryExitLabelName)
+    override val inlineEntryLabelNameProducer = simpleFreshEntityProducer(::InlineEntryLabelName)
     override val scopeIndexProducer = scopeIndexProducer()
 
     // The type annotation is necessary for the code to compile.
@@ -295,12 +296,17 @@ class ProgramConverter(
         result.refinement?.let { refinements += it }
     }
 
-    /** Registers the method [convert] embeds as the verified program of [function], whose uniqueness check [hasErrors] or not. */
-    internal fun registerMethod(function: FirFunction, hasErrors: () -> Boolean, convert: () -> LambdaValueMethod) {
+    /**
+     * Registers the method [convert] embeds as the verified program of [function], whose uniqueness check [hasErrors] or not.
+     * The method proves the body of [function] when it [isBody], and other code of it otherwise.
+     */
+    internal fun registerMethod(
+        function: FirFunction, hasErrors: () -> Boolean, isBody: Boolean = true, convert: () -> LambdaValueMethod,
+    ) {
         registeredSymbol = function.symbol
         val method = convert()
         fullSignatures[method.signature.name] = method.signature
-        convertedBodyResolver.storeImpure(method.signature.name, method.body, function)
+        convertedBodyResolver.storeImpure(method.signature.name, method.body, function.takeIf { isBody })
         registered += RegisteredFunction(function, method.signature, method.target, hasErrors())
     }
 
@@ -377,7 +383,10 @@ class ProgramConverter(
 
 
 
-    /** Checks inherited bodies and their contracts in the receiving class's representation. */
+    /**
+     * Checks inherited bodies and their contracts in the receiving class's representation. An implementation without a
+     * body in the sources is checked from its own contract.
+     */
     @OptIn(SymbolInternals::class)
     fun registerInheritedImplementation(
         owner: FirRegularClassSymbol,
@@ -385,6 +394,15 @@ class ProgramConverter(
         contracts: List<FirNamedFunctionSymbol>,
     ) {
         registeredSymbol = implementation
+        if (implementation.fir.body == null) {
+            val ownContract = implementation.takeUnless { it.isGeneratedMember }
+            val declared = specializeInheritedMember(owner, implementation, "inherited_body", ownContract).signature
+            fullSignatures[declared.name] = declared
+            contracts.mapTo(refinements) {
+                Refinement(declared, inheritedContract(owner, it), it.refinementSpelling, owner.source)
+            }
+            return
+        }
         val ownContract = context(checkerContext) { implementation.specificationOwner() }
         val bodies = mutableMapOf<FirNamedFunctionSymbol, SignatureWithTarget<NonInlineFunctionSignature>>()
         for (contract in contracts) {

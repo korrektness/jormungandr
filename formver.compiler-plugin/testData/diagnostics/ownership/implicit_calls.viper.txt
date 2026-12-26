@@ -1026,3 +1026,83 @@ method identityKeepsOwnership() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/implicit_calls.kt: info: Generated Viper text for conditionalValueEquality:
+field n: Ref
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Keeper())
+  ensures isSubtype(typeOf(ret_1), Keeper()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 0
+
+
+method conditionalValueEquality(c: Ref, o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var b: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  a := con()
+  inhale typeOf(a) == Keeper()
+  fold acc(Keeper_unique(a), write)
+  b := con()
+  inhale typeOf(b) == Keeper()
+  fold acc(Keeper_unique(b), write)
+  if (boolFromRef(c)) {
+    anon_0 := a
+  } else {
+    anon_0 := b}
+  anon_1 := o
+  l0_r := equals(anon_0, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method equals(this: Ref, other: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Keeper())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+/implicit_calls.kt: info: Generated Viper text for whenSubjectValueEquality:
+field n: Ref
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Keeper())
+  ensures isSubtype(typeOf(ret_1), Keeper()) && acc(ret_1.n, write) &&
+    isSubtype(typeOf(ret_1.n), intType())
+  ensures intFromRef(ret_1.n) == 0
+
+
+method equals(this: Ref, other: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Keeper())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+method whenSubjectValueEquality(o: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  a := con()
+  inhale typeOf(a) == Keeper()
+  fold acc(Keeper_unique(a), write)
+  anon_0 := a
+  anon_1 := anon_0
+  anon_2 := o
+  anon_3 := equals(anon_1, anon_2)
+  if (boolFromRef(anon_3)) {
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

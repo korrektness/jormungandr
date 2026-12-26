@@ -28,9 +28,8 @@ class FamilyTransfer(from: ClassTypeEmbedding, to: ClassTypeEmbedding, private v
         val equality = Exp.EqCmp(current, Exp.Old(source.application(args)))
         // Receiver ownership is supplied by the transfer's precondition. Other preconditions delimit the observer domain.
         val targetTypes = source.signature.argumentTypeGuards(target.signature).pureToViper(toBuiltin = true, resolver)
-        // The interface domain is expressed through the held view. Refinement establishes the restored implementation's domain.
-        val interfaceDomain = if (restoring) emptyList() else target.domain(through = source, includeDeclaredTypes = false)
-        val domain = (source.domain() + interfaceDomain + targetTypes).distinct()
+        val domain = (if (restoring) source.domain() + targetTypes + target.currentDomain(source)
+            else source.domain() + target.domain(through = source, includeDeclaredTypes = false) + targetTypes).distinct()
             .fold<Exp, Exp>(Exp.BoolLit(true)) { acc, exp -> Exp.And(acc, exp) }
         val body = Exp.Implies(domain, equality)
         return if (variables.size == 1) body else

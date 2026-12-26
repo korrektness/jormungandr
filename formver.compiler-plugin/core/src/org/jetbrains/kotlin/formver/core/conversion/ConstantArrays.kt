@@ -52,6 +52,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayGet
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -182,7 +183,8 @@ private class QuietInitialization(
 ) {
     fun isQuiet(declaration: FirDeclaration): Boolean = when (declaration) {
         is FirAnonymousInitializer -> false
-        is FirProperty -> declaration.isConst || declaration.delegate == null && declaration.initializer?.let(::isQuiet) != false
+        is FirProperty -> declaration.isConst ||
+            declaration.unconvertedInitializer == null && declaration.initializer?.let(::isQuiet) != false
         else -> declaration.initializationCode.all(::isQuiet)
     }
 

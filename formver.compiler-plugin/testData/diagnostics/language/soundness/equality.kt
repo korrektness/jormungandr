@@ -55,11 +55,11 @@ fun <!VIPER_TEXT!>plainEqIsIdentity<!>(a: Plain, b: Plain) {
     verify(r == (a === b))
 }
 
-fun <!VERIFICATION_SKIPPED!>listEq<!>() {
+fun <!VIPER_TEXT!>listEq<!>() {
     val a = listOf(1)
     val b = listOf(1)
-    val r = <!UNSUPPORTED_FEATURE!>a == b<!>
-    verify(!r)
+    val r = a == b
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!r<!>)
 }
 
 fun <!VIPER_TEXT!>listEqShared<!>(a: List<Int>, b: List<Int>) {

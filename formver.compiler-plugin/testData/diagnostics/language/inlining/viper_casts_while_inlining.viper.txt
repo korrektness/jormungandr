@@ -94,7 +94,7 @@ method con(par_member: Ref) returns (ret_2: Ref)
 
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_9: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_9), nullable(anyType()))
 
 
@@ -105,7 +105,7 @@ method idFun(par_arg: Ref) returns (ret_7: Ref)
 
 method runWithId(v_this_extension: Ref, block: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
 
 
@@ -159,6 +159,7 @@ method checkGenericMemberAccess(box: Ref) returns (v_ret_0: Ref)
   var v_ret_12: Ref
   var anon_11: Ref
   var anon_12: Ref
+  var anon_13: Ref
   inhale isSubtype(typeOf(box), nullable(anyType()))
   anon_5 := idFun(box)
   anon_0 := anon_5
@@ -187,7 +188,8 @@ method checkGenericMemberAccess(box: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_11), Wrappable())
   anon_12 := g_wrapped(box)
   inhale isSubtype(typeOf(anon_12), Wrappable())
-  v_ret_0 := boolToRef(anon_11 == anon_12)
+  inhale isSubtype(typeOf(anon_13), boolType())
+  v_ret_0 := anon_13
   goto lbl_ret_0
   label lbl_ret_12
   anon_10 := v_ret_12
@@ -210,7 +212,7 @@ method con(par_wrapped: Ref) returns (ret_8: Ref)
 
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_7), nullable(anyType()))
 
 
@@ -221,7 +223,7 @@ method idFun(par_arg: Ref) returns (ret_5: Ref)
 
 method runWithId(v_this_extension: Ref, block: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -286,7 +288,7 @@ method checkArgumentIsCopied(x: Ref) returns (v_ret_0: Ref)
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires acc(sharedRoot().shared_a, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures acc(sharedRoot().shared_a, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
@@ -433,7 +435,7 @@ method accessManyMembers(m: Ref) returns (v_ret_0: Ref)
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
@@ -448,7 +450,7 @@ method idFun(par_arg: Ref) returns (ret_5: Ref)
 method runWithId(v_this_extension: Ref, block: Ref) returns (ret_6: Ref)
   requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
 
@@ -519,6 +521,6 @@ method checkEvaluatedOnce(par_i: Ref, mm: Ref) returns (v_ret_0: Ref)
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_2: Ref)
   requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))

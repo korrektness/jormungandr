@@ -6,10 +6,6 @@
 
 /equality.kt: error: INVALID_LAW
 
-/equality.kt: warning: VERIFICATION_SKIPPED
-
-/equality.kt: warning: UNSUPPORTED_FEATURE
-
 /equality.kt: warning: OPAQUE_CALL
 
 /equality.kt: warning: UNSUPPORTED_FEATURE

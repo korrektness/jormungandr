@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.core.parameterArguments
@@ -95,9 +96,14 @@ private fun FirQualifiedAccessExpression.isAllowedInitializerAccess(
 }
 
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-private fun delegatedPropertyFailures(symbol: FirClassSymbol<*>): List<KotlinCondition.Law> =
-    symbol.fir.declarations.filterIsInstance<FirProperty>().filter { it.delegate != null }
-        .map { KotlinCondition.Law(LawRule.DELEGATED_PROPERTY, it.symbol) }
+private fun unconvertedPropertyFailures(symbol: FirClassSymbol<*>): List<KotlinCondition.Law> =
+    symbol.fir.declarations.filterIsInstance<FirProperty>().mapNotNull {
+        when {
+            it.delegate != null -> KotlinCondition.Law(LawRule.DELEGATED_PROPERTY, it.symbol)
+            it.hasExplicitBackingField -> KotlinCondition.Law(LawRule.EXPLICIT_BACKING_FIELD, it.symbol)
+            else -> null
+        }
+    }
 
 /** Why the construction of [symbol], including that of its source superclasses and its enum entries, cannot be converted. */
 fun constructionFailures(symbol: FirRegularClassSymbol, session: FirSession): List<KotlinCondition.Law> {
@@ -114,7 +120,7 @@ private fun collectConstructionFailures(
     failures: @Unique @Borrowed MutableSet<KotlinCondition.Law>,
 ) {
     if (current.origin != FirDeclarationOrigin.Source || !visited.mark(current)) return
-    for (failure in delegatedPropertyFailures(current)) recordConstructionFailure(failure, failures)
+    for (failure in unconvertedPropertyFailures(current)) recordConstructionFailure(failure, failures)
     for (rule in constructionDisciplineFailures(current, session)) {
         recordConstructionFailure(KotlinCondition.Law(rule, current), failures)
     }

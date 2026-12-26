@@ -55,7 +55,7 @@ field x: Ref
 method borrowThen(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -74,7 +74,7 @@ field x: Ref
 method consumeThen(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -91,7 +91,7 @@ field x: Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -99,7 +99,7 @@ method borrowThen(c: Ref, f: Ref) returns (ret_1: Ref)
 method borrowTwiceThen(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -133,7 +133,7 @@ function size(this: Ref): Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -183,7 +183,7 @@ field x: Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
@@ -236,7 +236,7 @@ field x: Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
@@ -288,7 +288,7 @@ function size(this: Ref): Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_4), unitType())
 
@@ -296,7 +296,7 @@ method borrowThen(c: Ref, f: Ref) returns (ret_4: Ref)
 method borrowTwiceThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -352,7 +352,7 @@ field x: Ref
 method consumeThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -396,7 +396,7 @@ function size(this: Ref): Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -468,7 +468,7 @@ field x: Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 

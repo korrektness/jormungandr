@@ -35,7 +35,8 @@ sealed interface InvocationTarget {
     /**
      * Code that the program does not show and that has no Viper method. It may write to each [OperandMode.Lend] operand,
      * and may keep each [OperandMode.MayKeep] one, which the caller no longer owns. With [Evidence.LIBRARY_CODE], the operands
-     * after the receiver are shared before the code runs. [mayWrite] says that the call is not known to be free of effects.
+     * after the receiver are shared before the code runs. With [Evidence.GENERATED_COMPARISON], what the shared state says about every
+     * operand becomes unknown. [mayWrite] says that the call is not known to be free of effects.
      * The invocation has no value.
      */
     data class Unmodelled(val effect: Effect, val mayWrite: Boolean = false) : InvocationTarget
@@ -72,7 +73,8 @@ sealed interface InvocationTarget {
      * the index and the value. Only an owned array tracks the update of its contents. With [pointwise] the contents become a
      * fresh sequence described by its length, the written element and the unchanged others. [sourceValue] is the expression
      * whose ownership the store consumes, even when the value operand reads a temporary that holds what it evaluated to.
-     * [markedHolder] is the property that holds the array, when it belongs to a class with an owner mark.
+     * [markedHolder] is the property that holds the array, when it belongs to a class with an owner mark. [mayThrow] says
+     * that the array may have a component type that excludes the value.
      */
     data class ElementWrite(
         val arrayClass: PrimitiveArrayEmbedding?,
@@ -82,6 +84,7 @@ sealed interface InvocationTarget {
         val pointwise: Boolean = false,
         val held: Boolean = false,
         val markedHolder: FirPropertySymbol? = null,
+        val mayThrow: Boolean = false,
     ) : Write
 }
 
@@ -155,7 +158,7 @@ internal fun writeProperty(receiver: ExpEmbedding, value: ExpEmbedding, target: 
 
 /** The store of [value] by [target] to the element of [array] at [index]. */
 internal fun writeElement(
-    array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite,
+    array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite, exit: ExpEmbedding? = null,
 ): Invocation = Invocation(
     target,
     listOf(
@@ -163,4 +166,5 @@ internal fun writeElement(
         InvocationOperand(value, OperandMode.MayKeep),
     ),
     buildType { unit() },
+    exit,
 )

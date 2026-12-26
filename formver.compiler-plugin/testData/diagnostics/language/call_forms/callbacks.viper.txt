@@ -98,7 +98,7 @@ method verifies(this: Ref, a: Ref, b: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(Cell_unique(a), write)
   requires isSubtype(typeOf(b), Cell())
   requires acc(Cell_unique(b), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -130,7 +130,7 @@ method conditional(this: Ref, c: Ref, a: Ref, b: Ref, f: Ref)
   requires acc(Cell_unique(a), write)
   requires isSubtype(typeOf(b), Cell())
   requires acc(Cell_unique(b), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -163,7 +163,7 @@ function value(this: Ref): Ref
 method borrowed(this: Ref, a: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), FunctionValue())
   requires isSubtype(typeOf(a), Cell())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -188,7 +188,7 @@ method moved(this: Ref, a: Ref, h: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(Cell_unique(a), write)
   requires isSubtype(typeOf(h), Holder())
   requires acc(Holder_unique(h), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -242,7 +242,7 @@ method message(this: Ref) returns (ret_2: Ref)
 method nullPlatform(this: Ref, ref: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), FunctionValue())
   requires isSubtype(typeOf(ref), AtomicReference())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var x: Ref
@@ -308,7 +308,7 @@ method kept(this: Ref, a: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), FunctionValue())
   requires isSubtype(typeOf(a), Cell())
   requires acc(Cell_unique(a), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   ensures acc(sharedRoot().shared_cell, write)
   ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
@@ -624,7 +624,7 @@ method set(this: Ref, cell: Ref, value: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(cell), Cell())
   requires isSubtype(typeOf(value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   if (applyBool(p, value)) {
@@ -660,7 +660,7 @@ method keep(this: Ref, par_cell: Ref, par_value: Ref, p: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(par_cell), Cell())
   requires isSubtype(typeOf(par_value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), Link())
 {
   var anon: Ref
@@ -687,7 +687,7 @@ method set(this: Ref, cell: Ref, value: Ref, p: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(cell), Cell())
   requires isSubtype(typeOf(value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -707,7 +707,7 @@ method verifies(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
   var anon_5: Ref
   var anon_6: Ref
   anon_3 := intToRef(1)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -755,7 +755,7 @@ method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
   } else {
     anon_3 := b}
   anon_4 := intToRef(1)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -778,7 +778,7 @@ method set(this: Ref, cell: Ref, value: Ref, p: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(cell), Cell())
   requires isSubtype(typeOf(value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -803,7 +803,7 @@ method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_5: Ref
   anon_3 := intToRef(1)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -820,7 +820,7 @@ method keep(this: Ref, par_cell: Ref, par_value: Ref, p: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(par_cell), Cell())
   requires isSubtype(typeOf(par_value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret_1), Link())
 
 
@@ -860,7 +860,7 @@ method moved(this: Ref, a: Ref, h: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_4
   label lbl_ret_4
   anon_4 := v_ret_4
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(1))
   anon_3 := anon_2
   inhale (forall anon_1: Ref ::
       { applyBool(anon_3, anon_1) }
@@ -884,7 +884,7 @@ method set(this: Ref, par_cell: Ref, value: Ref, p: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(par_cell), Cell())
   requires isSubtype(typeOf(value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -930,7 +930,7 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
   x := get(ref)
   thrown := boolToRef(false)
   anon_4 := intToRef(1)
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(1))
   anon_3 := anon_2
   inhale (forall anon_1: Ref ::
       { applyBool(anon_3, anon_1) }
@@ -972,7 +972,7 @@ method set(this: Ref, cell: Ref, value: Ref, p: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(cell), Cell())
   requires isSubtype(typeOf(value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -1002,7 +1002,7 @@ method keep(this: Ref, par_cell: Ref, par_value: Ref, p: Ref)
   requires isSubtype(typeOf(this), PureCallback())
   requires isSubtype(typeOf(par_cell), Cell())
   requires isSubtype(typeOf(par_value), intType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures acc(sharedRoot().shared_bf_cell, write)
   ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Link())
@@ -1026,7 +1026,7 @@ method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
   var anon_5: Ref
   var anon_6: Ref
   anon_3 := intToRef(1)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -1168,13 +1168,13 @@ function value(this: Ref): Ref
 method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), CallableReference())
   requires isSubtype(typeOf(a), Source())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := a
   exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
@@ -1253,7 +1253,7 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
     }
     inhale false
   }
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   anon_0 := anon_4
   goto tryExit
   label catch

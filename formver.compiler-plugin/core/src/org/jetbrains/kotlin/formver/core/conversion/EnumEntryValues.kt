@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.EqCmp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toConjunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toDisjunction
+import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
 import org.jetbrains.kotlin.types.ConstantValueKind
 
 /**
@@ -84,7 +85,7 @@ internal fun ProgramConversionContext.singletonValueFact(
     if (owner.fir.declarations.any { declaration ->
             when (declaration) {
                 is FirAnonymousInitializer -> true
-                is FirProperty -> declaration.delegate != null ||
+                is FirProperty -> declaration.unconvertedInitializer != null ||
                         !declaration.isConst && declaration.initializer?.let { it.constantEmbedding(session) == null } == true
                 else -> false
             }

@@ -1,0 +1,563 @@
+/array_store_exceptions.kt: info: Generated Viper text for Shape:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Shape()
+  fold acc(Shape_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for Circle:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Circle())
+  ensures isSubtype(typeOf(v_ret_0), Circle()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Circle()
+  fold acc(Shape_unique(v_ret_0), write)
+  fold acc(Circle_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Circle_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for storeInTry:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method storeInTry(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var stored: Ref
+  var anon_0: Ref
+  var e: Ref
+  stored := boolToRef(false)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  stored := boolToRef(true)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), ArrayStoreException())
+  goto tryExit
+  label tryExit
+  assert boolFromRef(stored)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for storeNeverThrows:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_storeNeverThrows(a: Ref, s: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(s), Shape())
+  requires referenceArraySize(a) == 1
+{
+  false
+}
+
+method storeNeverThrows(a: Ref, s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(s), Shape())
+  requires referenceArraySize(a) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    assert old(throws_storeNeverThrows(a, s))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for nestedArrayStore:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_nestedArrayStore(a: Ref, row: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(row), Array())
+  requires referenceArraySize(a) == 1
+{
+  false
+}
+
+method nestedArrayStore(a: Ref, row: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(row), Array())
+  requires referenceArraySize(a) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    assert old(throws_nestedArrayStore(a, row))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for typeParameterStore:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_typeParameterStore(a: Ref, x: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires referenceArraySize(a) == 1
+{
+  false
+}
+
+method typeParameterStore(a: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires referenceArraySize(a) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    assert old(throws_typeParameterStore(a, x))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for fillNeverThrows:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_fillNeverThrows(a: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+{
+  false
+}
+
+method fillNeverThrows(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    assert old(throws_fillNeverThrows(a))
+    inhale false
+  }
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(a) <= referenceArraySize(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for copyNeverThrows:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_copyNeverThrows(source: Ref, a: Ref): Bool
+  requires isSubtype(typeOf(source), Array())
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1 && referenceArraySize(source) == 1
+{
+  false
+}
+
+method copyNeverThrows(source: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(source), Array())
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1 && referenceArraySize(source) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    assert old(throws_copyNeverThrows(source, a))
+    inhale false
+  }
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(source)
+  assert referenceArraySize(source) <= referenceArraySize(source)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(source) - 0 <= referenceArraySize(a) - 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for copyStopsHalfway:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method copyStopsHalfway(source: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(source), Array())
+  requires isSubtype(typeOf(a), Array())
+  requires !(a == source) && referenceArraySize(a) == 2 &&
+    referenceArraySize(source) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, a)[0], nullable(anyType())) ==
+    nullValue() &&
+    !(coerce(els(sharedRoot().sharedArrayElements, source)[0], nullable(anyType())) ==
+    nullValue())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var copied: Ref
+  var anon_0: Ref
+  var e: Ref
+  var anon_3: Ref
+  copied := boolToRef(false)
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    var anon_2: Ref
+    exhale acc(sharedRoot().sharedArrayElements, write)
+    inhale acc(sharedRoot().sharedArrayElements, write)
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(source)
+  assert referenceArraySize(source) <= referenceArraySize(source)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(source) - 0 <= referenceArraySize(a) - 0
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    a, els(sharedRoot().sharedArrayElements, a)[..0] ++
+    els(sharedRoot().sharedArrayElements, source)[0..][..referenceArraySize(source) -
+    0] ++
+    els(sharedRoot().sharedArrayElements, a)[0 +
+    (referenceArraySize(source) - 0)..])
+  copied := boolToRef(true)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), ArrayStoreException())
+  goto tryExit
+  label tryExit
+  if (boolFromRef(copied)) {
+    anon_3 := boolToRef(true)
+  } else {
+    var anon_4: Ref
+    var anon_5: Ref
+    assert 0 >= 0
+    assert 0 < referenceArraySize(a)
+    anon_5 := coerce(els(sharedRoot().sharedArrayElements, a)[0], nullable(anyType()))
+    anon_4 := anon_5
+    inhale isSubtype(typeOf(anon_4), nullable(anyType()))
+    anon_3 := boolToRef(anon_4 == nullValue())
+  }
+  assert boolFromRef(anon_3)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/array_store_exceptions.kt: info: Generated Viper text for finalComponent:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_finalComponent(a: Ref, c: Ref, names: Ref, row: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(c), Circle())
+  requires isSubtype(typeOf(names), Array())
+  requires isSubtype(typeOf(row), Array())
+  requires referenceArraySize(a) == 1 && referenceArraySize(names) == 1
+{
+  false
+}
+
+method finalComponent(a: Ref, c: Ref, names: Ref, row: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires isSubtype(typeOf(c), Circle())
+  requires isSubtype(typeOf(names), Array())
+  requires isSubtype(typeOf(row), Array())
+  requires referenceArraySize(a) == 1 && referenceArraySize(names) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(names)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(a) <= referenceArraySize(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for nullStore:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_nullStore(a: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1
+{
+  false
+}
+
+method nullStore(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for Stack:
+field referenceContents: Seq[Ref]
+
+function items(this: Ref): Ref
+  requires isSubtype(typeOf(this), Stack())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Stack())
+  ensures isSubtype(typeOf(v_ret_0), Stack()) &&
+    acc(Array_unique(items(v_ret_0)), write)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Stack()
+  anon_0 := intToRef(4)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_3 := anon_1
+  anon_2 := anon_3
+  inhale items(v_ret_0) == anon_2
+  fold acc(Stack_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Stack_unique(v_ret_0), write)
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for put:
+field referenceContents: Seq[Ref]
+
+function items(this: Ref): Ref
+  requires isSubtype(typeOf(this), Stack())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_put(this: Ref, x: Ref): Bool
+  requires isSubtype(typeOf(this), Stack())
+  requires isSubtype(typeOf(x), anyType())
+  requires referenceArraySize(items(this)) == 4
+{
+  false
+}
+
+method put(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Stack())
+  requires isSubtype(typeOf(x), anyType())
+  requires referenceArraySize(items(this)) == 4
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 < referenceArraySize(items(this))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for createdHere:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_createdHere(x: Ref): Bool
+  requires isSubtype(typeOf(x), anyType())
+{
+  false
+}
+
+method createdHere(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon: Ref
+  anon := new()
+  inhale acc(Array_unique(anon), write)
+  inhale (unfolding acc(Array_unique(anon), write) in
+      anon.referenceContents == Seq(stringLit()))
+  inhale isSubtype(typeOf(anon), Array())
+  a := anon
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_store_exceptions.kt: info: Generated Viper text for castCreation:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_castCreation(): Bool
+{
+  false
+}
+
+method castCreation() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(stringLit()))
+  inhale isSubtype(typeOf(anon_0), Array())
+  a := anon_0
+  anon_1 := a
+  if (isSubtype(typeOf(anon_1), Array())) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      assert old(throws_castCreation())
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_1), Array())
+  } else {
+    assert old(throws_castCreation())
+    inhale false
+  }
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    assert old(throws_castCreation())
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

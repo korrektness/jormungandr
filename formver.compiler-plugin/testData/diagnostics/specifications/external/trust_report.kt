@@ -62,9 +62,7 @@ fun <!VIPER_TEXT!>usesSeveral<!>(counter: @Unique @Borrowed Counter, list: @Uniq
 // The caller uses the postcondition of a callee that SnaKt skips.
 fun <!VERIFICATION_SKIPPED!>skippedCallee<!>(): Int {
     postconditions<Int> { it == 5 }
-    val a = listOf(1)
-    val b = listOf(1)
-    val r = <!UNSUPPORTED_FEATURE!>a == b<!>
+    val m = <!UNSUPPORTED_FEATURE!>multisetOf(1)<!>
     return 4
 }
 

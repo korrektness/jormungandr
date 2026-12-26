@@ -175,7 +175,9 @@ method Single_c_Seq_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_Seq_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_Seq_g_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_Seq_g_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(Single_g_size(this))) ==>
       Single_f_at(this, i) ==
       old((unfolding acc(c_Seq_unique(this), wildcard) in
         c_Seq_f_at(this, i))))
@@ -376,7 +378,9 @@ method NullSingle_c_Seq_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_Seq_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_Seq_g_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_Seq_g_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(NullSingle_g_size(this))) ==>
       NullSingle_f_at(this, i) ==
       old((unfolding acc(c_Seq_unique(this), wildcard) in
         c_Seq_f_at(this, i))))

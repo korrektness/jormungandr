@@ -1,0 +1,910 @@
+/inline_contracts.kt: info: Generated Viper text for Gauge:
+field bf_level: Ref
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), Gauge()) &&
+    acc(v_ret_0.bf_level, write) &&
+    isSubtype(typeOf(v_ret_0.bf_level), intType())
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+{
+  v_ret_0 := new(bf_level)
+  inhale typeOf(v_ret_0) == Gauge()
+  v_ret_0.bf_level := par_level
+  fold acc(Gauge_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Gauge_unique(v_ret_0), write)
+}
+
+/inline_contracts.kt: info: Generated Viper text for takePositive:
+method takePositive(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for passesPositive:
+method passesPositive() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(3)
+  assert intFromRef(anon) > 0
+  v_ret_2 := anon
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method takePositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for passesNegative:
+method passesNegative() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(-1)
+  assert intFromRef(anon) > 0
+  v_ret_2 := anon
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method takePositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for passesOn:
+method passesOn(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 1
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_3: Ref
+  var anon: Ref
+  anon := boundedminusIntInt(n, intToRef(1))
+  assert intFromRef(anon) > 0
+  v_ret_3 := anon
+  goto lbl_ret_3
+  label lbl_ret_3
+  v_ret_0 := v_ret_3
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method takePositive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for nestedMet:
+method nestedMet() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var v_ret_5: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) > 1
+  anon_1 := boundedminusIntInt(anon_0, intToRef(1))
+  assert intFromRef(anon_1) > 0
+  v_ret_5 := anon_1
+  goto lbl_ret_5
+  label lbl_ret_5
+  v_ret_2 := v_ret_5
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method passesOn(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 1
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method takePositive(n: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for nestedUnmet:
+method nestedUnmet() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var v_ret_5: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(1)
+  assert intFromRef(anon_0) > 1
+  anon_1 := boundedminusIntInt(anon_0, intToRef(1))
+  assert intFromRef(anon_1) > 0
+  v_ret_5 := anon_1
+  goto lbl_ret_5
+  label lbl_ret_5
+  v_ret_2 := v_ret_5
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method passesOn(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 1
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method takePositive(n: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for metInSpecification:
+method metInSpecification(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    (let anon ==
+      ((asserting (intFromRef(n) > 0) in
+        true)) in
+      intFromRef(n))
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method takePositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for unmetInSpecification:
+method takePositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method unmetInSpecification() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    (let anon_0 ==
+      (intToRef(-1)) in
+      (let anon_builtin ==
+        ((asserting (intFromRef(anon_0) > 0) in
+          true)) in
+        intFromRef(anon_0)))
+{
+  v_ret_0 := intToRef(-1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for metUnderGuard:
+method metUnderGuard(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(n) > 0 ==>
+    intFromRef(v_ret_0) ==
+    (let anon ==
+      ((asserting (intFromRef(n) > 0) in
+        true)) in
+      intFromRef(n))
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method takePositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for unmetInVerify:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method takePositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method unmetInVerify() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var v_ret_2: Ref
+  var anon_0: Ref
+  anon_0 := intToRef(-1)
+  assert intFromRef(anon_0) > 0
+  v_ret_2 := anon_0
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  assert intFromRef(anon_1) == -1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for checkLevel:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkLevel(g: Ref, par_v: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires isSubtype(typeOf(par_v), intType())
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == intFromRef(par_v))
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert old(intFromRef((unfolding acc(Gauge_unique(g), write) in g.level))) ==
+    intFromRef(par_v)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for checksAfterWrite:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkLevel(g: Ref, par_v: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires isSubtype(typeOf(par_v), intType())
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == intFromRef(par_v))
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method checksAfterWrite(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(7)
+  anon_0 := intToRef(7)
+  fold acc(Gauge_unique(g), write)
+  label inlined
+  unfold acc(Gauge_unique(g), write)
+  anon_1 := g.level
+  assert intFromRef(anon_1) == intFromRef(anon_0)
+  assert old[inlined](intFromRef((unfolding acc(Gauge_unique(g), write) in
+      g.level))) ==
+    intFromRef(anon_0)
+  label lbl_ret_2
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for checksEntryLevel:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkLevel(g: Ref, par_v: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires isSubtype(typeOf(par_v), intType())
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == intFromRef(par_v))
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method checksEntryLevel(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == 1)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(7)
+  anon_0 := intToRef(1)
+  fold acc(Gauge_unique(g), write)
+  label inlined
+  unfold acc(Gauge_unique(g), write)
+  anon_1 := g.level
+  assert intFromRef(anon_1) == intFromRef(anon_0)
+  assert old[inlined](intFromRef((unfolding acc(Gauge_unique(g), write) in
+      g.level))) ==
+    intFromRef(anon_0)
+  label lbl_ret_3
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for raise:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method raise(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) < 100)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Gauge_unique(g), write)
+  anon_0 := g.level
+  g.level := boundedplusIntInt(anon_0, intToRef(1))
+  anon_1 := g.level
+  assert intFromRef(anon_1) ==
+    boundedInt(old(intFromRef((unfolding acc(Gauge_unique(g), write) in
+      g.level))) +
+    1)
+  label lbl_ret_0
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for raisesTwice:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method raise(g: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) < 100)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method raisesTwice(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == 0)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == 2)
+{
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_6: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  label inlined_0
+  unfold acc(Gauge_unique(g), write)
+  anon_0 := g.level
+  assert intFromRef(anon_0) < 100
+  anon_1 := g.level
+  g.level := boundedplusIntInt(anon_1, intToRef(1))
+  anon_2 := g.level
+  assert intFromRef(anon_2) ==
+    boundedInt(old[inlined_0](intFromRef((unfolding acc(Gauge_unique(g), write) in
+      g.level))) +
+    1)
+  label lbl_ret_4
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  label inlined_1
+  unfold acc(Gauge_unique(g), write)
+  anon_3 := g.level
+  assert intFromRef(anon_3) < 100
+  anon_4 := g.level
+  g.level := boundedplusIntInt(anon_4, intToRef(1))
+  anon_5 := g.level
+  assert intFromRef(anon_5) ==
+    boundedInt(old[inlined_1](intFromRef((unfolding acc(Gauge_unique(g), write) in
+      g.level))) +
+    1)
+  label lbl_ret_6
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_6), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for raiseToTen:
+field level: Ref
+
+method raiseToTen(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) <= 10)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  label cont
+    invariant acc(Gauge_unique(g), write)
+    invariant isSubtype(typeOf(g), Gauge())
+    invariant (unfolding acc(Gauge_unique(g), write) in
+        intFromRef(g.level) <= 10)
+    invariant (unfolding acc(Gauge_unique(g), write) in
+        intFromRef(g.level) >=
+        old((unfolding acc(Gauge_unique(g), write) in intFromRef(g.level))))
+  unfold acc(Gauge_unique(g), write)
+  anon_1 := g.level
+  anon_0 := ltInts(anon_1, intToRef(10))
+  fold acc(Gauge_unique(g), write)
+  if (boolFromRef(anon_0)) {
+    var anon_2: Ref
+    unfold acc(Gauge_unique(g), write)
+    anon_2 := g.level
+    g.level := boundedplusIntInt(anon_2, intToRef(1))
+    fold acc(Gauge_unique(g), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(g), Gauge())
+  assert (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) <= 10)
+  assert (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) >=
+      old((unfolding acc(Gauge_unique(g), write) in intFromRef(g.level))))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for raisesInLoop:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method raiseToTen(g: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) <= 10)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method raisesInLoop(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(5)
+  fold acc(Gauge_unique(g), write)
+  label inlined
+  unfold acc(Gauge_unique(g), write)
+  anon_0 := g.level
+  assert intFromRef(anon_0) <= 10
+  fold acc(Gauge_unique(g), write)
+  label cont
+    invariant acc(Gauge_unique(g), write)
+    invariant isSubtype(typeOf(g), Gauge())
+    invariant (unfolding acc(Gauge_unique(g), write) in
+        intFromRef(g.level) <= 10)
+    invariant (unfolding acc(Gauge_unique(g), write) in
+        intFromRef(g.level) >=
+        old[inlined]((unfolding acc(Gauge_unique(g), write) in
+          intFromRef(g.level))))
+  unfold acc(Gauge_unique(g), write)
+  anon_2 := g.level
+  anon_1 := ltInts(anon_2, intToRef(10))
+  fold acc(Gauge_unique(g), write)
+  if (boolFromRef(anon_1)) {
+    var anon_3: Ref
+    unfold acc(Gauge_unique(g), write)
+    anon_3 := g.level
+    g.level := boundedplusIntInt(anon_3, intToRef(1))
+    fold acc(Gauge_unique(g), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(g), Gauge())
+  assert (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) <= 10)
+  assert (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) >=
+      old[inlined]((unfolding acc(Gauge_unique(g), write) in
+        intFromRef(g.level))))
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  unfold acc(Gauge_unique(g), write)
+  anon_4 := g.level
+  assert intFromRef(anon_4) == 10
+  label lbl_ret_0
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_contracts.kt: info: Generated Viper text for runs:
+method runs(block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), nullable(anyType()))
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for lambdaReadsCallerEntry:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lambdaReadsCallerEntry(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == 1)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_4: Ref
+  var anon_2: Ref
+  var v_ret_5: Ref
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(7)
+  assert old(intFromRef((unfolding acc(Gauge_unique(g), write) in g.level))) ==
+    1
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  anon_2 := v_ret_5
+  v_ret_4 := anon_2
+  inhale isSubtype(typeOf(v_ret_4), nullable(anyType()))
+  fold acc(Gauge_unique(g), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_1 := v_ret_4
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method runs(block: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/inline_contracts.kt: info: Generated Viper text for lambdaReadsCallEntry:
+field level: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lambdaReadsCallEntry(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == 1)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_4: Ref
+  var anon_2: Ref
+  var v_ret_5: Ref
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(7)
+  assert old(intFromRef((unfolding acc(Gauge_unique(g), write) in g.level))) ==
+    7
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  anon_2 := v_ret_5
+  v_ret_4 := anon_2
+  inhale isSubtype(typeOf(v_ret_4), nullable(anyType()))
+  fold acc(Gauge_unique(g), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_1 := v_ret_4
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method runs(block: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/inline_contracts.kt: info: Generated Viper text for hasLevel:
+field level: Ref
+
+method hasLevel(g: Ref, par_v: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(old(intFromRef((unfolding acc(Gauge_unique(g), write) in
+      g.level))) ==
+    intFromRef(par_v))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for currentLevelInPostcondition:
+field level: Ref
+
+method currentLevelInPostcondition(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Gauge_unique(g), write) in
+      (let anon ==
+        (intToRef(3)) in
+        intFromRef(g.level) == intFromRef(anon)))
+{
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(3)
+  label lbl_ret_0
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method hasLevel(g: Ref, par_v: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+/inline_contracts.kt: info: Generated Viper text for entryLevelInPostcondition:
+field level: Ref
+
+method entryLevelInPostcondition(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires (unfolding acc(Gauge_unique(g), write) in
+      intFromRef(g.level) == 1)
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Gauge_unique(g), write) in
+      (let anon ==
+        (intToRef(1)) in
+        intFromRef(g.level) == intFromRef(anon)))
+{
+  unfold acc(Gauge_unique(g), write)
+  g.level := intToRef(3)
+  label lbl_ret_0
+  fold acc(Gauge_unique(g), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method hasLevel(g: Ref, par_v: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  requires acc(Gauge_unique(g), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures acc(Gauge_unique(g), write)
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+/inline_contracts.kt: info: Generated Viper text for sharedAbove:
+field level: Ref
+
+method sharedAbove(v_this_extension: Ref, limit: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Gauge())
+  requires isSubtype(typeOf(limit), intType())
+  requires intFromRef(limit) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := limit
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for receiverMet:
+field level: Ref
+
+method receiverMet(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(2)
+  assert intFromRef(anon) > 0
+  v_ret_2 := anon
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method sharedAbove(v_this_extension: Ref, limit: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), Gauge())
+  requires isSubtype(typeOf(limit), intType())
+  requires intFromRef(limit) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for receiverUnmet:
+field level: Ref
+
+method receiverUnmet(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(0)
+  assert intFromRef(anon) > 0
+  v_ret_2 := anon
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method sharedAbove(v_this_extension: Ref, limit: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), Gauge())
+  requires isSubtype(typeOf(limit), intType())
+  requires intFromRef(limit) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/inline_contracts.kt: info: Generated Viper text for Scaler:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Scaler())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Scaler()
+  fold acc(Scaler_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Scaler_unique(v_ret_0), write)
+}
+
+/inline_contracts.kt: info: Generated Viper text for scale:
+method scale(this: Ref, factor: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Scaler())
+  requires isSubtype(typeOf(factor), intType())
+  requires intFromRef(factor) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := factor
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for siblingMet:
+method scale(this: Ref, factor: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Scaler())
+  requires isSubtype(typeOf(factor), intType())
+  requires intFromRef(factor) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method siblingMet(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), Scaler())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(2)
+  assert intFromRef(anon) > 0
+  v_ret_2 := anon
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/inline_contracts.kt: info: Generated Viper text for siblingUnmet:
+method scale(this: Ref, factor: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Scaler())
+  requires isSubtype(typeOf(factor), intType())
+  requires intFromRef(factor) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method siblingUnmet(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), Scaler())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(0)
+  assert intFromRef(anon) > 0
+  v_ret_2 := anon
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}

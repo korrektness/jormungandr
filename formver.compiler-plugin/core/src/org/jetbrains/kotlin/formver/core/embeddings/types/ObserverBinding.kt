@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.asInfo
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.linearization.mapSubExps
 import org.jetbrains.kotlin.formver.core.linearization.pureToViper
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.asScope
@@ -41,17 +42,19 @@ class ObserverBinding(
             )
         }
         if (!signature.dispatchReceiver!!.isUnique) return trigger(args, position)
+        return trigger(args, position).unfoldingToDeclaringType(args.first(), position)
+    }
+
+    /** This expression where the predicate of the class that declares the observer is held, of a [receiver] held as [view]. */
+    private fun Exp.unfoldingToDeclaringType(receiver: Exp, position: Position = Position.NoPosition): Exp {
         val path = generateSequence(view, resolver::superClass).takeWhile { it != declaringType }.toList()
-        return path.foldRight<ClassTypeEmbedding, Exp>(trigger(args, position)) { type, body ->
-            Exp.Unfolding(Exp.PredicateAccess(type.uniquePredicateName, listOf(args.first()), PermExp.WildcardPerm()), body, position)
+        return path.foldRight(this) { type, body ->
+            Exp.Unfolding(Exp.PredicateAccess(type.uniquePredicateName, listOf(receiver), PermExp.WildcardPerm()), body, position)
         }
     }
 
     fun domain(through: ObserverBinding = this, includeDeclaredTypes: Boolean = true): List<Exp> {
         val receiver = through.signature.dispatchReceiver!!.toLocalVarUse()
-        val variableNames = signature.formalArgs.zip(through.signature.formalArgs).associate { (formal, actual) ->
-            formal.name to actual.name
-        }
         fun guard(exp: Exp): Exp = when (exp) {
             is Exp.PredicateAccess -> if (exp.formalArgs == listOf(receiver)) Exp.BoolLit(true) else {
                 val available = Exp.PermissionCheck(exp)
@@ -61,13 +64,38 @@ class ObserverBinding(
             is Exp.And -> Exp.And(guard(exp.left), guard(exp.right))
             else -> Exp.Old(exp)
         }
-        val preconditions = signature.preconditions.filter { pre ->
-            includeDeclaredTypes || pre !is Is || signature.formalArgs.none { formal ->
-                (pre.inner as? VariableEmbedding)?.name == formal.name && pre.comparisonType.runtimeType == formal.type.runtimeType
+        return (if (includeDeclaredTypes) signature.preconditions else preconditionsBeyondTypes()).pureToViper(toBuiltin = true, resolver,
+            observerReceiver = through.view to receiver, observerFootprintOpen = false, variableNames = variableNamesOf(through)).map(::guard)
+    }
+
+    private fun variableNamesOf(other: ObserverBinding) =
+        signature.formalArgs.zip(other.signature.formalArgs).associate { (formal, actual) -> formal.name to actual.name }
+
+    private fun preconditionsBeyondTypes() = signature.preconditions.filter { pre ->
+        pre !is Is || signature.formalArgs.none { formal ->
+            (pre.inner as? VariableEmbedding)?.name == formal.name && pre.comparisonType.runtimeType == formal.type.runtimeType
+        }
+    }
+
+    /**
+     * What the observer requires in the current state, over the parameters of [other], apart from the declared types and
+     * owning the receiver.
+     */
+    fun currentDomain(other: ObserverBinding): List<Exp> {
+        val receiver = other.signature.dispatchReceiver!!.toLocalVarUse()
+        return preconditionsBeyondTypes().pureToViper(toBuiltin = true, resolver, observerReceiver = view to receiver,
+            observerFootprintOpen = false, variableNames = variableNamesOf(other)).mapNotNull { pre ->
+            when {
+                pre !is Exp.PredicateAccess -> pre.unfoldingWithWildcards().unfoldingToDeclaringType(receiver)
+                pre.formalArgs == listOf(receiver) -> null
+                else -> Exp.PermissionCheck(pre)
             }
         }
-        return preconditions.pureToViper(toBuiltin = true, resolver,
-            observerReceiver = through.view to receiver, observerFootprintOpen = false, variableNames = variableNames).map(::guard)
+    }
+
+    private fun Exp.unfoldingWithWildcards(): Exp {
+        val mapped = mapSubExps { it.unfoldingWithWildcards() }
+        return if (mapped is Exp.Unfolding) mapped.copy(predicateAccess = mapped.predicateAccess.copy(perm = PermExp.WildcardPerm())) else mapped
     }
 
     fun function(): UserFunction? {

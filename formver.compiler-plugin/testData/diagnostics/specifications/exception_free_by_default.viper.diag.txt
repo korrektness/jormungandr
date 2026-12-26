@@ -26,7 +26,11 @@
 
 /exception_free_by_default.kt: error: Could not establish the precondition of 'checkedCapacity' at this call.
 
+/exception_free_by_default.kt: error: Could not establish that no exception leaves 'ThrowingLibraryCapacity' here: the library callee 'java.util.ArrayList.ArrayList' has no 'throwsOnlyIf' condition.
+
 /exception_free_by_default.kt: error: Could not establish that no exception leaves 'ThrowingLibraryCapacity' here: the 'throwsOnlyIf' condition of the source callee 'throwing' may hold.
+
+/exception_free_by_default.kt: error: Could not establish that no exception leaves 'LibraryCause' here: the source callee 'java.lang.RuntimeException.RuntimeException' has no 'throwsOnlyIf' condition.
 
 /exception_free_by_default.kt: error: Could not establish that no exception leaves 'toString' here: this operation may throw.
 

@@ -49,10 +49,16 @@ class FunctionConditionBuilder(
     fun addPreconditions(list: List<ExpEmbedding>) = preconditions.addAll(list)
     fun addPostconditions(list: List<ExpEmbedding>) = postconditions.addAll(list)
 
-    /** [consumes] says which `@Unique` parameters the function takes the predicate of. */
-    fun userFunctionPreconditions(consumes: (VariableEmbedding) -> Boolean = { true }) {
+    /**
+     * [consumes] says which `@Unique` parameters the function takes the predicate of, and [assumes] which receivers and
+     * parameters the preconditions speak of at all.
+     */
+    fun userFunctionPreconditions(
+        assumes: (VariableEmbedding) -> Boolean = { true }, consumes: (VariableEmbedding) -> Boolean = { true },
+    ) {
         preconditions {
             args {
+                if (!assumes(variable)) return@args
                 pureInvariants()
                 provenInvariants()
                 val receiverClass = variable.type.pretype as? ClassTypeEmbedding

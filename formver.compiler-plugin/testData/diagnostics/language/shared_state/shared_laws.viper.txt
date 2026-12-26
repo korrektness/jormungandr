@@ -741,7 +741,7 @@ method lambdaBetween(par_r: Ref, par_low: Ref, par_high: Ref, action: Ref)
   requires isSubtype(typeOf(par_r), Range())
   requires isSubtype(typeOf(par_low), intType())
   requires isSubtype(typeOf(par_high), intType())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
   requires intFromRef(par_low) <= intFromRef(par_high)
   ensures acc(sharedRoot().shared_bf_low, write)
   ensures acc(sharedRoot().shared_bf_high, write)
@@ -2355,10 +2355,10 @@ field high: Ref
 method storeInLambda(par_r: Ref, par_low: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_r), Range())
   requires isSubtype(typeOf(par_low), intType())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   v_ret_0 := anon_2
   goto lbl_ret_0
   label lbl_ret_0

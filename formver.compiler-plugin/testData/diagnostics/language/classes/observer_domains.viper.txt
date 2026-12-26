@@ -320,7 +320,22 @@ method TextWindow_c_ChildWindow_restore(this: Ref)
         intFromRef(c_ChildWindow_c_Window_f_lower_args_c_Window_ret_Int(this)) <=
         intFromRef(par_index)) &&
       intFromRef(par_index) < intFromRef(limit)) &&
-      isSubtype(typeOf(fallback), nullable(stringType())) ==>
+      isSubtype(typeOf(fallback), nullable(stringType())) &&
+      (((let anon ==
+        (minusLongLong(convertIntToLong(TextWindow_f_lower(this)), longToRef(1))) in
+        longFromRef(convertIntToLong(TextWindow_f_lower(this))) -
+        longFromRef(longToRef(1))) <
+      intFromRef(par_index) ?
+        -1 :
+        ((let anon ==
+          (minusLongLong(convertIntToLong(TextWindow_f_lower(this)), longToRef(1))) in
+          longFromRef(convertIntToLong(TextWindow_f_lower(this))) -
+          longFromRef(longToRef(1))) >
+        intFromRef(par_index) ?
+          1 :
+          0)) <=
+      0 &&
+      intFromRef(par_index) < intFromRef(limit)) ==>
       TextWindow_f_read(this, par_index, limit, fallback) ==
       old((unfolding acc(c_ChildWindow_unique(this), wildcard) in
         c_ChildWindow_c_Window_f_read_args_c_Window_Int_Int_NAny_ret_NAny(this,
@@ -555,7 +570,22 @@ method TextWindow_c_ChildWindow_restore(this: Ref)
         intFromRef(c_ChildWindow_c_Window_f_lower_args_c_Window_ret_Int(this)) <=
         intFromRef(par_index)) &&
       intFromRef(par_index) < intFromRef(limit)) &&
-      isSubtype(typeOf(fallback), nullable(stringType())) ==>
+      isSubtype(typeOf(fallback), nullable(stringType())) &&
+      (((let anon_builtin ==
+        (minusLongLong(convertIntToLong(TextWindow_f_lower(this)), longToRef(1))) in
+        longFromRef(convertIntToLong(TextWindow_f_lower(this))) -
+        longFromRef(longToRef(1))) <
+      intFromRef(par_index) ?
+        -1 :
+        ((let anon_builtin ==
+          (minusLongLong(convertIntToLong(TextWindow_f_lower(this)), longToRef(1))) in
+          longFromRef(convertIntToLong(TextWindow_f_lower(this))) -
+          longFromRef(longToRef(1))) >
+        intFromRef(par_index) ?
+          1 :
+          0)) <=
+      0 &&
+      intFromRef(par_index) < intFromRef(limit)) ==>
       TextWindow_f_read(this, par_index, limit, fallback) ==
       old((unfolding acc(c_ChildWindow_unique(this), wildcard) in
         c_ChildWindow_c_Window_f_read_args_c_Window_Int_Int_NAny_ret_NAny(this,

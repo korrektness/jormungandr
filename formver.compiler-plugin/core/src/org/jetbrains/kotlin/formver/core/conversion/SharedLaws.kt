@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.uniqueness.plugin.abstractCollections
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
@@ -45,7 +46,6 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.uniqueness.plugin.lawArrayUses
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
@@ -154,9 +154,6 @@ fun FirRegularClassSymbol.superclassUsesThis(session: FirSession): Boolean = res
         else -> parent.constructionUsesThis(session)
     }
 }
-
-private val abstractCollections = listOf("Collection", "List", "Set", "Map")
-    .flatMap { listOf("Abstract$it", "AbstractMutable$it") }.map { ClassId.topLevel(FqName("kotlin.collections.$it")) }.toSet()
 
 /** The abstract collection class of the standard library that [this] class extends, directly or through source classes. */
 internal fun FirRegularClassSymbol.abstractCollectionSuperclass(session: FirSession): ClassId? =

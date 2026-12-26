@@ -895,7 +895,7 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.left), write) in

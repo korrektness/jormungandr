@@ -561,7 +561,8 @@ method Line_c_Probe_restore(this: Ref)
       { Line_f_at(this, i) }
       true && old(isSubtype(typeOf(this), c_Probe())) && true &&
       old(isSubtype(typeOf(i), intType())) &&
-      old(intFromRef(i) >= 0) ==>
+      old(intFromRef(i) >= 0) &&
+      intFromRef(i) >= -1 ==>
       Line_f_at(this, i) ==
       old((unfolding acc(c_Probe_unique(this), wildcard) in
         c_Probe_f_at(this, i))))
@@ -626,7 +627,8 @@ method Line_c_Probe_restore(this: Ref)
       { Line_f_at(this, i) }
       true && old(isSubtype(typeOf(this), c_Probe())) && true &&
       old(isSubtype(typeOf(i), intType())) &&
-      old(intFromRef(i) >= 0) ==>
+      old(intFromRef(i) >= 0) &&
+      intFromRef(i) >= -1 ==>
       Line_f_at(this, i) ==
       old((unfolding acc(c_Probe_unique(this), wildcard) in
         c_Probe_f_at(this, i))))
@@ -725,7 +727,8 @@ method Line_c_Probe_restore(this: Ref)
       { Line_f_at(this, i) }
       true && old(isSubtype(typeOf(this), c_Probe())) && true &&
       old(isSubtype(typeOf(i), intType())) &&
-      old(intFromRef(i) >= 0) ==>
+      old(intFromRef(i) >= 0) &&
+      intFromRef(i) >= -1 ==>
       Line_f_at(this, i) ==
       old((unfolding acc(c_Probe_unique(this), wildcard) in
         c_Probe_f_at(this, i))))
@@ -815,7 +818,8 @@ method Line_c_Probe_restore(this: Ref)
       { Line_f_at(this, i) }
       true && old(isSubtype(typeOf(this), c_Probe())) && true &&
       old(isSubtype(typeOf(i), intType())) &&
-      old(intFromRef(i) >= 0) ==>
+      old(intFromRef(i) >= 0) &&
+      intFromRef(i) >= -1 ==>
       Line_f_at(this, i) ==
       old((unfolding acc(c_Probe_unique(this), wildcard) in
         c_Probe_f_at(this, i))))

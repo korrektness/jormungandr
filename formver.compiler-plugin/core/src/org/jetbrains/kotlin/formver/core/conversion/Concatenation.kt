@@ -21,12 +21,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
-import org.jetbrains.kotlin.formver.core.embeddings.expression.NonDeterministically
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Block
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.locality.plugin.implicitToStringMayRunProgramCode
 import org.jetbrains.kotlin.formver.locality.plugin.printsAsImmutableValue
 import org.jetbrains.kotlin.name.FqName
@@ -118,11 +115,5 @@ fun StmtConversionContext.withDeferredToString(concatenation: FirExpression, res
         concatenation.source, "concatenation of ${parts.size} parts that calls a `toString` of the program",
     )
     val value = declareAnonVar(result.type, result)
-    val exit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown)) else null
-    return Block {
-        add(value)
-        exit?.let { add(it) }
-        add(ForgetSharedState)
-        add(value.variable)
-    }
+    return blockOf(value, runImplicitCall(), value.variable)
 }

@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.render
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.FactPosition
+import org.jetbrains.kotlin.formver.locality.plugin.storedInitializer
 import org.jetbrains.kotlin.formver.type.plugin.reportTypeFactFailure
 
 /** Reports ownership lost in flow at a use whose declared types require ownership. */
@@ -55,7 +56,7 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
             for (use in required) use.check(state)
         }
         if (declaration is FirProperty && declaration.symbol.resolveUniqueness() == Uniqueness.Unique) {
-            val initializer = declaration.initializer ?: return
+            val initializer = declaration.storedInitializer ?: return
             val state = flows.readInputFactsOf(graph.exitNode) ?: return
             UniqueUse(initializer, FactPosition.INITIALIZER).check(state)
         }

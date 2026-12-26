@@ -313,7 +313,7 @@ field n: Ref
 
 method runThenSet(cell: Ref, block: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(cell), Cell())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -964,7 +964,7 @@ method functionObject(from: Ref, to: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(Holder_unique(from), write)
   requires isSubtype(typeOf(to), Holder())
   requires acc(Holder_unique(to), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires (unfolding acc(Holder_unique(from), write) in
       (unfolding acc(Cell_unique(from.cell), write) in
         intFromRef(from.cell.bf_n) == 4))
@@ -1519,7 +1519,7 @@ method keptByFunctionObject(par_cell: Ref, par_holder: Ref, keep: Ref)
   requires acc(Cell_unique(par_cell), write)
   requires isSubtype(typeOf(par_holder), Holder())
   requires acc(Holder_unique(par_holder), write)
-  requires isSubtype(typeOf(keep), functionType())
+  requires isSubtype(typeOf(keep), functionType(2))
   ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret), unitType())
 

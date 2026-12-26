@@ -1179,7 +1179,7 @@ function trusted(c: Ref): Ref
 method staleAfterCall(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(c), Cell())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

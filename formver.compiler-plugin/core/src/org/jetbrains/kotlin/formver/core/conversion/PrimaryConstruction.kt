@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.formver.uniqueness.plugin.librarySuperclassMayUseThis
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.core.names.embedMemberPropertyName
@@ -140,6 +141,8 @@ internal class Construction(
     private val receiver = target.variable
     private val type = receiver.type.pretype as ClassTypeEmbedding
     private val actions = mutableListOf<ExpEmbedding>()
+    private lateinit var constructed: FirClassSymbol<*>
+    private val shared by lazy { constructed.librarySuperclassMayUseThis(program.session) }
     val parts = mutableSetOf<FirDeclaration>()
 
     /**
@@ -161,6 +164,18 @@ internal class Construction(
             actions.add(Declare(variable, value, targetOwned = context(program.checkerContext) { parameter.isUnique() }))
             arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
         }
+    }
+
+    /** The call of the superclass constructor [parent] of a library class, which may keep its [arguments]. */
+    private fun StmtConversionContext.callLibrarySuperclass(parent: FirConstructorSymbol, arguments: List<ExpEmbedding>): ExpEmbedding {
+        val effect = parent.superclassCallEffect(constructed, session)
+        val mayThrowHere = mayThrow() && !(effect.keepsSharedState && parent.isExceptionFreeSuperclassConstructor(session))
+        return Invocation(
+            InvocationTarget.Unmodelled(effect, mayWrite = !effect.keepsSharedState),
+            arguments.map { InvocationOperand(it, OperandMode.MayKeep) },
+            buildType { unit() },
+            exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, parent).takeIf { mayThrowHere },
+        )
     }
     private fun MethodConverter.statementContext() = StmtConverter(this, exceptionEscape = escape,
         activeCatchLabels = anonymousSuperCall?.creator?.activeCatchLabels.orEmpty())
@@ -216,10 +231,12 @@ internal class Construction(
             val defaultConverter = MethodConverter(program, signature,
                 InlineParameterResolver(parentArguments, null, target), program.scopeIndexProducer.getFresh(),
                 OwnershipFrame.root(program.uniquenessAnalysisOf(parent), emptyList()),
-                captures = capturesOf(parent), constructionReceiver = receiver)
+                captures = capturesOf(parent), constructionReceiver = receiver, constructionShared = shared)
             val defaultContext = if (anonymousSuperCall == null) defaultConverter.statementCtxt() else defaultConverter.statementContext()
             val value = program.freshAnonVar(program.embedType(parameter.resolvedReturnType))
-            val converted = parameter.fir.defaultValue?.let { defaultContext.convertExpecting(it, parameter.resolvedReturnType) }
+            val converted = parameter.fir.defaultValue?.let { default ->
+                defaultContext.withOldState(OldState.Current) { convertExpecting(default, parameter.resolvedReturnType) }
+            }
                 ?: context.omittedArgument(delegation, parameter, value.type)
             actions.add(Declare(value, converted,
                 targetOwned = context(program.checkerContext) { parameter.isUnique() }))
@@ -236,7 +253,7 @@ internal class Construction(
         val resolver = InlineParameterResolver(arguments + (SubstitutedArgument.DispatchThis to receiver), null, bodyTarget)
         val context = MethodConverter(program, signature, resolver, program.scopeIndexProducer.getFresh(),
             OwnershipFrame.root(program.uniquenessAnalysisOf(symbol), emptyList()), captures = capturesOf(declaring),
-            constructionReceiver = receiver, constructionPhases = phases, constructionBoundary = boundary).statementContext()
+            constructionReceiver = receiver, constructionShared = shared, constructionPhases = phases, constructionBoundary = boundary).statementContext()
         if (delegated) symbol.fir.constructorSpecification(program.session)?.let { specification ->
             val requirements = MethodConverter(program, signature, resolver, program.scopeIndexProducer.getFresh(),
                 OwnershipFrame.specification(symbol, program.specificationAnalysis(specification), emptyList()), captures = capturesOf(declaring),
@@ -258,7 +275,7 @@ internal class Construction(
                 })
             }
             return MethodConverter(program, signature, resolver, program.scopeIndexProducer.getFresh(), frame,
-                captures = capturesOf(declaring), constructionReceiver = receiver, constructionPhases = phases,
+                captures = capturesOf(declaring), constructionReceiver = receiver, constructionShared = shared, constructionPhases = phases,
                 constructionBoundary = boundary).statementContext()
         }
         val delegation = symbol.fir.delegatedConstructor
@@ -267,7 +284,10 @@ internal class Construction(
             val passed = program.executionAudit.body(symbol, delegation) { superArguments(context, delegation, parent) }
             val optedOut = declaring is FirAnonymousObjectSymbol && parent.neverVerify(program.session)
             if (parent.origin == FirDeclarationOrigin.Source && !optedOut) initialize(parent, passed, delegated = true)
-            else addAll(with(program) { unconvertedFieldTypes(parent, receiver) })
+            else {
+                if (!optedOut) actions.add(context.callLibrarySuperclass(parent, passed.values.toList()).withPosition(delegation.source))
+                addAll(with(program) { unconvertedFieldTypes(parent, receiver) })
+            }
         }
         val delegatesWithinClass = parent?.constructedClass == declaring
         if (!delegatesWithinClass) program.executionAudit.initialization(declaring, declaring.fir.declarations.flatMap { it.initializationCode }) {
@@ -329,6 +349,7 @@ internal class Construction(
         owner: FirClassSymbol<*>, constructor: FirConstructorSymbol,
         exact: Boolean = anonymousSuperCall != null || owner !is FirRegularClassSymbol || !owner.isSealed,
     ): List<ExpEmbedding> {
+        constructed = owner
         capturesOf(owner)
         val arguments: Map<SubstitutedArgument, ExpEmbedding> = if (anonymousSuperCall != null) {
             superArguments(anonymousSuperCall.creator, anonymousSuperCall.delegation, constructor)

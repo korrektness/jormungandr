@@ -1,6 +1,6 @@
 /non-local-returns.kt: info: Generated Viper text for simpleReturn:
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -26,7 +26,7 @@ method simpleReturn() returns (v_ret_0: Ref)
 
 /non-local-returns.kt: info: Generated Viper text for returnAtInline:
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -84,18 +84,18 @@ method doubleInvoke() returns (v_ret_0: Ref)
 }
 
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
 /non-local-returns.kt: info: Generated Viper text for nested:
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
 method invoke2(f: Ref) returns (ret_5: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_5), intType())
 
 

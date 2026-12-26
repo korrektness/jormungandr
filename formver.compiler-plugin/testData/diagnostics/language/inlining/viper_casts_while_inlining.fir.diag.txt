@@ -1,0 +1,1 @@
+/viper_casts_while_inlining.kt: warning: Unsupported construct: `===` on operands that may both hold a boxed value class [KOTLIN_CONSTRUCT]

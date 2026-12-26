@@ -128,16 +128,16 @@ fun <!VIPER_TEXT!>identityKeepsOwnership<!>() {
     verify(a.n == 0)
 }
 
-fun <!VERIFICATION_SKIPPED!>conditionalValueEquality<!>(c: Boolean, o: Any) {
+fun <!VIPER_TEXT!>conditionalValueEquality<!>(c: Boolean, o: Any) {
     val a: @Unique Keeper = Keeper()
     val b: @Unique Keeper = Keeper()
-    val r = <!UNSUPPORTED_FEATURE!>(if (c) a else b) == o<!>
+    val r = (if (c) a else b) == o
 }
 
-fun <!VERIFICATION_SKIPPED!>whenSubjectValueEquality<!>(o: Any) {
+fun <!VIPER_TEXT!>whenSubjectValueEquality<!>(o: Any) {
     val a: @Unique Keeper = Keeper()
     when (a) {
-        <!UNSUPPORTED_FEATURE!>o<!> -> {}
+        o -> {}
         else -> {}
     }
 }

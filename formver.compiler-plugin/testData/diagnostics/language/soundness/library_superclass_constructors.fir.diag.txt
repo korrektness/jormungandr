@@ -1,0 +1,3 @@
+/library_superclass_constructors.kt: warning: VERIFICATION_SKIPPED
+
+/library_superclass_constructors.kt: error: SHARED_CONSTRUCTION_MISMATCH

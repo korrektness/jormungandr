@@ -748,6 +748,22 @@ method aliasWrite(b: Ref, c: Ref, x: Ref) returns (v_ret_0: Ref)
     nullValue()])
   assert 0 >= 0
   assert 0 < referenceArraySize(buffer(c))
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      { buffer(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Box()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_n, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 1) &&
+      (let anon_5_0 ==
+        (buffer(sharedObject)) in
+        referenceArraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (buffer(sharedObject)) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(buffer(sharedObject)) == sharedObject)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     buffer(c), els(sharedRoot().sharedHeldArrayElements, buffer(c))[0 := x])
   label lbl_ret_0
@@ -850,6 +866,22 @@ method knownAliasWrite(b: Ref, c: Ref, x: Ref) returns (v_ret_0: Ref)
     nullValue()])
   assert 0 >= 0
   assert 0 < referenceArraySize(buffer(c))
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      { buffer(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Box()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_n, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 1) &&
+      (let anon_5_0 ==
+        (buffer(sharedObject)) in
+        referenceArraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (buffer(sharedObject)) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(buffer(sharedObject)) == sharedObject)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     buffer(c), els(sharedRoot().sharedHeldArrayElements, buffer(c))[0 := x])
   label lbl_ret_0
@@ -870,6 +902,99 @@ method knownAliasWrite(b: Ref, c: Ref, x: Ref) returns (v_ret_0: Ref)
         !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
         nullValue())))) &&
       Holder_holder(buffer(sharedObject)) == sharedObject)
+}
+
+/held_arrays.kt: info: Generated Viper text for knownAliasByteWrite:
+field contents: Seq[Int]
+
+field sharedHeldByteArrayElements: ElementMap
+
+field shared_published: Published
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bytes())
+  ensures isSubtype(typeOf(result), ByteArray())
+
+
+method knownAliasByteWrite(b: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedHeldByteArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { data(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Bytes()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (data(sharedObject)) in
+        arraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (data(sharedObject)) in
+        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
+        byteType())) ==
+        (let anon_builtin ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))) &&
+      Holder_holder(data(sharedObject)) == sharedObject)
+  requires inn(sharedRoot().shared_published, b)
+  requires inn(sharedRoot().shared_published, c)
+  requires isSubtype(typeOf(b), Bytes())
+  requires isSubtype(typeOf(c), Bytes())
+  requires b == c
+  ensures acc(sharedRoot().sharedHeldByteArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { data(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Bytes()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (data(sharedObject)) in
+        arraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (data(sharedObject)) in
+        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
+        byteType())) ==
+        (let anon_builtin ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))) &&
+      Holder_holder(data(sharedObject)) == sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 < arraySize(data(b))
+  sharedRoot().sharedHeldByteArrayElements := updE(sharedRoot().sharedHeldByteArrayElements,
+    data(b), els(sharedRoot().sharedHeldByteArrayElements, data(b))[0 :=
+    byteToRef(1)])
+  assert 0 >= 0
+  assert 0 < arraySize(data(c))
+  sharedRoot().sharedHeldByteArrayElements := updE(sharedRoot().sharedHeldByteArrayElements,
+    data(c), els(sharedRoot().sharedHeldByteArrayElements, data(c))[0 :=
+    byteToRef(0)])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { data(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Bytes()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (data(sharedObject)) in
+        arraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (data(sharedObject)) in
+        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
+        byteType())) ==
+        (let anon_builtin ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))) &&
+      Holder_holder(data(sharedObject)) == sharedObject)
 }
 
 /held_arrays.kt: info: Generated Viper text for inspect:

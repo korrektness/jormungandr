@@ -5,7 +5,7 @@ function size(this: Ref): Ref
 
 
 method not(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
@@ -31,7 +31,7 @@ method simple_return() returns (v_ret_0: Ref)
 
 /inline_returns.kt: info: Generated Viper text for unnamed_return:
 method not(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
@@ -79,7 +79,7 @@ method named_local_return() returns (v_ret_0: Ref)
 }
 
 method not(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
@@ -106,7 +106,7 @@ method named_nonlocal_return() returns (v_ret_0: Ref)
 }
 
 method not(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
@@ -147,7 +147,7 @@ method double_nonlocal_return() returns (v_ret_0: Ref)
 }
 
 method not(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
@@ -186,10 +186,10 @@ method named_double_nonlocal_return() returns (v_ret_0: Ref)
 }
 
 method not(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
 method step(f: Ref) returns (ret_6: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_6), unitType())

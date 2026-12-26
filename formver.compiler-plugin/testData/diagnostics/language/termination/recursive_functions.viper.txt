@@ -465,6 +465,7 @@ method callsInlined(n: Ref) returns (v_ret_0: Ref)
   var v_ret_3: Ref
   var anon: Ref
   anon := plusInts(n, intToRef(5))
+  assert intFromRef(anon) >= 0
   if (intFromRef(anon) == 0) {
     v_ret_3 := intToRef(0)
   } else {

@@ -1824,3 +1824,114 @@ method genericPropertyNullableValue(box: Ref, ref: Ref)
 method get(v_this: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(v_this), AtomicReference())
   ensures isSubtype(typeOf(ret_3), nullable(stringType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for earlyCallbackThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method earlyCallbackThrows(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var k: Ref
+  var ran: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var v_ret_3: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var e: Ref
+  var anon_9: Ref
+  k := get(ref)
+  ran := boolToRef(false)
+  anon_1 := k
+  if (isSubtype(typeOf(anon_1), functionType(1))) {
+    inhale isSubtype(typeOf(anon_1), functionType(1))
+    anon_2 := anon_1
+  } else {
+    var anon_4: Ref
+    if (boolFromRef(anon_4)) {
+      goto catch
+    }
+    inhale false
+  }
+  ran := boolToRef(true)
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_3 := v_ret_3
+  if (boolFromRef(anon_6)) {
+    var anon_7: Ref
+    var anon_8: Ref
+    if (boolFromRef(anon_8)) {
+      goto catch
+    }
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_5), intType())
+  anon_0 := anon_5
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  goto tryExit
+  label tryExit
+  if (!boolFromRef(ran)) {
+    anon_9 := boolToRef(true)
+  } else {
+    anon_9 := notBool(boolToRef(k == nullValue()))}
+  assert boolFromRef(anon_9)
+  assert boolFromRef(ran)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(functionType(1)))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for callbackAfterReceiverIsChecked:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callbackAfterReceiverIsChecked(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var k: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  k := get(ref)
+  anon_1 := intToRef(3)
+  anon_0 := k
+  if (isSubtype(typeOf(anon_0), functionType(1))) {
+    inhale isSubtype(typeOf(anon_0), functionType(1))
+  } else {
+    inhale false}
+  inhale isSubtype(typeOf(anon_2), intType())
+  assert !(k == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(functionType(1)))

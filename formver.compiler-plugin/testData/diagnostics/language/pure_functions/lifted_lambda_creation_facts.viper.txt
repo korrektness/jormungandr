@@ -4126,7 +4126,7 @@ method refines_f_invoke(this: Ref) returns (ret_4: Ref)
 /lifted_lambda_creation_facts.kt: info: Generated Viper text for conditionalContexts:
 method conditionalContexts(step: Ref, make: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(step), intType())
-  requires isSubtype(typeOf(make), functionType())
+  requires isSubtype(typeOf(make), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -4189,7 +4189,7 @@ method Lambda0_c_GrowingCounter_upcast(this: Ref)
 
 method conditionalContexts(step: Ref, make: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(step), intType())
-  requires isSubtype(typeOf(make), functionType())
+  requires isSubtype(typeOf(make), functionType(0))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -4337,7 +4337,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_9: Ref)
 
 method conditionalContexts(step: Ref, make: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(step), intType())
-  requires isSubtype(typeOf(make), functionType())
+  requires isSubtype(typeOf(make), functionType(0))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 

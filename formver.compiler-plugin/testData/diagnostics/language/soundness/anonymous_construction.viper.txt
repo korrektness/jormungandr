@@ -813,7 +813,7 @@ method invoke() returns (v_ret_0: Ref)
 /anonymous_construction.kt: info: Generated Viper text for useAbstractFunctionInitializer:
 function action(this: Ref): Ref
   requires isSubtype(typeOf(this), AbstractFunctionBase())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 method abstractFunctionInitializer() returns (ret_1: Ref)

@@ -541,7 +541,7 @@ method fillOwnedBuilder(s: Ref) returns (v_ret_0: Ref)
 /stdlib_hof_invariants.kt: info: Generated Viper text for myEach:
 method myEach(s: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
@@ -550,7 +550,7 @@ method myEach(s: Ref, f: Ref) returns (v_ret_0: Ref)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(s), stringType())
-    invariant isSubtype(typeOf(f), functionType())
+    invariant isSubtype(typeOf(f), functionType(1))
     invariant intFromRef(i) >= 0
   anon_1 := ltInts(i, stringLength(s))
   if (boolFromRef(anon_1)) {
@@ -565,7 +565,7 @@ method myEach(s: Ref, f: Ref) returns (v_ret_0: Ref)
   label break
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(s), stringType())
-  assert isSubtype(typeOf(f), functionType())
+  assert isSubtype(typeOf(f), functionType(1))
   assert intFromRef(i) >= 0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -583,7 +583,7 @@ method con() returns (ret_1: Ref)
 
 method myEach(s: Ref, f: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 

@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
+import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.specifiedLambda
 
 /** The initializer code of a declaration. */
@@ -52,7 +53,7 @@ class InitializerCode(
     }
 }
 
-fun FirProperty.initializerCode(): InitializerCode = InitializerCode(emptyList(), listOfNotNull(initializer, delegate))
+fun FirProperty.initializerCode(): InitializerCode = InitializerCode(emptyList(), listOfNotNull(initializer, unconvertedInitializer))
 
 /** The initializer and constructor code of this class, whose class program converts the constructors in [converted] and [entries]. */
 @OptIn(DirectDeclarationsAccess::class)
@@ -66,7 +67,7 @@ fun FirRegularClass.initializerCode(
     }
     val (inProgram, outside) = constructors.partition { it.symbol in converted }
     val (entriesInProgram, entriesOutside) = declarations.filterIsInstance<FirEnumEntry>().partition { it.symbol in entries }
-    val uncovered: List<FirElement> = properties.mapNotNull { it.delegate } + outside +
+    val uncovered: List<FirElement> = properties.mapNotNull { it.unconvertedInitializer } + outside +
         inProgram.flatMap { constructor -> constructor.valueParameters.mapNotNull { it.defaultValue } } +
         entriesOutside.mapNotNull { it.initializer }
     return if (converted.isEmpty()) InitializerCode(emptyList(), initializers + uncovered)
@@ -83,7 +84,7 @@ data class InitializerCallback(val function: FirAnonymousFunction?, val sam: Fir
         literal.rejectDelegatedCaptures(captured)
         val restricted = context(converter.checkerContext) { captured.firstOrNull { it.isUnique() || it.isBorrowed() } }
         if (restricted != null) throw UnsupportedFeatureException(
-            literal.source, "an initializer callback capturing owned or borrowed '${restricted.name}'",
+            literal.source, "a callback capturing owned or borrowed '${restricted.name}'",
         )
         return literal
     }

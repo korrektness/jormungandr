@@ -51,7 +51,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     fun <!VIPER_TEXT!>verifies<!>(a: @Unique Cell, b: @Unique Cell) { preconditions { b.n == 4 }; first(a); verify(b.n == 4) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>conditional<!>(c: Boolean, a: @Unique Cell, b: @Unique Cell) { val r = first(if (c) a else b); r.n = 5; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowed<!>(a: @Borrowed Cell) <!EXIT_UNIQUENESS_INCONSISTENCY!>{ first(<!LOCALITY_MISMATCH!>a<!>) }<!>
-    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>moved<!>(a: @Unique Cell, h: @Unique Holder) { val r = first(a, run { h.cell = a; Cell(0) }); r.n = 5; verify(<!UNSUPPORTED_OWNERSHIP!>h.cell.n<!> == 4) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>moved<!>(a: @Unique Cell, h: @Unique Holder) { val r = <!UNSUPPORTED_OWNERSHIP!>first(a, run { h.cell = a; Cell(0) })<!>; r.n = 5; verify(h.cell.n == 4) }
     fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Cell>) { val x = <!OPAQUE_CALL!>ref.get()<!>; var thrown = false; try { first(x) } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>kept<!>(a: @Unique Cell) { val r = first(a); r.n = 5; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
 }

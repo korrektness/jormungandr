@@ -317,14 +317,14 @@ method ownConditionKept(x: Ref) returns (v_ret_0: Ref)
 
 /exception_free_by_default.kt: info: Generated Viper text for invokes:
 function throws_invokes(f: Ref, x: Ref): Bool
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
 {
   false
 }
 
 method invokes(f: Ref, x: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
@@ -929,6 +929,7 @@ method con() returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_10: Ref
+  var anon_11: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == InvalidLibraryCapacity()
   if (boolFromRef(anon_10)) {
@@ -937,6 +938,11 @@ method con() returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := checkedCapacity(intToRef(-1))
+  if (boolFromRef(anon_11)) {
+    var anon_12: Ref
+    assert old(throws_con())
+    inhale false
+  }
   fold acc(AbstractCollection_unique(v_ret_0), write)
   fold acc(AbstractList_unique(v_ret_0), write)
   fold acc(ArrayList_unique(v_ret_0), write)
@@ -1173,6 +1179,7 @@ method con(x: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_10: Ref
+  var anon_11: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ThrowingLibraryCapacity()
   if (boolFromRef(anon_10)) {
@@ -1181,6 +1188,11 @@ method con(x: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := throwing(x)
+  if (boolFromRef(anon_11)) {
+    var anon_12: Ref
+    assert old(throws_con(x))
+    inhale false
+  }
   fold acc(AbstractCollection_unique(v_ret_0), write)
   fold acc(AbstractList_unique(v_ret_0), write)
   fold acc(ArrayList_unique(v_ret_0), write)
@@ -1196,6 +1208,92 @@ method public_g_size(this: Ref) returns (ret_6: Ref)
 method throwing(x: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_2), intType())
+
+
+/exception_free_by_default.kt: info: Generated Viper text for LibraryMessage:
+function throws_con(m: Ref): Bool
+  requires isSubtype(typeOf(m), stringType())
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(m: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(m), stringType())
+  ensures isSubtype(typeOf(v_ret_2), LibraryMessage())
+  ensures isSubtype(typeOf(v_ret_2), LibraryMessage()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  var anon: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == LibraryMessage()
+  anon := m
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(LibraryMessage_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(LibraryMessage_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for LibraryCause:
+function throws_con(e: Ref): Bool
+  requires isSubtype(typeOf(e), Throwable())
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(e: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(e), Throwable())
+  ensures isSubtype(typeOf(v_ret_2), LibraryCause())
+  ensures isSubtype(typeOf(v_ret_2), LibraryCause()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == LibraryCause()
+  anon_0 := e
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_con(e))
+    inhale false
+  }
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(LibraryCause_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(LibraryCause_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
 /exception_free_by_default.kt: info: Generated Viper text for Named:

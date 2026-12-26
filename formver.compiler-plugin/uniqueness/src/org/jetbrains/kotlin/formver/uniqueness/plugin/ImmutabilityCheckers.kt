@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.formver.common.Immutability
 import org.jetbrains.kotlin.formver.locality.plugin.locality
+import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
 import org.jetbrains.kotlin.formver.type.plugin.AssignmentTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
 import org.jetbrains.kotlin.formver.type.plugin.CallTypeFactChecker
@@ -103,7 +104,7 @@ object ImmutableDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKin
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (declaration.source?.kind is KtFakeSourceElementKind) return
-        val unseenValue = (declaration as? FirProperty)?.delegate != null ||
+        val unseenValue = (declaration as? FirProperty)?.unconvertedInitializer != null ||
                 (declaration.symbol as? FirValueParameterSymbol)?.containingDeclarationSymbol is FirAnonymousFunctionSymbol
         for (typeRef in listOfNotNull(declaration.returnTypeRef, declaration.receiverParameter?.typeRef)) {
             val source = typeRef.source?.takeUnless { it.kind is KtFakeSourceElementKind } ?: continue

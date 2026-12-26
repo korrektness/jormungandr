@@ -1,0 +1,67 @@
+/owned_queries.kt: error: INVALID_OBSERVER
+
+/owned_queries.kt: warning: UNSUPPORTED_FEATURE
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: error: INVALID_OBSERVER
+
+/owned_queries.kt: warning: UNSUPPORTED_FEATURE
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: INVALID_MOVED_ACCESS
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: INVALID_MOVED_ACCESS
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: LOCALITY_MISMATCH
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: INVALID_MOVED_ACCESS
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: INVALID_MOVED_ACCESS
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: INVALID_MOVED_ACCESS
+
+/owned_queries.kt: warning: OPAQUE_CALL
+
+/owned_queries.kt: warning: VERIFICATION_SKIPPED
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: error: INVALID_MOVED_ACCESS
+
+/owned_queries.kt: warning: OPAQUE_CALL
+
+/owned_queries.kt: warning: OPAQUE_CALL
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/owned_queries.kt: warning: UNCHECKED_LIBRARY_CALL

@@ -619,7 +619,7 @@ method singletonListModel(element: Ref) returns (ret_2: Ref)
 /bounded_arithmetic.kt: info: Generated Viper text for applied:
 method applied(x: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -632,7 +632,7 @@ method applied(x: Ref, f: Ref) returns (v_ret_0: Ref)
 /bounded_arithmetic.kt: info: Generated Viper text for inlined:
 method applied(x: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(x), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -716,6 +716,14 @@ method defaulted(x: Ref, y: Ref) returns (v_ret_0: Ref)
   v_ret_0 := y
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+defaulted.default.y:
+method Default_y(x: Ref, par_y: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
 /bounded_arithmetic.kt: info: Generated Viper text for callDefaulted:

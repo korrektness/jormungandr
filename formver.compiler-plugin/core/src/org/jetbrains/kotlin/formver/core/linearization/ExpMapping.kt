@@ -31,6 +31,7 @@ internal fun Exp.mapSubExps(transform: (Exp) -> Exp): Exp {
         is Exp.SeqLength, is Exp.SeqTake, is Exp.SeqDrop, is Exp.SeqIndex, is Exp.SeqUpdate -> mapSequenceOperands(transform)
         is Exp.Old -> copy(exp = transform(exp))
         is Exp.LabelledOld -> copy(exp = transform(exp))
+        is Exp.Asserting -> copy(condition = transform(condition), body = transform(body))
         is Exp.PredicateAccess -> copy(formalArgs = formalArgs.mapped())
         is Exp.PermissionCheck -> copy(access = transform(access) as Exp.PredicateAccess)
         is Exp.Unfolding -> copy(predicateAccess = transform(predicateAccess) as Exp.PredicateAccess, body = transform(body))

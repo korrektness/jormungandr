@@ -573,7 +573,12 @@ method ArrayIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < intFromRef(this.count)) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < arraySize(this.data))) ==>
       ArrayIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -724,7 +729,12 @@ method ArrayIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(par_i), intType())) &&
       old(0 <= intFromRef(par_i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(par_i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(par_i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(par_i) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(par_i) < intFromRef(this.count)) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(par_i) < arraySize(this.data))) ==>
       ArrayIntList_f_get(this, par_i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, par_i))))
@@ -1103,7 +1113,12 @@ method ArrayIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < intFromRef(this.count)) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < arraySize(this.data))) ==>
       ArrayIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -2326,7 +2341,9 @@ method NodeIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(NodeIntList_f_size(this))) ==>
       NodeIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -2507,7 +2524,9 @@ method NodeIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(NodeIntList_f_size(this))) ==>
       NodeIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -2817,7 +2836,9 @@ method NodeIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(NodeIntList_f_size(this))) ==>
       NodeIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -3384,7 +3405,12 @@ method ArrayIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < intFromRef(this.bf_count)) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < arraySize(this.bf_data))) ==>
       ArrayIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -3708,7 +3734,9 @@ method NodeIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(NodeIntList_f_size(this))) ==>
       NodeIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -3982,7 +4010,12 @@ method ArrayIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < intFromRef(this.bf_count)) &&
+      (unfolding acc(ArrayIntList_unique(this), wildcard) in
+        intFromRef(i) < arraySize(this.bf_data))) ==>
       ArrayIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -4347,7 +4380,9 @@ method NodeIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(NodeIntList_f_size(this))) ==>
       NodeIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -5326,7 +5361,9 @@ method BrokenIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(BrokenIntList_f_size(this))) ==>
       BrokenIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -5438,7 +5475,9 @@ method BrokenIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(BrokenIntList_f_size(this))) ==>
       BrokenIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))
@@ -5642,7 +5681,9 @@ method BrokenIntList_c_IntList_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_IntList_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_IntList_f_size(this)))) &&
+      (0 <= intFromRef(i) &&
+      intFromRef(i) < intFromRef(BrokenIntList_f_size(this))) ==>
       BrokenIntList_f_get(this, i) ==
       old((unfolding acc(c_IntList_unique(this), wildcard) in
         c_IntList_f_get(this, i))))

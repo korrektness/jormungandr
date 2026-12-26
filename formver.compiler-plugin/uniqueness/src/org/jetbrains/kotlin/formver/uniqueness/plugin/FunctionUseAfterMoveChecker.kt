@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
+import org.jetbrains.kotlin.formver.locality.plugin.keyKeptBeforeDefault
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -74,17 +75,31 @@ private fun FirElement.qualifiedAccesses(): List<FirQualifiedAccessExpression> =
     })
 }
 
+/** Operands of [node], in the order in which they run, of which a call that runs before the next one may keep each of [kept]. */
+private data class InterleavedOperands(val node: CFGNode<*>, val operands: List<FirExpression>, val kept: List<FirExpression>)
+
+context(context: CheckerContext)
+private fun CFGNode<*>.interleavedOperands(): InterleavedOperands? = when (this) {
+    is StringConcatenationCallNode -> InterleavedOperands(this, fir.argumentList.arguments, fir.implicitlyKeptOperands())
+    is FunctionCallEnterNode -> firAsFunctionCallOrNull?.keyKeptBeforeDefault()?.let { (key, default) ->
+        InterleavedOperands(this, listOf(key, default), listOfNotNull(key.takeIf { it.wholeInferredLocal() == null }))
+    }
+    else -> null
+}
+
 /**
- * The accesses in a part of a string template to a path that the `toString` of an earlier part may keep. That call may
- * run before the later part, while the flow graph moves the path only after the last part.
+ * The accesses in a part of a string template to a path that the `toString` of an earlier part may keep, and those in the
+ * function that `getOrPut` runs for a missing value to a path of the key. That call may run before the access, while the
+ * flow graph moves the path only after the last operand.
  */
 context(context: CheckerContext)
 private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessStateFlows>): List<EarlyAccess> {
     val readOnly = ReadOnlyContext.of(this, context)
     val nodes = uniquenessAnalysisTargetNodes.filterNot { it.isDead }.toList()
-    return nodes.filterIsInstance<StringConcatenationCallNode>().filterNot { it.fir in readOnly }.flatMap { node ->
-        val kept = node.fir.implicitlyKeptOperands()
-        val parts = node.fir.argumentList.arguments
+    return nodes.filterNot { it.fir in readOnly }.mapNotNull { it.interleavedOperands() }.flatMap { interleaved ->
+        val node = interleaved.node
+        val kept = interleaved.kept
+        val parts = interleaved.operands
         parts.withIndex().filter { (_, part) -> kept.any { it === part } }.flatMap { (index, part) ->
             val inPart = part.qualifiedAccesses().toSet<FirElement>()
             val state = flows.value.readInputUniquenessStateOf(nodes.firstOrNull { it.fir in inPart } ?: node)

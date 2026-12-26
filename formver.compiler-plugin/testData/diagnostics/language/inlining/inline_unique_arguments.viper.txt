@@ -175,7 +175,7 @@ field x: Ref
 method borrowThen(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -309,7 +309,7 @@ field x: Ref
 method giveInner(h: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(h), Holder())
   requires acc(Holder_unique(h), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -327,7 +327,7 @@ field x: Ref
 method give(c: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -552,8 +552,8 @@ method pathToConsumed(h: Ref) returns (v_ret_0: Ref)
   anon_1 := h.inner
   unfold acc(Counter_unique(h.inner), write)
   anon_1.x := intToRef(4)
-  fold acc(Counter_unique(h.inner), write)
   anon_0 := h.inner
+  fold acc(Counter_unique(h.inner), write)
   unfold acc(Counter_unique(anon_0), write)
   v_ret_2 := anon_0.x
   fold acc(Counter_unique(anon_0), write)
@@ -885,9 +885,9 @@ method subtypeToBorrowed(h: Ref) returns (v_ret_0: Ref)
   anon_2 := h.inner
   unfold acc(Tagged_unique(h.inner), write)
   anon_2.tag := intToRef(1)
-  fold acc(Tagged_unique(h.inner), write)
   anon_0 := h.inner
   anon_1 := intToRef(5)
+  fold acc(Tagged_unique(h.inner), write)
   unfold acc(Tagged_unique(anon_0), write)
   inhale isSubtype(typeOf(anon_0), Counter())
   unfold acc(Counter_unique(anon_0), write)
@@ -958,7 +958,7 @@ method annotatedLambdaParameter(h: Ref) returns (v_ret_0: Ref)
 method giveInner(h: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(h), Holder())
   requires acc(Holder_unique(h), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -996,7 +996,7 @@ method annotatedBorrowedLambdaParameter(c: Ref) returns (v_ret_0: Ref)
 method give(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -1018,7 +1018,7 @@ method giveInner(h: Ref, f: Ref) returns (ret_1: Ref)
   requires acc(sharedRoot().shared_x, write)
   requires isSubtype(typeOf(h), Holder())
   requires acc(Holder_unique(h), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures acc(sharedRoot().shared_x, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -1061,7 +1061,7 @@ field inner: Ref
 method borrowThen(c: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -1100,9 +1100,12 @@ method returnInlineResult(c: Ref) returns (v_ret_0: Ref)
 {
   var v_ret_4: Ref
   var anon_0: Ref
+  var anon_1: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := boundedplusIntInt(anon_0, intToRef(1))
+  assert intFromRef(anon_0) < 2147483647
+  anon_1 := c.x
+  c.x := boundedplusIntInt(anon_1, intToRef(1))
   fold acc(Counter_unique(c), write)
   v_ret_4 := c
   goto lbl_ret_4
@@ -1314,8 +1317,9 @@ method plainResultIntoPathField(h: Ref) returns (v_ret_0: Ref)
   unfold acc(Holder_unique(h), write)
   anon_2 := h.inner
   anon_0 := intToRef(2)
-  v_ret_2 := boundedplusIntInt(anon_0, intToRef(1))
   fold acc(Holder_unique(h), write)
+  assert intFromRef(anon_0) < 2147483647
+  v_ret_2 := boundedplusIntInt(anon_0, intToRef(1))
   goto lbl_ret_2
   label lbl_ret_2
   anon_3 := v_ret_2
@@ -1323,9 +1327,10 @@ method plainResultIntoPathField(h: Ref) returns (v_ret_0: Ref)
   unfold acc(Counter_unique(h.inner), write)
   anon_2.x := anon_3
   anon_1 := intToRef(1)
-  v_ret_4 := boundedplusIntInt(anon_1, intToRef(1))
   fold acc(Counter_unique(h.inner), write)
   fold acc(Holder_unique(h), write)
+  assert intFromRef(anon_1) < 2147483647
+  v_ret_4 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_4
   label lbl_ret_4
   anon_4 := v_ret_4

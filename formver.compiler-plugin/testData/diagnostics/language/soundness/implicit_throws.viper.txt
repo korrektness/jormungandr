@@ -454,13 +454,13 @@ method g_message(this: Ref) returns (ret_3: Ref)
 
 method require(value: Ref, lazyMessage: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(value), boolType())
-  requires isSubtype(typeOf(lazyMessage), functionType())
+  requires isSubtype(typeOf(lazyMessage), functionType(0))
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures true ==> boolFromRef(value)
 
 
 method requireMessageCatch(par_message: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_message), functionType())
+  requires isSubtype(typeOf(par_message), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 2
 {
@@ -498,13 +498,13 @@ method cause(this: Ref) returns (ret_4: Ref)
 
 method check(value: Ref, lazyMessage: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(value), boolType())
-  requires isSubtype(typeOf(lazyMessage), functionType())
+  requires isSubtype(typeOf(lazyMessage), functionType(0))
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures true ==> boolFromRef(value)
 
 
 method checkMessageCatch(par_message: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_message), functionType())
+  requires isSubtype(typeOf(par_message), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 2
 {
@@ -557,7 +557,7 @@ method g_message(this: Ref) returns (ret_3: Ref)
 
 method require(value: Ref, lazyMessage: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(value), boolType())
-  requires isSubtype(typeOf(lazyMessage), functionType())
+  requires isSubtype(typeOf(lazyMessage), functionType(0))
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures true ==> boolFromRef(value)
 
@@ -565,7 +565,7 @@ method require(value: Ref, lazyMessage: Ref) returns (ret_2: Ref)
 method requireMessagePasses(a: Ref, par_message: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), intType())
-  requires isSubtype(typeOf(par_message), functionType())
+  requires isSubtype(typeOf(par_message), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 1 || intFromRef(v_ret_0) == 2
 {
@@ -609,14 +609,14 @@ method cause(this: Ref) returns (ret_4: Ref)
 
 method check(value: Ref, lazyMessage: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(value), boolType())
-  requires isSubtype(typeOf(lazyMessage), functionType())
+  requires isSubtype(typeOf(lazyMessage), functionType(0))
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures true ==> boolFromRef(value)
 
 
 method checkMessagePasses(a: Ref, par_message: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), intType())
-  requires isSubtype(typeOf(par_message), functionType())
+  requires isSubtype(typeOf(par_message), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 1 || intFromRef(v_ret_0) == 2
 {

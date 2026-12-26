@@ -552,9 +552,9 @@ function checkedType(castValue: Ref, castTarget: rt): Ref
 
 function transitiveInterfaceCast(x: Ref): Ref
   requires isSubtype(typeOf(x), FirstCastBound())
-  ensures isSubtype(typeOf(result), boolType())
+  ensures isSubtype(typeOf(result), FirstCastBound())
 {
-  boolToRef(checkedType(x, FirstCastBound()) == x)
+  checkedType(x, FirstCastBound())
 }
 
 /pure_casts.kt: info: Generated Viper text for wrongTransitiveInterfaceCast:
@@ -567,9 +567,9 @@ function checkedType(castValue: Ref, castTarget: rt): Ref
 
 function wrongTransitiveInterfaceCast(x: Ref): Ref
   requires isSubtype(typeOf(x), SecondCastBound())
-  ensures isSubtype(typeOf(result), boolType())
+  ensures isSubtype(typeOf(result), FirstCastBound())
 {
-  boolToRef(checkedType(x, FirstCastBound()) == x)
+  checkedType(x, FirstCastBound())
 }
 
 /pure_casts.kt: info: Generated Viper text for parameterizedCast:
@@ -2064,7 +2064,7 @@ field extra: Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -2087,7 +2087,7 @@ field extra: Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -2156,7 +2156,7 @@ method lexicalInlineView(b: Ref) returns (v_ret_0: Ref)
 }
 
 method run(block: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

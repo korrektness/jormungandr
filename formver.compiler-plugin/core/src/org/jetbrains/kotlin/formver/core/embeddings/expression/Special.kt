@@ -163,6 +163,21 @@ data class Assert(
     }
 }
 
+/** The check of [condition], a precondition clause of the inline function [declaration], where a call enters its body. */
+data class InlinePrecondition(val condition: ExpEmbedding, val declaration: FirBasedSymbol<*>) : PlainNode {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(condition)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitInlinePrecondition(this)
+}
+
+/** The point where an inline call enters its body, whose state each [Old] with this [label] reads. */
+data class InlineEntry(val label: SymbolicName) : PlainNode {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitInlineEntry(this)
+}
+
 /**
  * Asserts, where an exception may leave the function [declaration], the `throwsOnlyIf` condition [function] of its
  * parameters [args] in the function's entry state. [exceptionFree] is set when the condition is the default `false`

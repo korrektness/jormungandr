@@ -785,6 +785,25 @@ sealed interface Exp : WithSilverMetadata, IntoSilver<viper.silver.ast.Exp> {
         }
     }
 
+    /** The value of [body], where [condition] must hold. */
+    data class Asserting(
+        val condition: Exp,
+        val body: Exp,
+        override val pos: Position = Position.NoPosition,
+        override val info: Info = Info.NoInfo,
+    ) : Exp {
+        override val type = body.type
+        context(nameResolver: NameResolver)
+        override fun toSilver(): viper.silver.ast.Asserting =
+            viper.silver.ast.Asserting(condition.toSilver(), body.toSilver(), pos.toSilver(), info.toSilver(), silverNoTrafos)
+
+        context(nameResolver: NameResolver)
+        override fun registerNames() {
+            condition.registerNames()
+            body.registerNames()
+        }
+    }
+
     /** [exp] evaluated in the state at the label [label]. */
     data class LabelledOld(
         val exp: Exp,

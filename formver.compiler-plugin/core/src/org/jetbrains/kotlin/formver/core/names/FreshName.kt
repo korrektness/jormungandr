@@ -153,6 +153,7 @@ data class CatchLabelName(override val n: Int) : LabelName("catch")
 data class TryExitLabelName(override val n: Int) : LabelName("tryExit")
 data class ExhaustionLabelName(override val n: Int) : LabelName("exhaustion")
 data class CallStateLabelName(override val n: Int) : LabelName("call")
+data class InlineEntryLabelName(override val n: Int) : LabelName("inlined")
 
 
 data class DomainAssociatedFuncName(val name: String) : FreshName {

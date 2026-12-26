@@ -568,7 +568,7 @@ method letOnFreshList(flag: Ref) returns (v_ret_0: Ref)
     var anon_15: Ref
     var anon_16: Ref
     var anon_0: Ref
-    inhale isSubtype(typeOf(anon_16), functionType())
+    inhale isSubtype(typeOf(anon_16), functionType(1))
     inhale isSubtype(typeOf(anon_0), ListModel())
     inhale acc(ListModel_unique(anon_0), write)
     anon_15 := anon_0
@@ -583,7 +583,7 @@ method letOnFreshList(flag: Ref) returns (v_ret_0: Ref)
     var anon_19: Ref
     var anon_2: Ref
     anon_1 := anon_12
-    inhale isSubtype(typeOf(anon_19), functionType())
+    inhale isSubtype(typeOf(anon_19), functionType(1))
     inhale isSubtype(typeOf(anon_2), ListModel())
     inhale acc(ListModel_unique(anon_2), write)
     anon_18 := anon_2
@@ -1112,7 +1112,7 @@ method receiverRunsOnce() returns (v_ret_0: Ref)
     var anon_13: Ref
     var anon_14: Ref
     var anon_0: Ref
-    inhale isSubtype(typeOf(anon_14), functionType())
+    inhale isSubtype(typeOf(anon_14), functionType(1))
     inhale isSubtype(typeOf(anon_0), ListModel())
     inhale acc(ListModel_unique(anon_0), write)
     anon_13 := anon_0

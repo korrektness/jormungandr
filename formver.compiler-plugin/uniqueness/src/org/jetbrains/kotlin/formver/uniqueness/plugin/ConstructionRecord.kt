@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
 import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
 import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
+import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
 import org.jetbrains.kotlin.formver.readonly.plugin.isPreconditionsCall
 
 /**
@@ -91,8 +92,8 @@ enum class ConstructionPart {
     /** The arguments of `super(...)` and `this(...)`. */
     DELEGATION,
 
-    /** The expression after `by` of a property. */
-    PROPERTY_DELEGATE,
+    /** The expression after `by` of a property, and the initializer of an explicit backing field. */
+    UNCONVERTED_PROPERTY,
 
     /** Superinterface delegates, property initializers, the rest of the `init` blocks, and constructor bodies. */
     INITIALIZATION,
@@ -121,7 +122,7 @@ class ConstructionRecord(private val owner: FirClassSymbol<*>, private val sessi
             when (declaration) {
                 is FirProperty -> {
                     record(ConstructionPart.INITIALIZATION, declaration.initializer)
-                    record(ConstructionPart.PROPERTY_DELEGATE, declaration.delegate)
+                    record(ConstructionPart.UNCONVERTED_PROPERTY, declaration.unconvertedInitializer)
                 }
                 is FirAnonymousInitializer -> declaration.body?.statements.orEmpty().forEachIndexed { index, statement ->
                     val specifies = index == 0 && declaration == owner.firstInitializer() && statement.isPreconditionsCall()

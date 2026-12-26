@@ -629,7 +629,8 @@ method Box_c_BoxView_restore(this: Ref)
       old(isSubtype(typeOf(i), intType())) &&
       old(0 <= intFromRef(i) &&
       (unfolding acc(c_BoxView_unique(this), wildcard) in
-        intFromRef(i) < intFromRef(c_BoxView_f_size(this)))) ==>
+        intFromRef(i) < intFromRef(c_BoxView_f_size(this)))) &&
+      (0 <= intFromRef(i) && intFromRef(i) < intFromRef(Box_f_size(this))) ==>
       Box_f_elementAt(this, i) ==
       old((unfolding acc(c_BoxView_unique(this), wildcard) in
         c_BoxView_f_elementAt(this, i))))

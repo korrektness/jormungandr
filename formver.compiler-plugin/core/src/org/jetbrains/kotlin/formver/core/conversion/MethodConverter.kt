@@ -50,6 +50,7 @@ class MethodConverter(
     private val parent: MethodConversionContext? = null,
     private val captures: Map<FirBasedSymbol<*>, PropertyAccessEmbedding> = emptyMap(),
     override val constructionReceiver: ExpEmbedding? = null,
+    override val constructionShared: Boolean = false,
     override val constructionPhases: ConstructionPhases? = null,
     override val constructionBoundary: EstablishConstruction? = null,
     override val specificationHolder: FirFunctionSymbol<*>? = null,

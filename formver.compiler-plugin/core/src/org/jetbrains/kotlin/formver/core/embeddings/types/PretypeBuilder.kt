@@ -58,6 +58,8 @@ class FunctionPretypeBuilder : PretypeBuilder {
     private var dispatchReceiverType: TypeEmbedding? = null
     private var returnType: TypeEmbedding? = null
     var returnsUnique: Boolean = false
+    var typeArity: Int? = null
+    var isSuspend: Boolean = false
 
     fun withParam(paramInit: TypeBuilder.() -> PretypeBuilder) {
         paramTypes.add(buildType { paramInit() })
@@ -103,7 +105,9 @@ class FunctionPretypeBuilder : PretypeBuilder {
             extensionReceiverType,
             paramTypes,
             returnType!!,
-            returnsUnique
+            returnsUnique,
+            typeArity ?: (listOfNotNull(dispatchReceiverType, extensionReceiverType).size + paramTypes.size),
+            isSuspend,
         )
     }
 }

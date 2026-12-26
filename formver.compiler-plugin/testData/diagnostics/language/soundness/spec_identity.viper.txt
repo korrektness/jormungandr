@@ -348,3 +348,74 @@ method injectedValue() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/spec_identity.kt: info: Generated Viper text for Word:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Word())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Word())
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Word()
+  anon := par_n
+  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon)
+  fold acc(Word_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Word_unique(v_ret_0), write)
+}
+
+/spec_identity.kt: info: Generated Viper text for separateBoxes:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Word())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method separateBoxes(word: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(word), Word())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var b: Ref
+  var same: Ref
+  var anon: Ref
+  a := word
+  b := word
+  inhale isSubtype(typeOf(anon), boolType())
+  same := anon
+  assert boolFromRef(same)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/spec_identity.kt: info: Generated Viper text for payloadIdentity:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method payloadIdentity(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Payload())
+  requires isSubtype(typeOf(b), Payload())
+  requires a == b
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var same: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), boolType())
+  same := anon
+  assert boolFromRef(same)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

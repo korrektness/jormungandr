@@ -8,9 +8,9 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.locality.plugin.equalsImplementation
 import org.jetbrains.kotlin.formver.locality.plugin.hashCodeImplementation
 import org.jetbrains.kotlin.formver.locality.plugin.hasIdentityEquality
+import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
 import org.jetbrains.kotlin.formver.locality.plugin.sealedInheritors
 import org.jetbrains.kotlin.formver.common.hasUserModel
-import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -130,13 +130,12 @@ internal fun StmtConversionContext.convertEquality(
     if (kind == EqualityKind.Identity) singletonOperand(call)?.let { return Is(left, it) }
     if (kind == EqualityKind.Value || kind == EqualityKind.Identity) return EqCmp(left, right)
     registerLawfulClassArguments(leftType)
-    val mayBeOwned = listOf(leftArg, rightArg).any { ownershipBefore(call, it) != Ownership.NotOwned }
     return EqualityLowering(this, call, maySpecifyUnknown = isModelElement(leftType))
-        .lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, mayBeOwned)
+        .lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable)
 }
 
 /**
- * The rejection reason for executed `a === b` when both operands may hold one injected type.
+ * The rejection reason for executed `a === b` when boxing can make model identity differ from JVM identity.
  * Specification evaluation compares model references; see SPECIFICATIONS.md, "Equality".
  */
 internal fun StmtConversionContext.identityExecutionRejection(call: FirEqualityOperatorCall): String? {
@@ -145,8 +144,32 @@ internal fun StmtConversionContext.identityExecutionRejection(call: FirEqualityO
     val shared = injectedClassIds.firstOrNull { id ->
         val injected = id.constructClassLikeType()
         mayHold(left, injected) && mayHold(right, injected)
-    } ?: return null
-    return "`===` on operands that may both hold a boxed ${shared.shortClassName}"
+    }
+    return when {
+        shared != null -> "`===` on operands that may both hold a boxed ${shared.shortClassName}"
+        mayHoldBoxedValueClass(left) && mayHoldBoxedValueClass(right) ->
+            "`===` on operands that may both hold a boxed value class"
+        else -> null
+    }
+}
+
+private fun StmtConversionContext.mayHoldBoxedValueClass(type: ConeKotlinType): Boolean =
+    when (val expanded = type.fullyExpandedType(session)) {
+        is ConeFlexibleType -> mayHoldBoxedValueClass(expanded.upperBound)
+        is ConeDefinitelyNotNullType -> mayHoldBoxedValueClass(expanded.original)
+        is ConeIntersectionType -> expanded.intersectedTypes.all(::mayHoldBoxedValueClass)
+        is ConeCapturedType -> expanded.constructor.supertypes.orEmpty().all(::mayHoldBoxedValueClass)
+        is ConeTypeParameterType -> expanded.lookupTag.symbol.resolvedBounds.all { mayHoldBoxedValueClass(it.coneType) }
+        is ConeClassLikeType -> expanded.classId == StandardClassIds.Any ||
+                expanded.toRegularClassSymbol(session)?.let(::mayHaveValueClassImplementor) != false
+        else -> true
+    }
+
+private fun StmtConversionContext.mayHaveValueClassImplementor(symbol: FirRegularClassSymbol): Boolean = when {
+    symbol.isInlineOrValue || symbol.isExpect -> true
+    symbol.classKind != ClassKind.INTERFACE -> false
+    !symbol.isSealed -> true
+    else -> session.sealedInheritors(symbol).any { it?.let(::mayHaveValueClassImplementor) != false }
 }
 
 private fun StmtConversionContext.isModelElement(type: ConeKotlinType): Boolean {
@@ -404,13 +427,11 @@ internal fun StmtConversionContext.convertHashCode(call: FirFunctionCall): ExpEm
     if (kind == EqualityKind.Lawful) {
         typeResolver.markLawfulHashUsed().forEach { embedAnyFunction(it) }
         registerFixedEquality(type)
-        executionAudit.exempt(call)
-        return LawfulHash(convertArgumentOf(call, receiver))
+        return evaluateOperands(listOf(operandOf(call, receiver))).around { (value) -> LawfulHash(value) }
     }
     if (allowsOpaqueExpression || !symbol.isLibraryDeclaration()) return null
     if (kind != EqualityKind.Value && kind != EqualityKind.Identity || !keepsHashCode(type)) return null
-    executionAudit.exempt(call)
-    return FloatingOperation(REFERENCE_HASH, listOf(convert(receiver)), buildType { int() })
+    return evaluateOperands(listOf(operandOf(call, receiver))).around { FloatingOperation(REFERENCE_HASH, it, buildType { int() }) }
 }
 
 private fun ProgramConversionContext.declaredEquality(kind: EqualityKind.Declared): DeclaredEquality? {
@@ -455,14 +476,12 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
     /** The data classes whose structural comparison is being built, to stop at a recursive component. */
     private val expanding = mutableSetOf<FirRegularClassSymbol>()
 
-    fun lower(
-        kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding, leftNullable: Boolean, owned: Boolean,
-    ): ExpEmbedding {
+    fun lower(kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding, leftNullable: Boolean): ExpEmbedding {
         val leftVar = ctx.freshAnonVar(left.type)
         val rightVar = ctx.freshAnonVar(right.type)
-        val executed = if (owned) null else blockOf(
-            Declare(leftVar, left),
-            Declare(rightVar, right),
+        val mayKeep = context(ctx.checkerContext) { call.implicitlyKeptOperands().isNotEmpty() }
+        val executed = blockOf(
+            passToGeneratedCode(listOf(leftVar to left, rightVar to right), mayKeep),
             executedGuarded(kind, leftVar, rightVar, leftNullable).let { comparison ->
                 val target = if (kind == EqualityKind.Dynamic) ctx.singletonOperand(call) else null
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
@@ -472,8 +491,6 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         return ObjectEquality(
             left, right, executed,
             specified = specified,
-            unsupportedExecution = "`==` on an owned value whose `equals` is not identity or value equality"
-                .takeIf { owned },
             unsupportedSpecification = "`==` in a specification on a value whose `equals` may change or is not known"
                 .takeIf { specifiesUnknown && !maySpecifyUnknown },
         )
@@ -516,11 +533,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         EqualityKind.Dynamic -> dynamic()
     }
 
-    private fun dynamic(): ExpEmbedding = Block {
-        if (ctx.mayThrow()) add(NonDeterministically(ctx.exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown)))
-        add(ForgetSharedState)
-        add(ctx.unconstrainedValue(buildType { boolean() }))
-    }
+    private fun dynamic(): ExpEmbedding = blockOf(ctx.runImplicitCall(), ctx.unconstrainedValue(buildType { boolean() }))
 
     private fun specified(kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding = when (kind) {
         EqualityKind.Value, EqualityKind.Identity -> EqCmp(left, right)

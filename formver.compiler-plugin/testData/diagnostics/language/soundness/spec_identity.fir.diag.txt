@@ -5,3 +5,11 @@
 /spec_identity.kt: warning: VERIFICATION_SKIPPED
 
 /spec_identity.kt: warning: UNSUPPORTED_FEATURE
+
+/spec_identity.kt: warning: UNSUPPORTED_FEATURE
+
+/spec_identity.kt: warning: UNSUPPORTED_FEATURE
+
+/spec_identity.kt: warning: VERIFICATION_SKIPPED
+
+/spec_identity.kt: warning: UNSUPPORTED_FEATURE

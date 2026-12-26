@@ -60,7 +60,9 @@ private fun StmtConversionContext.convertMappedDefault(
     context: MethodContextFactory,
     expression: FirExpression,
     expected: ConeKotlinType,
-): ExpEmbedding = withMethodCtx(context) { convertExpecting(expression, expected) }
+): ExpEmbedding = withMethodCtx(context) {
+    withOldState(OldState.Current) { convertExpecting(expression, expected) }
+}
 
 /**
  * Inserts a call to [callee] whose arguments are named out of parameter order or left to their defaults.

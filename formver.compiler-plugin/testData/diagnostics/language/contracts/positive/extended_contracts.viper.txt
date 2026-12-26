@@ -5,7 +5,7 @@ method lockedValue(lock: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   anon_0 := synchronized(lock, anon_1)
   v_ret_0 := anon_0
   inhale isSubtype(typeOf(v_ret_0), intType())
@@ -15,7 +15,7 @@ method lockedValue(lock: Ref) returns (v_ret_0: Ref)
 
 method synchronized(lock: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(lock), anyType())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -31,7 +31,7 @@ method invoke() returns (v_ret_0: Ref)
 /extended_contracts.kt: info: Generated Viper text for whenTrue:
 method whenTrue(condition: Ref, block: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(condition), boolType())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
   ensures true
 {
@@ -55,7 +55,7 @@ method usesHoldsIn(x: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   anon_0 := whenTrue(gtInts(x, intToRef(0)), anon_1)
   v_ret_0 := anon_0
   inhale isSubtype(typeOf(v_ret_0), nullable(intType()))
@@ -65,7 +65,7 @@ method usesHoldsIn(x: Ref) returns (v_ret_0: Ref)
 
 method whenTrue(condition: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(condition), boolType())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
   ensures true
 

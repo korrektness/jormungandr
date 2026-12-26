@@ -31,3 +31,13 @@
 /initializer_callbacks.kt: error: Could not establish the assertion.
 
 /initializer_callbacks.kt: error: Could not establish the assertion.
+
+/initializer_callbacks.kt: error: Could not establish the assertion.
+
+/initializer_callbacks.kt: error: Could not establish the assertion.
+
+/initializer_callbacks.kt: error: Could not establish the assertion.
+
+/initializer_callbacks.kt: error: Could not establish the assertion.
+
+/initializer_callbacks.kt: error: Could not establish the assertion.

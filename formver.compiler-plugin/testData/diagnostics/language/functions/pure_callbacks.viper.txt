@@ -1,6 +1,6 @@
 /pure_callbacks.kt: info: Generated Viper text for applyTwice:
 method applyTwice(f: Ref, x: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == applyInt(f, intToRef(applyInt(f, x)))
@@ -33,7 +33,7 @@ function size(this: Ref): Ref
 
 
 method applyTwice(f: Ref, x: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_1), intType())
   ensures intFromRef(ret_1) == applyInt(f, intToRef(applyInt(f, x)))
@@ -65,7 +65,7 @@ method goodCallbacks() returns (v_ret_0: Ref)
   var anon_20: Ref
   var anon_21: Ref
   var anon_22: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyInt(anon_2, anon_0) }
@@ -74,7 +74,7 @@ method goodCallbacks() returns (v_ret_0: Ref)
   anon_3 := anon_2
   anon_4 := intToRef(3)
   a := applyTwice(anon_3, anon_4)
-  inhale isSubtype(typeOf(anon_6), functionType())
+  inhale isSubtype(typeOf(anon_6), functionType(1))
   anon_7 := anon_6
   inhale (forall anon_5: Ref ::
       { applyInt(anon_7, anon_5) }
@@ -83,7 +83,7 @@ method goodCallbacks() returns (v_ret_0: Ref)
   anon_8 := anon_7
   anon_9 := intToRef(3)
   b := applyTwice(anon_8, anon_9)
-  inhale isSubtype(typeOf(anon_11), functionType())
+  inhale isSubtype(typeOf(anon_11), functionType(1))
   anon_12 := anon_11
   inhale (forall anon_10: Ref ::
       { applyInt(anon_12, anon_10) }
@@ -107,7 +107,7 @@ method goodCallbacks() returns (v_ret_0: Ref)
   anon_13 := anon_12
   anon_14 := intToRef(12)
   c := applyTwice(anon_13, anon_14)
-  inhale isSubtype(typeOf(anon_16), functionType())
+  inhale isSubtype(typeOf(anon_16), functionType(1))
   anon_17 := anon_16
   inhale (forall anon_15: Ref ::
       { applyInt(anon_17, anon_15) }
@@ -155,7 +155,7 @@ function arraySize(this: Ref): Int
 
 
 method applyWithSiblings(f: Ref, x: Ref, ys: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   requires isSubtype(typeOf(ys), IntArray())
   ensures isSubtype(typeOf(v_ret_0), intType())
@@ -186,7 +186,7 @@ function size(this: Ref): Ref
 
 
 method applyWithSiblings(f: Ref, x: Ref, ys: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   requires isSubtype(typeOf(ys), IntArray())
   ensures isSubtype(typeOf(ret_1), intType())
@@ -220,7 +220,7 @@ method callbackWithMappedArguments() returns (v_ret_0: Ref)
   var anon_17: Ref
   var anon_21: Ref
   var anon_22: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyInt(anon_2, anon_0) }
@@ -236,7 +236,7 @@ method callbackWithMappedArguments() returns (v_ret_0: Ref)
   anon_6 := anon_5
   a := applyWithSiblings(anon_3, anon_4, anon_6)
   anon_10 := intToRef(5)
-  inhale isSubtype(typeOf(anon_8), functionType())
+  inhale isSubtype(typeOf(anon_8), functionType(1))
   anon_9 := anon_8
   inhale (forall anon_7: Ref ::
       { applyInt(anon_9, anon_7) }
@@ -255,7 +255,7 @@ method callbackWithMappedArguments() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_12), IntArray())
   anon_13 := anon_12
   b := applyWithSiblings(anon_11, anon_10, anon_13)
-  inhale isSubtype(typeOf(anon_15), functionType())
+  inhale isSubtype(typeOf(anon_15), functionType(1))
   anon_16 := anon_15
   inhale (forall anon_14: Ref ::
       { applyInt(anon_16, anon_14) }
@@ -296,7 +296,7 @@ function size(this: Ref): Ref
 
 
 method applyTwice(f: Ref, x: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_1), intType())
   ensures intFromRef(ret_1) == applyInt(f, intToRef(applyInt(f, x)))
@@ -315,7 +315,7 @@ method wrongCallbackResult() returns (v_ret_0: Ref)
   var anon_7: Ref
   var anon_6: Ref
   var anon_9: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyInt(anon_2, anon_0) }
@@ -324,7 +324,7 @@ method wrongCallbackResult() returns (v_ret_0: Ref)
   anon_3 := anon_2
   anon_4 := intToRef(3)
   a := applyTwice(anon_3, anon_4)
-  inhale isSubtype(typeOf(anon_6), functionType())
+  inhale isSubtype(typeOf(anon_6), functionType(1))
   anon_7 := anon_6
   inhale (forall anon_5: Ref ::
       { applyInt(anon_7, anon_5) }
@@ -360,7 +360,7 @@ method unannotatedIdentity(x: Ref) returns (v_ret_0: Ref)
 
 /pure_callbacks.kt: info: Generated Viper text for wrongApply:
 method wrongApply(f: Ref, x: Ref, y: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   requires isSubtype(typeOf(y), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
@@ -644,7 +644,7 @@ method emptyMutableListModel() returns (ret_5: Ref)
 method map(xs: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(xs), c_ListModel())
   requires acc(c_ListModel_unique(xs), write)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires (forall anon_builtin_0: Int ::
       { applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_0))) }
       -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
@@ -685,7 +685,7 @@ method map(xs: Ref, f: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(l0_result), MutableListModel())
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(xs), c_ListModel())
-    invariant isSubtype(typeOf(f), functionType())
+    invariant isSubtype(typeOf(f), functionType(1))
     invariant 0 <= intFromRef(i) &&
       (unfolding acc(c_ListModel_unique(xs), wildcard) in
         intFromRef(i) <= intFromRef(c_ListModel_g_size(xs)))
@@ -731,7 +731,7 @@ method map(xs: Ref, f: Ref) returns (v_ret_0: Ref)
   assert isSubtype(typeOf(l0_result), MutableListModel())
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(xs), c_ListModel())
-  assert isSubtype(typeOf(f), functionType())
+  assert isSubtype(typeOf(f), functionType(1))
   assert 0 <= intFromRef(i) &&
     (unfolding acc(c_ListModel_unique(xs), wildcard) in
       intFromRef(i) <= intFromRef(c_ListModel_g_size(xs)))
@@ -764,7 +764,7 @@ method map(xs: Ref, f: Ref) returns (v_ret_0: Ref)
 
 /pure_callbacks.kt: info: Generated Viper text for applyGeneric:
 method applyGeneric(f: Ref, value: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(value), nullable(anyType()))
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
   ensures v_ret_0 == applyRef(f, value)
@@ -789,14 +789,14 @@ function size(this: Ref): Ref
 
 
 method applyGeneric(f: Ref, value: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(value), nullable(anyType()))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
   ensures ret_1 == applyRef(f, value)
 
 
 method applyTwice(f: Ref, x: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_2), intType())
   ensures intFromRef(ret_2) == applyInt(f, intToRef(applyInt(f, x)))
@@ -817,7 +817,7 @@ method genericCallback() returns (v_ret_0: Ref)
   var anon_6: Ref
   var anon_9: Ref
   var anon_11: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyRef(anon_2, anon_0) }
@@ -829,7 +829,7 @@ method genericCallback() returns (v_ret_0: Ref)
   anon_10 := applyGeneric(anon_3, anon_4)
   a := anon_10
   inhale isSubtype(typeOf(a), intType())
-  inhale isSubtype(typeOf(anon_6), functionType())
+  inhale isSubtype(typeOf(anon_6), functionType(1))
   anon_7 := anon_6
   inhale (forall anon_5: Ref ::
       { applyInt(anon_7, anon_5) }

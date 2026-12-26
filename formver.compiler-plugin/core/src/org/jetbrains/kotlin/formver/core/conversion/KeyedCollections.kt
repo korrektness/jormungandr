@@ -30,11 +30,11 @@ import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
-import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.locality.plugin.isMutableMapGetOrPut
 import org.jetbrains.kotlin.formver.uniqueness.plugin.accessorCallProperty
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -52,7 +52,6 @@ private val equalsItselfId = CallableId(modelPackage, Name.identifier("equalsIts
 /** The library functions that build a copy by hashing the elements or keys of the receiver again, with the class of the receiver. */
 private val rehashingCopies = mapOf("plus" to StandardClassIds.Set, "minus" to StandardClassIds.Set, "mapValues" to StandardClassIds.Map)
     .mapKeys { CallableId(FqName("kotlin.collections"), Name.identifier(it.key)) }
-private val getOrPutId = CallableId(FqName("kotlin.collections"), Name.identifier("getOrPut"))
 
 /**
  * Registers the key or element type of the mutable map or set that [call] is made on, and the types of the arguments;
@@ -133,22 +132,28 @@ internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunction
     }
     val receiver = call.dispatchReceiver ?: return null
     val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
-    return unknownEqualitySearch(call, symbol, operands.declarations + operands.values, embedType(call.resolvedType))
+    return unknownEqualitySearch(call, symbol, operands, embedType(call.resolvedType))
 }
 
 /**
- * The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives a value of
- * [type] of which nothing is known, except that with [indexedArray], one of [operands], it is -1 or an index of it.
+ * The search [symbol] that [call] makes with [operands], its receiver and the value it looks for: it may keep that value, throw or
+ * change shared state, and gives a value of [type] of which nothing is known. With [indexesReceiver], the receiver is an array
+ * and the result is -1 or an index of it. With no operands, the caller has evaluated them and still owns what it owned.
  */
 internal fun StmtConversionContext.unknownEqualitySearch(
-    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, operands: List<ExpEmbedding>, type: TypeEmbedding,
-    indexedArray: ExpEmbedding? = null,
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, operands: EvaluatedOperands, type: TypeEmbedding,
+    indexesReceiver: Boolean = false,
 ): ExpEmbedding {
-    val effects = buildList {
-        addAll(operands)
-        if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol)))
-        add(ForgetSharedState)
-    }
+    val values = operands.values
+    val indexedArray = values.firstOrNull().takeIf { indexesReceiver }
+    val passed = values.mapIndexed { index, value -> InvocationOperand(value, if (index == 0) OperandMode.Read else OperandMode.MayKeep) }
+    val search = Invocation(
+        InvocationTarget.Unmodelled(Effect.Unknown, mayWrite = true),
+        if (indexedArray == null) passed else passed.drop(1),
+        buildType { unit() },
+        exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol).takeIf { mayThrow() },
+    )
+    val effects = operands.declarations + listOfNotNull(indexedArray) + search
     val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")
     return OpaqueExpression(effects, type, rejection, indexedArray) {
         reportOpaqueCall(call.source, symbol, KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY)
@@ -192,7 +197,7 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
         val present =
             if (get.calleeModel(session) != CalleeModel.BUNDLED || hasKnownEquality(keyArgument.resolvedType))
                 embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
-            else unknownEqualitySearch(call, get, emptyList(), type.getNullable())
+            else unknownEqualitySearch(call, get, evaluateOperands(emptyList()), type.getNullable())
         val found = declareAnonVar(present.type, present)
         val default = lambda.insertCall(emptyList(), this, type)
         val value = declareAnonVar(type, default)
@@ -208,12 +213,6 @@ private fun StmtConversionContext.hasUserSpecification(call: FirFunctionCall): B
     val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return false
     return symbol.hasUserModel(session) &&
             symbol.externalSpecificationSymbol(session).checkedSpecification(session, checkerContext) != null
-}
-
-private fun FirFunctionCall.isMutableMapGetOrPut(): Boolean {
-    val symbol = toResolvedCallableSymbol() ?: return false
-    return symbol.callableId == getOrPutId && symbol.isLibraryDeclaration() &&
-            symbol.resolvedReceiverTypeRef?.coneType?.classId == StandardClassIds.MutableMap
 }
 
 private fun FirExpression.isFixedPath(session: FirSession): Boolean = when (this) {

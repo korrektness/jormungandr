@@ -19,8 +19,6 @@ domain rt  {
 
   unique function anyType(): rt
 
-  unique function functionType(): rt
-
   unique function stringType(): rt
 
   unique function B(): rt
@@ -34,6 +32,10 @@ domain rt  {
   function typeOf(r: Ref): rt
 
   function nullable(t: rt): rt
+
+  function functionType(arity: Int): rt
+
+  function suspendFunctionType(arity: Int): rt
 
   function ancestorAt(t: rt, depth: Int): rt
 
@@ -140,15 +142,23 @@ domain rt  {
   }
 
   axiom {
-    isSubtype(functionType(), anyType())
-  }
-
-  axiom {
     isSubtype(stringType(), anyType())
   }
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { functionType(arity) }
+      isSubtype(functionType(arity), anyType()))
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { suspendFunctionType(arity) }
+      isSubtype(suspendFunctionType(arity), anyType()))
   }
 
   axiom {
@@ -423,8 +433,6 @@ domain rt  {
 
   unique function anyType(): rt
 
-  unique function functionType(): rt
-
   unique function stringType(): rt
 
   unique function A(): rt
@@ -440,6 +448,10 @@ domain rt  {
   function typeOf(r: Ref): rt
 
   function nullable(t: rt): rt
+
+  function functionType(arity: Int): rt
+
+  function suspendFunctionType(arity: Int): rt
 
   function ancestorAt(t: rt, depth: Int): rt
 
@@ -546,10 +558,6 @@ domain rt  {
   }
 
   axiom {
-    isSubtype(functionType(), anyType())
-  }
-
-  axiom {
     isSubtype(stringType(), anyType())
   }
 
@@ -559,6 +567,18 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { functionType(arity) }
+      isSubtype(functionType(arity), anyType()))
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { suspendFunctionType(arity) }
+      isSubtype(suspendFunctionType(arity), anyType()))
   }
 
   axiom {
@@ -1134,8 +1154,6 @@ domain rt  {
 
   unique function anyType(): rt
 
-  unique function functionType(): rt
-
   unique function stringType(): rt
 
   unique function A(): rt
@@ -1151,6 +1169,10 @@ domain rt  {
   function typeOf(r: Ref): rt
 
   function nullable(t: rt): rt
+
+  function functionType(arity: Int): rt
+
+  function suspendFunctionType(arity: Int): rt
 
   function ancestorAt(t: rt, depth: Int): rt
 
@@ -1257,10 +1279,6 @@ domain rt  {
   }
 
   axiom {
-    isSubtype(functionType(), anyType())
-  }
-
-  axiom {
     isSubtype(stringType(), anyType())
   }
 
@@ -1270,6 +1288,18 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { functionType(arity) }
+      isSubtype(functionType(arity), anyType()))
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { suspendFunctionType(arity) }
+      isSubtype(suspendFunctionType(arity), anyType()))
   }
 
   axiom {
@@ -1705,8 +1735,6 @@ domain rt  {
 
   unique function anyType(): rt
 
-  unique function functionType(): rt
-
   unique function stringType(): rt
 
   unique function A(): rt
@@ -1722,6 +1750,10 @@ domain rt  {
   function typeOf(r: Ref): rt
 
   function nullable(t: rt): rt
+
+  function functionType(arity: Int): rt
+
+  function suspendFunctionType(arity: Int): rt
 
   function ancestorAt(t: rt, depth: Int): rt
 
@@ -1828,10 +1860,6 @@ domain rt  {
   }
 
   axiom {
-    isSubtype(functionType(), anyType())
-  }
-
-  axiom {
     isSubtype(stringType(), anyType())
   }
 
@@ -1841,6 +1869,18 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { functionType(arity) }
+      isSubtype(functionType(arity), anyType()))
+  }
+
+  axiom {
+    (forall arity: Int ::
+      { suspendFunctionType(arity) }
+      isSubtype(suspendFunctionType(arity), anyType()))
   }
 
   axiom {

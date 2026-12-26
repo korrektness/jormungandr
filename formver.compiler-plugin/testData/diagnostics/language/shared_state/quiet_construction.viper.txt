@@ -88,6 +88,18 @@ function writing(c: Ref, x: Ref): Ref
   x
 }
 
+writing.default.x:
+field n: Ref
+
+method Default_x(c: Ref, par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Cell())
+{
+  if (true) {
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /quiet_construction.kt: info: Generated Viper text for OmittingToken:
 field bf_v: Ref
 

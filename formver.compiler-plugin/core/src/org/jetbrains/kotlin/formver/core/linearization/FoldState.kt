@@ -148,6 +148,9 @@ class FoldState(private val typeResolver: TypeResolver) {
 
         /** Other code took the objects at [paths] as shared ones, and may keep them. */
         data class Shared(val paths: List<OwnedPath>) : Move
+
+        /** The function stored another object at [path]. */
+        data class Replaced(val path: OwnedPath) : Move
     }
 
     /**
@@ -160,6 +163,22 @@ class FoldState(private val typeResolver: TypeResolver) {
     private val gains = mutableMapOf<SymbolicName, Int>()
 
     private val captures = mutableMapOf<SymbolicName, List<DenotedObject>>()
+    private val varargElements = mutableMapOf<SymbolicName, List<DenotedObject>>()
+
+    /** Records the objects stored as elements of the vararg array at [variable]. */
+    fun captureVarargElements(variable: VariableEmbedding, objects: List<DenotedObject>) {
+        if (objects.isNotEmpty()) varargElements[variable.name] = objects
+    }
+
+    /** The objects stored as elements of the vararg array at [variable]. */
+    fun capturedVarargElements(variable: VariableEmbedding): List<DenotedObject> = varargElements[variable.name].orEmpty()
+
+    /** Records a transfer of an object that [objects] denote but whose predicate is not tracked at its source anymore. */
+    fun recordUnheldTransfer(objects: List<DenotedObject>) {
+        for ((path) in objects) {
+            if (hasHeld(path.root) && !holds(path)) moves += Move.Away(path)
+        }
+    }
 
     /** The current point, for [placesAfterMove]. */
     fun point(): Int = moves.size
@@ -189,7 +208,7 @@ class FoldState(private val typeResolver: TypeResolver) {
                 if (move.returnsOwned) return heldRoots()
                 places += move.paths
             }
-            is Move.Shared -> {}
+            is Move.Shared, is Move.Replaced -> {}
         }
         return places.takeIf { it.isNotEmpty() }?.plus(path)
     }
@@ -208,7 +227,7 @@ class FoldState(private val typeResolver: TypeResolver) {
             when (move) {
                 is Move.Away -> path.startsWith(move.path)
                 is Move.Among -> move.paths.any { path.isBelow(it) }
-                is Move.Shared -> false
+                is Move.Shared, is Move.Replaced -> false
             }
         }
     }
@@ -222,6 +241,15 @@ class FoldState(private val typeResolver: TypeResolver) {
     fun mayBeShared(denoted: DenotedObject): Boolean = moves.drop(denoted.point).any { move ->
         move is Move.Shared && move.paths.any { it.overlaps(denoted.path) }
     }
+
+    /** Records that the function stored an object at [path]. */
+    fun replace(path: OwnedPath) {
+        moves += Move.Replaced(path)
+    }
+
+    /** Whether the function may have stored another object at the path of [denoted], or above it, since that path was read. */
+    fun isReplaced(denoted: DenotedObject): Boolean =
+        moves.drop(denoted.point).any { it is Move.Replaced && denoted.path.startsWith(it.path) }
 
     /** Whether the variable [path] has given up its object, or a part of it, since it last took one. */
     private fun variableLost(path: OwnedPath): Boolean =

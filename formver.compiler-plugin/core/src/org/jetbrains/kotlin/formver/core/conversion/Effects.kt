@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirDelegateFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
@@ -64,6 +65,12 @@ enum class Evidence {
 
     /** The language itself raises an exception, as a failed cast or `throw` does. */
     THROW,
+
+    /**
+     * The step that hands the operands of `==` to the comparison that follows. It changes nothing but what the shared state says
+     * about the operands.
+     */
+    GENERATED_COMPARISON,
 }
 
 internal val Effect.keepsSharedState: Boolean
@@ -73,6 +80,9 @@ private fun Evidence.takeAsEffectIf(holds: Boolean): Effect = if (holds) ProvenE
 
 /** The effect of raising an exception that exists or that the language creates. */
 internal val throwEffect: Effect = ProvenEffect(Evidence.THROW)
+
+/** The effect of handing operands to a comparison, whose own code has its own effect. */
+internal val generatedComparisonEffect: Effect = ProvenEffect(Evidence.GENERATED_COMPARISON)
 
 /** The effect of [this] access as far as its receiver, and not only its callee, decides it. See [runsOnlyLibraryCode]. */
 internal fun FirQualifiedAccessExpression.callEffect(session: FirSession): Effect =
@@ -92,6 +102,13 @@ internal fun FirFunctionSymbol<*>.calleeEffect(session: FirSession): Effect = wh
  */
 internal fun FirConstructorSymbol.markedConstructionEffect(session: FirSession): Effect =
     Evidence.PLAIN_CONSTRUCTION.takeAsEffectIf(constructsQuietly(session))
+
+/**
+ * The effect of the call of [this] constructor of a library class that initializes an object of its source subclass
+ * [constructed]. It has evidence where the constructor [runsNoProgramCode].
+ */
+internal fun FirConstructorSymbol.superclassCallEffect(constructed: FirClassSymbol<*>, session: FirSession): Effect =
+    Evidence.PLAIN_CONSTRUCTION.takeAsEffectIf(runsNoProgramCode(constructed, session))
 
 /** The library classes whose properties are known to be stored and to have default accessors. */
 private val storedLibraryClasses: Set<ClassId> = listOf(

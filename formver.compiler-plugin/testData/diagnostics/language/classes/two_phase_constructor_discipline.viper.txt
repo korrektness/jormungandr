@@ -115,7 +115,7 @@ method con() returns (v_ret_0: Ref)
 EarlyCapturedThis.lambda0.invoke:
 function callback(this: Ref): Ref
   requires isSubtype(typeOf(this), EarlyCapturedThis())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(0))
 
 
 function value(this: Ref): Ref

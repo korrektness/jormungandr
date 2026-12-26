@@ -64,7 +64,7 @@ private fun ProgramConverter.registerConstruction(
 
 /** Converts construction code of [owner] with [convert]. When [owner] is an enum, only its entries in [existing] exist. */
 @OptIn(SymbolInternals::class)
-private fun <T> ProgramConverter.initializing(
+internal fun <T> ProgramConverter.initializing(
     owner: FirRegularClassSymbol, existing: List<FirEnumEntrySymbol>, convert: context(ProgramConversionContext) () -> T,
 ): T {
     localCaptures.prepare(owner.fir)

@@ -16,9 +16,11 @@ import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
-import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.formver.uniqueness.plugin.constructorMayUse
+import org.jetbrains.kotlin.formver.uniqueness.plugin.runtimePackages
 
 /**
  * Whether a call of [this] constructor is known to write only new objects: construction of its class, and of the source classes above
@@ -40,7 +42,7 @@ class UncheckedInitializers(session: FirSession) : FirExtensionSessionComponent(
 
     @OptIn(DirectDeclarationsAccess::class)
     private fun uncheckedIn(file: FirFile): List<String> {
-        val path = (file.sourceFile?.path ?: file.name).takeUnless { file.declarations.hasPlainInitialization(NewObjects(session).rules, null) }
+        val path = (file.sourceFile?.path ?: file.name).takeUnless { file.declarations.hasPlainInitialization(NewObjects(session).rules(null), null) }
         return listOfNotNull(path) + file.declarations.flatMap(::uncheckedIn)
     }
 
@@ -49,28 +51,38 @@ class UncheckedInitializers(session: FirSession) : FirExtensionSessionComponent(
         if (declaration !is FirRegularClass) return emptyList()
         val runsOnFirstUse = declaration.classKind == ClassKind.OBJECT || declaration.classKind == ClassKind.ENUM_CLASS
         val name = declaration.symbol.classId.asSingleFqName().asString()
-            .takeIf { runsOnFirstUse && !declaration.symbol.hasPlainConstruction(NewObjects(session).rules) }
+            .takeIf { runsOnFirstUse && !declaration.symbol.hasPlainConstruction(NewObjects(session).rules(declaration.symbol)) }
         return listOfNotNull(name) + declaration.declarations.flatMap(::uncheckedIn)
     }
 }
 
 val FirSession.uncheckedInitializers: UncheckedInitializers by FirSession.sessionComponentAccessor()
 
-/** Decides which constructors write only new objects. */
-private class NewObjects(private val session: FirSession) {
-    private val visited = mutableSetOf<FirRegularClassSymbol>()
-
-    val rules = ConstructionRules(session, createsArrays = true) { constructor, _ -> allows(constructor) }
-
-    fun allows(constructor: FirConstructorSymbol): Boolean {
-        val owner = constructor.resolvedReturnType.toRegularClassSymbol(session) ?: return false
-        return when {
-            owner.classId.packageFqName in runtimePackages ->
-                constructor.valueParameterSymbols.all { it.resolvedReturnType.lowerBoundIfFlexible().isPlainValue }
-            owner.origin != FirDeclarationOrigin.Source || owner.classKind != ClassKind.CLASS -> false
-            else -> !visited.add(owner) || owner.hasPlainConstruction(rules)
-        }
-    }
+/**
+ * Whether a call of the constructor [this] of a library class is known to run no code of the program. The call creates an object of that
+ * class, or initializes an object of its source subclass [constructed].
+ */
+internal fun FirConstructorSymbol.runsNoProgramCode(constructed: FirClassSymbol<*>?, session: FirSession): Boolean {
+    val owner = resolvedReturnType.toRegularClassSymbol(session) ?: return false
+    return owner.classId.packageFqName in runtimePackages &&
+        valueParameterSymbols.all { it.resolvedReturnType.lowerBoundIfFlexible().isPlainValue } &&
+        (constructed == null || !owner.constructorMayUse(constructed, session))
 }
 
-private val runtimePackages = listOf("kotlin", "kotlin.collections", "java.lang", "java.util").map(::FqName).toSet()
+/** Decides which constructors write only new objects. */
+private class NewObjects(private val session: FirSession) {
+    private val visited = mutableSetOf<Pair<FirRegularClassSymbol, FirRegularClassSymbol>>()
+
+    /** The rules for code that constructs an object of the class [constructed], or for the initializers of a file when it is `null`. */
+    fun rules(constructed: FirRegularClassSymbol?) = ConstructionRules(session, createsArrays = true) { constructor, delegated ->
+        allows(constructor, constructed.takeIf { delegated })
+    }
+
+    /** Decides on a call of [constructor] that creates an object, or that initializes one of its subclass [constructed]. */
+    fun allows(constructor: FirConstructorSymbol, constructed: FirRegularClassSymbol? = null): Boolean {
+        val owner = constructor.resolvedReturnType.toRegularClassSymbol(session) ?: return false
+        if (owner.origin != FirDeclarationOrigin.Source) return constructor.runsNoProgramCode(constructed, session)
+        val created = constructed ?: owner
+        return owner.classKind == ClassKind.CLASS && (!visited.add(owner to created) || owner.hasPlainConstruction(rules(created)))
+    }
+}

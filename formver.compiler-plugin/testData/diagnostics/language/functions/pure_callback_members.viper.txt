@@ -28,7 +28,7 @@ function size(this: Ref): Ref
 
 method count(this: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(size(this)) >= 0
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures 0 <= intFromRef(v_ret_0) &&
@@ -49,7 +49,7 @@ method count(this: Ref, p: Ref) returns (v_ret_0: Ref)
 
 method countFrom(this: Ref, p: Ref, from: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires isSubtype(typeOf(from), intType())
   requires 0 <= intFromRef(from) &&
     intFromRef(from) <= intFromRef(size(this))
@@ -76,7 +76,7 @@ function size(this: Ref): Ref
 
 method countFrom(this: Ref, p: Ref, from: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires isSubtype(typeOf(from), intType())
   requires 0 <= intFromRef(from) &&
     intFromRef(from) <= intFromRef(size(this))
@@ -150,7 +150,7 @@ function size(this: Ref): Ref
 
 method countFrom(this: Ref, p: Ref, from: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires isSubtype(typeOf(from), intType())
   requires 0 <= intFromRef(from) &&
     intFromRef(from) <= intFromRef(size(this))
@@ -171,7 +171,7 @@ method countFrom(this: Ref, p: Ref, from: Ref) returns (ret_3: Ref)
 
 method countWrong(this: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(size(this)) > 0
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0 ==> applyBool(p, intToRef(0))
@@ -196,7 +196,7 @@ function Range_g_size(this: Ref): Ref
 
 method count(this: Ref, p: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(Range_g_size(this)) >= 0
   ensures isSubtype(typeOf(ret_2), intType())
   ensures 0 <= intFromRef(ret_2) &&
@@ -219,7 +219,7 @@ method suppliesLambda(par_range: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_1: Ref
   var anon_4: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -250,7 +250,7 @@ function Range_g_size(this: Ref): Ref
 
 method count(this: Ref, p: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(Range_g_size(this)) >= 0
   ensures isSubtype(typeOf(ret_2), intType())
   ensures 0 <= intFromRef(ret_2) &&
@@ -272,7 +272,7 @@ method suppliesFalseClaim(par_range: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_2: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -293,7 +293,7 @@ function size(this: Ref): Ref
 
 method count(this: Ref, p: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(size(this)) >= 0
   ensures isSubtype(typeOf(ret_3), intType())
   ensures 0 <= intFromRef(ret_3) &&
@@ -307,7 +307,7 @@ method count(this: Ref, p: Ref) returns (ret_3: Ref)
 
 method forwards(par_range: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_range), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(size(par_range)) > 2
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures applyBool(p, intToRef(2)) ==> !(intFromRef(v_ret_0) == 0)
@@ -347,7 +347,7 @@ function value(this: Ref): Ref
 
 method transform(this: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Box())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
   ensures v_ret_0 == applyRef(f, value(this))
 {
@@ -364,7 +364,7 @@ function value(this: Ref): Ref
 
 method test(this: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Box())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
   ensures boolFromRef(v_ret_0) == applyBool(p, value(this))
 {
@@ -412,7 +412,7 @@ method genericMember() returns (v_ret_0: Ref)
   box := con(intToRef(3))
   inhale typeOf(box) == Box()
   fold acc(Box_unique(box), write)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyRef(anon_2, anon_0) }
@@ -420,11 +420,11 @@ method genericMember() returns (v_ret_0: Ref)
       applyRef(anon_2, anon_0) == wrappingPlusInts(anon_0, intToRef(1)))
   anon_8 := anon_2
   anon_3 := anon_8
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(1))
   anon_9 := transform(box, anon_3)
   a := anon_9
   inhale isSubtype(typeOf(a), intType())
-  inhale isSubtype(typeOf(anon_5), functionType())
+  inhale isSubtype(typeOf(anon_5), functionType(1))
   anon_6 := anon_5
   inhale (forall anon_4: Ref ::
       { applyBool(anon_6, anon_4) }
@@ -433,7 +433,7 @@ method genericMember() returns (v_ret_0: Ref)
       (intFromRef(anon_4) == 3 && !(intFromRef(anon_4) < 0)))
   anon_10 := anon_6
   anon_7 := anon_10
-  inhale isSubtype(typeOf(anon_7), functionType())
+  inhale isSubtype(typeOf(anon_7), functionType(1))
   b := test(box, anon_7)
   refute false
   anon_11 := g_value(box)
@@ -455,21 +455,21 @@ method genericMember() returns (v_ret_0: Ref)
 
 method test(this: Ref, p: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(this), Box())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret_4), boolType())
   ensures boolFromRef(ret_4) == applyBool(p, g_value(this))
 
 
 method transform(this: Ref, f: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), Box())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
   ensures ret_3 == applyRef(f, g_value(this))
 
 
 /pure_callback_members.kt: info: Generated Viper text for applyGeneric:
 method applyGeneric(f: Ref, value: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(value), nullable(anyType()))
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
   ensures v_ret_0 == applyRef(f, value)
@@ -486,15 +486,15 @@ function size(this: Ref): Ref
 
 
 method applyGeneric(f: Ref, value: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(value), nullable(anyType()))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
   ensures ret_1 == applyRef(f, value)
 
 
 method forwardsToGeneric(f: Ref, p: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
@@ -513,7 +513,7 @@ method forwardsToGeneric(f: Ref, p: Ref) returns (v_ret_0: Ref)
       applyRef(f, anon_0) == intToRef(applyInt(f, anon_0)))
   anon_6 := f
   anon_1 := anon_6
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := intToRef(3)
   inhale isSubtype(typeOf(anon_2), nullable(anyType()))
   anon_7 := applyGeneric(anon_1, anon_2)
@@ -525,7 +525,7 @@ method forwardsToGeneric(f: Ref, p: Ref) returns (v_ret_0: Ref)
       applyRef(p, anon_3) == boolToRef(applyBool(p, anon_3)))
   anon_8 := p
   anon_4 := anon_8
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(1))
   anon_5 := intToRef(3)
   inhale isSubtype(typeOf(anon_5), nullable(anyType()))
   anon_9 := applyGeneric(anon_4, anon_5)
@@ -545,14 +545,14 @@ function size(this: Ref): Ref
 
 
 method applyGeneric(f: Ref, value: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(value), nullable(anyType()))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
   ensures ret_1 == applyRef(f, value)
 
 
 method forwardsToGenericWrong(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
@@ -566,7 +566,7 @@ method forwardsToGenericWrong(f: Ref) returns (v_ret_0: Ref)
       applyRef(f, anon_0) == intToRef(applyInt(f, anon_0)))
   anon_3 := f
   anon_1 := anon_3
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := intToRef(3)
   inhale isSubtype(typeOf(anon_2), nullable(anyType()))
   anon_4 := applyGeneric(anon_1, anon_2)
@@ -612,7 +612,7 @@ function atLeast(x: Ref, bound: Ref): Ref
 }
 
 method applyGeneric(f: Ref, value: Ref) returns (ret_4: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   requires isSubtype(typeOf(value), nullable(anyType()))
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
   ensures ret_4 == applyRef(f, value)
@@ -634,7 +634,7 @@ method callsPureFunction(par_range: Ref) returns (v_ret_0: Ref)
   var anon_8: Ref
   var anon_9: Ref
   var anon_10: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_2 := anon_1
   inhale (forall anon_0: Ref ::
       { applyBool(anon_2, anon_0) }
@@ -643,7 +643,7 @@ method callsPureFunction(par_range: Ref) returns (v_ret_0: Ref)
       (intFromRef(anon_0) >= 3 || intFromRef(anon_0) == 0))
   anon_3 := anon_2
   n := count(par_range, anon_3)
-  inhale isSubtype(typeOf(anon_5), functionType())
+  inhale isSubtype(typeOf(anon_5), functionType(1))
   anon_6 := anon_5
   inhale (forall anon_4: Ref ::
       { applyRef(anon_6, anon_4) }
@@ -668,7 +668,7 @@ method callsPureFunction(par_range: Ref) returns (v_ret_0: Ref)
 
 method count(this: Ref, p: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Range())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   requires intFromRef(Range_g_size(this)) >= 0
   ensures isSubtype(typeOf(ret_2), intType())
   ensures 0 <= intFromRef(ret_2) &&
@@ -683,7 +683,7 @@ method count(this: Ref, p: Ref) returns (ret_2: Ref)
 
 /pure_callback_members.kt: info: Generated Viper text for plain:
 method plain(p: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var anon: Ref
@@ -707,7 +707,7 @@ method con() returns (v_ret_0: Ref)
 /pure_callback_members.kt: info: Generated Viper text for member:
 method member(this: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Single())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   v_ret_0 := boolToRef(applyBool(p, intToRef(3)))
@@ -729,7 +729,7 @@ method con() returns (v_ret_0: Ref)
 /pure_callback_members.kt: info: Generated Viper text for hidden:
 method hidden(this: Ref, p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Open())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   v_ret_0 := boolToRef(applyBool(p, intToRef(3)))
@@ -740,7 +740,7 @@ method hidden(this: Ref, p: Ref) returns (v_ret_0: Ref)
 /pure_callback_members.kt: info: Generated Viper text for matches:
 method matches(this: Ref, p: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), Matcher())
-  requires isSubtype(typeOf(p), functionType())
+  requires isSubtype(typeOf(p), functionType(1))
   ensures isSubtype(typeOf(ret), boolType())
 
 

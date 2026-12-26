@@ -14,11 +14,11 @@ method con(par_n: Ref) returns (v_ret_0: Ref)
   v_ret_0 := new(bf_n, hook)
   inhale typeOf(v_ret_0) == LawPlainBox()
   v_ret_0.bf_n := par_n
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   v_ret_0.hook := anon_1
   anon_3 := v_ret_0.bf_n
   anon_2 := require(geInts(anon_3, intToRef(0)))
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(0))
   v_ret_0.hook := anon_4
   assert (let this ==
       (v_ret_0) in

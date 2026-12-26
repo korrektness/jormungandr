@@ -69,6 +69,9 @@ interface MethodConversionContext : ProgramConversionContext {
 
     /** The freshly allocated receiver whose fields construction can access before its invariant holds. */
     val constructionReceiver: ExpEmbedding? get() = null
+
+    /** Whether other code may hold the [constructionReceiver], so that its fields can change at any time and nothing below it is owned. */
+    val constructionShared: Boolean get() = false
     val constructionPhases: ConstructionPhases? get() = null
     val constructionBoundary: EstablishConstruction? get() = null
 

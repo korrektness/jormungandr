@@ -299,7 +299,11 @@ method Bag_c_MutableListModel_restore(this: Ref)
       old(intFromRef(par_index) >= 0 &&
       (unfolding acc(c_MutableListModel_unique(this), wildcard) in
         intFromRef(par_index) <
-        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) ==>
+        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) &&
+      (unfolding acc(Bag_unique(this), wildcard) in
+        intFromRef(par_index) >= 0 &&
+        (unfolding acc(Bag_unique(this), wildcard) in
+          intFromRef(par_index) < intFromRef(Bag_c_ListModel_g_size(this)))) ==>
       (unfolding acc(Bag_unique(this), wildcard) in
         Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index)) ==
       old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
@@ -846,7 +850,14 @@ method Pile_c_MutableListModel_restore(this: Ref)
       old(intFromRef(par_index) >= 0 &&
       (unfolding acc(c_MutableListModel_unique(this), wildcard) in
         intFromRef(par_index) <
-        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) ==>
+        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) &&
+      (unfolding acc(Pile_unique(this), wildcard) in
+        (unfolding acc(AbstractMutableList_unique(this), wildcard) in
+          (unfolding acc(AbstractList_unique(this), wildcard) in
+            (unfolding acc(AbstractCollection_unique(this), wildcard) in
+              intFromRef(par_index) >= 0 &&
+              intFromRef(par_index) <
+              intFromRef(Pile_c_ListModel_g_size(this)))))) ==>
       Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index) ==
       old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
         c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,

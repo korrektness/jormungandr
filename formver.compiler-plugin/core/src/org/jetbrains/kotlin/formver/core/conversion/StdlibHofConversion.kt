@@ -171,7 +171,7 @@ private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall): Exp
     val lambda = lambdaArgument(call.arguments.single()) ?: return null
     val builderType = lambda.function.receiverParameter?.typeRef?.coneType ?: return null
     val builder = declareAnonVar(embedType(builderType), unconstrainedValue(embedType(builderType)))
-    executionAudit.exempt(call)
+    executionAudit.evaluate(call.arguments.single())
     val invocation = withCallSite(call) { lambda.insertCall(listOf(builder.variable), this) }
     return blockOf(builder, invocation, unconstrainedValue(embedType(call)))
 }
@@ -222,15 +222,15 @@ private fun StmtConversionContext.convertElementTemplate(
     lambda: LambdaExp,
     family: TemplateFamily,
 ): ExpEmbedding {
-    executionAudit.exempt(call)
+    executionAudit.evaluate(call.arguments.last())
     val intType = buildType { int() }
     val prelude = mutableListOf<ExpEmbedding>()
     // The point whose state holds at the loop head. A lambda bound to an inline parameter is analysed with the function
     // that passes it and cannot name this body's variables, and the call moves nothing, so the state before the call
     // stands in for it.
     val head: FirElement = lambda.function.takeIf { ownershipFrame.analysis?.hasState(it) == true } ?: call
-    val receiver = if (hof == StdlibHof.Repeat) null else templateReceiver(call, hof, lambda, head, prelude)
-    val bound = receiver?.length ?: declareAnonVar(intType, convertArgumentOf(call, call.arguments[0])).also(prelude::add).variable
+    val (receiver, accumulator) = if (hof == StdlibHof.Repeat) null to null else templateOperands(call, hof, lambda, head, prelude)
+    val bound = receiver?.length ?: savedOperand(operandOf(call, call.arguments[0]), intType).also(prelude::add).variable
     val index = freshAnonVar(intType)
     prelude.add(Declare(index, IntLit(0)))
     val count = if (hof == StdlibHof.Count) freshAnonVar(intType) else null
@@ -243,9 +243,6 @@ private fun StmtConversionContext.convertElementTemplate(
         freshAnonVar(buildType { iterationSequence() }).also {
             prelude.add(Declare(it, WithPosition(IterationSequenceOf(emptyList()), checkNotNull(call.source), specificationSnapshot = true)))
         }
-    } else null
-    val accumulator = if (hof == StdlibHof.Fold) {
-        declareAnonVar(embedType(call), convert(call.arguments.first())).also(prelude::add).variable
     } else null
     val parameters = lambda.function.valueParameters.map { it.symbol }
     val accumulatorParameter = if (accumulator != null) parameters.first() else null
@@ -430,7 +427,7 @@ private fun StmtConversionContext.builderFacts(
         return listOf(ForAllEmbedding(j, listOf(Implies(And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)), NeCmp(value, NullLit)))))
     }
     val source = receiver.elementAt(j).ignoringCastsAndMetaNodes()
-    val mapped = pureLambdaValue(lambda.function, mapOf(parameter to source)) ?: return emptyList()
+    val mapped = pureLambdaValue(lambda.function, mapOf(parameter to source), lambda.oldState) ?: return emptyList()
     if (hof == StdlibHof.MapElements) {
         val value = IterationSequenceGet(output, j, mapped.type)
         val referenceType = buildType { nullableAny() }
@@ -444,7 +441,7 @@ private fun StmtConversionContext.builderFacts(
         return listOf(EqCmp(size, If(kept, index, IntLit(0), buildType { int() })))
     }
     val value = IterationSequenceGet(output, j, source.type, direct = true)
-    val predicate = pureLambdaValue(lambda.function, mapOf(parameter to value)) ?: return emptyList()
+    val predicate = pureLambdaValue(lambda.function, mapOf(parameter to value), lambda.oldState) ?: return emptyList()
     return listOf(ForAllEmbedding(j, listOf(Implies(
         And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)),
         if (hof == StdlibHof.FilterNotElements) Not(predicate) else predicate,
@@ -467,24 +464,54 @@ private fun StmtConversionContext.convertScopeHof(
         receiverArgument.unwrapArgument()
     } else call.extensionReceiver
     val callbackFirst = explicitReceiver && arguments.first().first == callbackParameter
+    val evaluated = scopeCallback(call, hof, receiver, callback, callbackFirst) ?: return null
+    val saved = receiver?.let { savedOperand(operandOf(call, it), embedType(it)) }
+    val invocation = evaluated.invoke(listOfNotNull(saved?.variable))
+    val declarations = if (callbackFirst) listOf(evaluated.declaration, saved) else listOf(saved, evaluated.declaration)
+    return (declarations.filterNotNull() + scopeResult(call, hof, saved?.variable, invocation)).toBlock()
+}
 
+/** A callback of a scope function: [declaration], if present, evaluates it, and [invoke] calls it with the saved receiver. */
+private data class ScopeCallback(val declaration: Declare?, val invoke: (List<ExpEmbedding>) -> ExpEmbedding)
+
+/**
+ * The [callback] of the scope function [call], or `null` when it is neither known nor a variable. A variable is saved when it
+ * is [evaluatedFirst], before [receiver].
+ */
+private fun StmtConversionContext.scopeCallback(
+    call: FirFunctionCall,
+    hof: StdlibHof,
+    receiver: FirExpression?,
+    callback: FirExpression,
+    evaluatedFirst: Boolean,
+): ScopeCallback? {
     knownCallableReference(callback)?.let { resolveReference ->
         requireSharedReferenceInvocation(call, listOfNotNull(receiver))
-        val early = if (callbackFirst) resolveReference() else null
-        return convertScopeCall(call, hof, receiver, early?.capture) { args ->
-            val reference = early?.captured() ?: resolveReference()
-            invokeCallableReference(call, reference, listOfNotNull(receiver), args, scopeCallbackResult(call, hof))
+        val reference = resolveReference()
+        executionAudit.evaluate(callback)
+        return ScopeCallback(reference.capture) { args ->
+            invokeCallableReference(call, reference.captured(), listOfNotNull(receiver), args, scopeCallbackResult(call, hof))
         }
     }
     lambdaArgument(callback)?.let { lambda ->
-        return convertScopeCall(call, hof, receiver) { args -> withCallSite(call) { lambda.insertCall(args, this) } }
+        executionAudit.evaluate(callback)
+        return ScopeCallback(null) { args -> withCallSite(call) { lambda.insertCall(args, this) } }
     }
     if (callback !is FirPropertyAccessExpression) return null
-    val early = if (callbackFirst) convert(callback).let { declareAnonVar(it.type, it) } else null
-    return convertScopeCall(call, hof, receiver, early) { args ->
-        val function = early?.variable ?: convert(callback)
-        invokeFunctionValue(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof))
-    }
+    val operand = operandOf(call, callback)
+    val saved = if (evaluatedFirst) savedOperand(operand) else null
+    val function = saved?.variable ?: evaluateOperands(listOf(operand)).values.single()
+    return ScopeCallback(saved) { args -> invokeFunctionValue(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof)) }
+}
+
+/**
+ * Evaluates [operand] into a temporary of [type], also where it reads a variable, whose object the call may move. The
+ * temporary holds no ownership unless the caller sets [Declare.targetOwned].
+ */
+private fun StmtConversionContext.savedOperand(operand: CallOperand, type: TypeEmbedding = operand.value.type): Declare {
+    val saved = declareAnonVar(type, operand.value)
+    evaluateOperands(listOf(operand.copy(value = saved.variable)))
+    return saved
 }
 
 private fun StmtConversionContext.scopeCallbackResult(call: FirFunctionCall, hof: StdlibHof) = when (hof) {
@@ -493,104 +520,125 @@ private fun StmtConversionContext.scopeCallbackResult(call: FirFunctionCall, hof
     else -> embedType(call)
 }
 
-/** Evaluates [earlyCallback], if present, before the [receiver], and passes the saved receiver to [invoke]. */
-private fun StmtConversionContext.convertScopeCall(
+/** The value of the scope function [hof], given its saved [receiver] and the [invocation] of its callback. */
+private fun StmtConversionContext.scopeResult(
     call: FirFunctionCall,
     hof: StdlibHof,
-    receiver: FirExpression?,
-    earlyCallback: Declare? = null,
-    invoke: (List<ExpEmbedding>) -> ExpEmbedding,
-): ExpEmbedding {
-    executionAudit.exempt(call)
-    val declaration = receiver?.let { declareAnonVar(embedType(it), convert(it)) }
-    val invocation = invoke(listOfNotNull(declaration?.variable))
-    val result = when (hof) {
-        StdlibHof.Also, StdlibHof.Apply -> blockOf(invocation, declaration!!.variable)
-        StdlibHof.TakeIf, StdlibHof.TakeUnless -> {
-            val type = embedType(call)
-            val kept = declaration!!.variable.withType(type)
-            val absent = NullLit.withType(type)
-            if (hof == StdlibHof.TakeIf) If(invocation, kept, absent, type) else If(invocation, absent, kept, type)
-        }
-        else -> invocation
+    receiver: VariableEmbedding?,
+    invocation: ExpEmbedding,
+): ExpEmbedding = when (hof) {
+    StdlibHof.Also, StdlibHof.Apply -> blockOf(invocation, receiver!!)
+    StdlibHof.TakeIf, StdlibHof.TakeUnless -> {
+        val type = embedType(call)
+        val kept = receiver!!.withType(type)
+        val absent = NullLit.withType(type)
+        if (hof == StdlibHof.TakeIf) If(invocation, kept, absent, type) else If(invocation, absent, kept, type)
     }
-    return (listOfNotNull(earlyCallback, declaration) + result).toBlock()
+    else -> invocation
 }
 
 /**
- * The receiver of [call], a template over a receiver, declaring in [prelude] what it needs. Ownership of the receiver
- * is read at [head], the point whose state holds at the loop head.
+ * The receiver of [call], a template over a receiver, and the accumulator of a `fold`, declaring in [prelude] what they need.
+ * The initial value of the accumulator runs after the receiver is evaluated and before its elements are read. Ownership of
+ * the receiver is read at [head], the point whose state holds at the loop head.
  */
-private fun StmtConversionContext.templateReceiver(
+private fun StmtConversionContext.templateOperands(
     call: FirFunctionCall,
     hof: StdlibHof,
     lambda: LambdaExp,
     head: FirElement,
     prelude: MutableList<ExpEmbedding>,
-): TemplateReceiver {
+): Pair<TemplateReceiver, VariableEmbedding?> {
     val receiverExp = call.extensionReceiver
         ?: throw SnaktInternalException(call.source, "A call to `${hof.callableName}` has no receiver.")
-    val packageName = call.toResolvedCallableSymbol()?.callableId?.packageName
-    return when {
-        packageName == textPackage && receiverExp.resolvedType.isString -> {
-            val variable = declareAnonVar(buildType { string() }, convertDereferenced(receiverExp)).also(prelude::add).variable
-            TemplateReceiver(variable, StringLength(variable), { StringGet(variable, it) }, factsReadable = true)
-        }
-        packageName == textPackage -> throw UnsupportedFeatureException(
-            call.source,
-            "`${hof.callableName}` on a receiver that is not a `String`",
-        )
-        call.isCollectionLoop(session) -> {
-            requireIntSizedIteration(receiverExp)
-            val immutable = isImmutable(receiverExp)
-            val value = if (immutable) declareAnonVar(embedType(receiverExp), convertDereferenced(receiverExp)).also(prelude::add).variable
-            else convertDereferenced(receiverExp)
-            val owner = if (value.ignoringCastsAndMetaNodes() is VariableEmbedding) null else {
-                freshAnonVar(embedType(receiverExp)).also { prelude.add(Declare(it, value, targetOwned = true)) }
-            }
-            val collection = owner ?: value
-            val map = call.hasMapReceiver()
-            val sequence = declareAnonVar(
-                buildType { iterationSequence() },
-                WithPosition(collectionIterationSequence(collection, call.source, map, immutable), checkNotNull(call.source), specificationSnapshot = true),
-            ).also(prelude::add).variable
-            val values = if (!map) null else declareAnonVar(
-                buildType { iterationSequence() },
-                WithPosition(mapValuesSequence(collection, call.source, immutable), checkNotNull(call.source), specificationSnapshot = true),
-            ).also(prelude::add).variable
-            val elementType = embedType(lambda.function.valueParameters.last().symbol.resolvedReturnType)
-            prelude.add(assumeElementType(sequence, elementType))
-            TemplateReceiver(
-                sequence,
-                IterationSequenceSize(sequence),
-                { IterationSequenceGet(sequence, it, elementType).withInvariants { proven = true } },
-                factsReadable = true,
-                snapshotInvariants = listOfNotNull(
-                    EqCmp(sequence, collectionIterationSequence(collection, call.source, map, immutable)),
-                    values?.let { EqCmp(it, mapValuesSequence(collection, call.source, immutable)) },
-                ),
-                owner = owner,
-            )
-        }
-        else -> {
-            // stdlibHofKind restricts this remaining receiver to a modelled primitive array.
-            val kind = PrimitiveArrayEmbedding.of(receiverExp.resolvedType.classId)
-                ?: throw SnaktInternalException(receiverExp.source, "Element loop over unmodelled receiver ${receiverExp.resolvedType}.")
-            val array = convertDereferenced(receiverExp)
-            // A `val` is read in place, so that an owned array is read through its own predicate; the lambda
-            // cannot reassign it.
-            val inPlace = (array.ignoringMetaNodes() as? VariableEmbedding)
-                ?.takeIf { (receiverExp.toResolvedCallableSymbol(session) as? FirVariableSymbol<*>)?.isVal == true }
-            val variable = inPlace ?: declareAnonVar(embedType(receiverExp), array).also(prelude::add).variable
-            val owned = inPlace != null && ownershipBefore(head, receiverExp) == Ownership.Owned
-            TemplateReceiver(
-                variable,
-                PrimitiveArraySize(variable),
-                { PrimitiveArrayGet(kind, variable, it, owned) },
-                factsReadable = owned,
-            )
-        }
+    val text = call.toResolvedCallableSymbol()?.callableId?.packageName == textPackage
+    if (text && !receiverExp.resolvedType.isString) {
+        throw UnsupportedFeatureException(call.source, "`${hof.callableName}` on a receiver that is not a `String`")
     }
+    val collection = call.isCollectionLoop(session)
+    if (collection) requireIntSizedIteration(receiverExp)
+    val operand = operandOf(call, receiverExp)
+    val initial = if (hof == StdlibHof.Fold) operandOf(call, call.arguments.first()) else null
+    val held = when {
+        collection -> heldCollection(receiverExp, operand, listOfNotNull(initial))
+        text -> savedOperand(operand, buildType { string() }).let { HeldReceiver(it.variable, it) }
+        else -> heldArray(receiverExp, operand)
+    }
+    held.declaration?.let(prelude::add)
+    val accumulator = initial?.let { savedOperand(it, embedType(call)) }?.also(prelude::add)?.variable
+    val receiver = when {
+        collection -> collectionReceiver(call, lambda, held, isImmutable(receiverExp), prelude)
+        text -> TemplateReceiver(held.variable(), StringLength(held.value), { StringGet(held.value, it) }, factsReadable = true)
+        else -> arrayReceiver(receiverExp, held, head)
+    }
+    return receiver to accumulator
+}
+
+/** The receiver [value] of a loop, which [declaration] evaluates unless the loop reads it in place. */
+private data class HeldReceiver(val value: ExpEmbedding, val declaration: Declare?) {
+    fun variable(): VariableEmbedding = declaration?.variable ?: value.ignoringCastsAndMetaNodes() as VariableEmbedding
+}
+
+/**
+ * Evaluates the collection [operand], which is owned unless it is immutable. An owned variable is read in place, through its
+ * predicate, so none of [later] may assign it.
+ */
+private fun StmtConversionContext.heldCollection(
+    receiver: FirExpression, operand: CallOperand, later: List<CallOperand>,
+): HeldReceiver {
+    if (isImmutable(receiver)) return savedOperand(operand, embedType(receiver)).let { HeldReceiver(it.variable, it) }
+    if (operand.value.ignoringCastsAndMetaNodes() is VariableEmbedding) {
+        return bindOperand(operand.copy(mayHold = true), later).let { HeldReceiver(it.stored, it.declaration) }
+    }
+    return savedOperand(operand, embedType(receiver)).copy(targetOwned = true).let { HeldReceiver(it.variable, it) }
+}
+
+/** Evaluates the array [operand]. A `val` is read in place, so that an owned array is read through its own predicate. */
+private fun StmtConversionContext.heldArray(receiver: FirExpression, operand: CallOperand): HeldReceiver {
+    val isVal = (receiver.toResolvedCallableSymbol(session) as? FirVariableSymbol<*>)?.isVal == true
+    if (isVal && operand.value.ignoringMetaNodes() is VariableEmbedding) {
+        return HeldReceiver(evaluateOperands(listOf(operand)).values.single().ignoringMetaNodes(), declaration = null)
+    }
+    return savedOperand(operand, embedType(receiver)).let { HeldReceiver(it.variable, it) }
+}
+
+private fun StmtConversionContext.collectionReceiver(
+    call: FirFunctionCall,
+    lambda: LambdaExp,
+    held: HeldReceiver,
+    immutable: Boolean,
+    prelude: MutableList<ExpEmbedding>,
+): TemplateReceiver {
+    val map = call.hasMapReceiver()
+    fun snapshot(contents: () -> ExpEmbedding) = declareAnonVar(
+        buildType { iterationSequence() },
+        WithPosition(contents(), checkNotNull(call.source), specificationSnapshot = true),
+    ).also(prelude::add).variable
+    val elements = { collectionIterationSequence(held.value, call.source, map, immutable) }
+    val entryValues = { mapValuesSequence(held.value, call.source, immutable) }
+    val sequence = snapshot(elements)
+    val values = if (map) snapshot(entryValues) else null
+    val elementType = embedType(lambda.function.valueParameters.last().symbol.resolvedReturnType)
+    prelude.add(assumeElementType(sequence, elementType))
+    return TemplateReceiver(
+        sequence,
+        IterationSequenceSize(sequence),
+        { IterationSequenceGet(sequence, it, elementType).withInvariants { proven = true } },
+        factsReadable = true,
+        snapshotInvariants = listOfNotNull(EqCmp(sequence, elements()), values?.let { EqCmp(it, entryValues()) }),
+        owner = held.declaration?.takeIf { it.targetOwned == true }?.variable,
+    )
+}
+
+private fun StmtConversionContext.arrayReceiver(receiver: FirExpression, held: HeldReceiver, head: FirElement): TemplateReceiver {
+    // stdlibHofKind restricts this remaining receiver to a modelled primitive array.
+    val kind = PrimitiveArrayEmbedding.of(receiver.resolvedType.classId)
+        ?: throw SnaktInternalException(receiver.source, "Element loop over unmodelled receiver ${receiver.resolvedType}.")
+    val variable = held.variable()
+    val owned = held.declaration == null && ownershipBefore(head, receiver) == Ownership.Owned
+    return TemplateReceiver(
+        variable, PrimitiveArraySize(variable), { PrimitiveArrayGet(kind, variable, it, owned) }, factsReadable = owned,
+    )
 }
 
 /**
@@ -636,7 +684,7 @@ private fun StmtConversionContext.searchFacts(
     negate: Boolean,
 ): List<ExpEmbedding> {
     fun holdsAt(at: ExpEmbedding): ExpEmbedding? {
-        val value = pureLambdaValue(lambda.function, mapOf(elementParameter to receiver.elementAt(at).ignoringCastsAndMetaNodes())) ?: return null
+        val value = pureLambdaValue(lambda.function, mapOf(elementParameter to receiver.elementAt(at).ignoringCastsAndMetaNodes()), lambda.oldState) ?: return null
         return if (negate) Not(value) else value
     }
     val j = freshAnonBuiltinVar(buildType { int() })

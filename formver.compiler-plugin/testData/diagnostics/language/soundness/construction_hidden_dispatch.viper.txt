@@ -14,6 +14,26 @@ method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+helper.default.value:
+function input(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultBase())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_value(this: Ref, par_value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), DefaultBase())
+{
+  var anon: Ref
+  anon := read(this)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), DefaultBase())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
 /construction_hidden_dispatch.kt: info: Generated Viper text for read:
 function input(this: Ref): Ref
   requires isSubtype(typeOf(this), DefaultBase())
@@ -58,6 +78,21 @@ method helper(this: Ref, value: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), InheritedDefault())
   requires isSubtype(typeOf(value), intType())
   ensures isSubtype(typeOf(ret), intType())
+
+
+helper.default.value:
+method Default_value(this: Ref, par_value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), InheritedDefault())
+{
+  var anon: Ref
+  anon := read(this)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), InheritedDefault())
+  ensures isSubtype(typeOf(ret_2), intType())
 
 
 /construction_hidden_dispatch.kt: info: Generated Viper text for read:
@@ -111,6 +146,21 @@ method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+helper.default.value:
+method Default_value(this: Ref, par_value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+{
+  var anon: Ref
+  anon := read(this)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
 /construction_hidden_dispatch.kt: info: Generated Viper text for read:
 method read(this: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), NestedDefault())
@@ -127,6 +177,21 @@ method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+helper.default.value:
+method Default_value(this: Ref, par_value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+{
+  var anon: Ref
+  anon := fixed(this)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method fixed(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+  ensures isSubtype(typeOf(ret_2), intType())
+
 
 /construction_hidden_dispatch.kt: info: Generated Viper text for fixed:
 method fixed(this: Ref) returns (v_ret_0: Ref)

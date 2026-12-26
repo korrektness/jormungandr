@@ -1385,6 +1385,58 @@ method create() returns (ret_2: Ref)
   ensures isSubtype(typeOf(ret_2), Lambda0())
 
 
+ReviewCtorHolder.constructor0.default.action:
+function Lambda0_f_total(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+function ReviewAcc_f_total(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReviewAcc())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_action(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReviewCtorHolder())
+  ensures isSubtype(typeOf(result), ReviewAcc())
+
+
+predicate Lambda0_unique(this: Ref) {
+  isSubtype(typeOf(this), Lambda0())
+}
+
+predicate ReviewAcc_unique(this: Ref) {
+  acc(footprint(this), write) && isSubtype(typeOf(this), ReviewAcc())
+}
+
+predicate ReviewCtorHolder_unique(this: Ref) {
+  isSubtype(typeOf(this), ReviewCtorHolder()) &&
+  acc(ReviewAcc_unique(g_action(this)), write)
+}
+
+predicate footprint(this: Ref)
+
+method Default_action(par_action: Ref) returns (v_ret_2: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := create()
+  fold acc(Lambda0_unique(anon_1), write)
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), ReviewAcc())
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+}
+
+method create() returns (ret_0: Ref)
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+
+
 /callable_review_regressions.kt: info: Generated Viper text for ReviewInitHolder:
 ReviewInitHolder.lambda0.invoke:
 function Lambda0_f_total(this: Ref): Ref
@@ -3158,6 +3210,70 @@ method create(captureArg0: Ref) returns (ret_2: Ref)
     acc(ret_2.Lambda0_p_capture0, write) &&
     isSubtype(typeOf(ret_2.Lambda0_p_capture0), intType())
   ensures intFromRef(ret_2.Lambda0_p_capture0) == intFromRef(captureArg0)
+
+
+ReviewGoodCtor.constructor0.default.action:
+field Lambda0_p_capture0: Ref
+
+function Lambda0_f_initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda0_unique(this), write) in this.Lambda0_p_capture0)
+}
+
+function ReviewRead_f_initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReviewRead())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_action(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReviewGoodCtor())
+  ensures isSubtype(typeOf(result), ReviewRead())
+
+
+predicate Lambda0_unique(this: Ref) {
+  isSubtype(typeOf(this), Lambda0()) && acc(this.Lambda0_p_capture0, write) &&
+  isSubtype(typeOf(this.Lambda0_p_capture0), intType()) &&
+  (let this ==
+    (this) in
+    true && isSubtype(typeOf(this.Lambda0_p_capture0), intType()))
+}
+
+predicate ReviewGoodCtor_unique(this: Ref) {
+  isSubtype(typeOf(this), ReviewGoodCtor()) &&
+  acc(ReviewRead_unique(g_action(this)), write)
+}
+
+predicate ReviewRead_unique(this: Ref) {
+  acc(footprint(this), write) && isSubtype(typeOf(this), ReviewRead())
+}
+
+predicate footprint(this: Ref)
+
+method Default_action(seed: Ref, par_action: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(seed), intType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_2 := create(seed)
+  fold acc(Lambda0_unique(anon_2), write)
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_1), ReviewRead())
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+}
+
+method create(captureArg0: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(captureArg0), intType())
+  requires isSubtype(typeOf(captureArg0), intType())
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+  ensures isSubtype(typeOf(ret_0), Lambda0()) &&
+    acc(ret_0.Lambda0_p_capture0, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture0), intType())
+  ensures intFromRef(ret_0.Lambda0_p_capture0) == intFromRef(captureArg0)
 
 
 /callable_review_regressions.kt: info: Generated Viper text for ReviewGoodInit:

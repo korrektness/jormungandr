@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.FunctionTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.names.CatchLabelName
 import org.jetbrains.kotlin.formver.core.names.TryExitLabelName
+import org.jetbrains.kotlin.formver.core.names.InlineEntryLabelName
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 import org.jetbrains.kotlin.formver.viper.NameResolver
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -74,6 +75,7 @@ interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttach
     val whileIndexProducer: SimpleFreshEntityProducer<Int>
     val catchLabelNameProducer: SimpleFreshEntityProducer<CatchLabelName>
     val tryExitLabelNameProducer: SimpleFreshEntityProducer<TryExitLabelName>
+    val inlineEntryLabelNameProducer: SimpleFreshEntityProducer<InlineEntryLabelName>
     val scopeIndexProducer: SimpleFreshEntityProducer<ScopeIndex.Indexed>
 
     val anonVarProducer: FreshEntityProducer<AnonymousVariableEmbedding, TypeEmbedding>

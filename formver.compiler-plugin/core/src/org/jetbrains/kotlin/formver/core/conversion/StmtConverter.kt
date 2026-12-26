@@ -42,7 +42,8 @@ data class StmtConverter(
     override val activeCatchLabels: List<HandlerLabels> = listOf(),
     override val exceptionEscape: ThrowsConditionCheck? = null,
     override val exceptionalPostconditions: Map<FirFunctionCall, ExceptionalPostcondition> = emptyMap(),
-    override val readsEntryState: Boolean = false,
+    override val oldState: OldState = OldState.MethodEntry,
+    override val inlinesIntoSpecification: Boolean = false,
     override val callSite: FirElement? = null,
     override val libraryEntries: Set<FirValueParameterSymbol> = emptySet(),
     override var creationPathFacts: List<ExpEmbedding> =
@@ -155,9 +156,10 @@ data class StmtConverter(
     override fun <R> withoutExceptionalExits(action: StmtConversionContext.() -> R): R =
         copy(activeCatchLabels = emptyList(), exceptionEscape = null, exceptionalPostconditions = emptyMap()).action()
 
-    override fun <R> withEntryStateReads(action: StmtConversionContext.() -> R): R = copy(readsEntryState = true).action()
+    override fun <R> withOldState(state: OldState, action: StmtConversionContext.() -> R): R = copy(oldState = state).action()
 
-    override fun <R> withSpecification(action: StmtConversionContext.() -> R): R = copy(inSpecification = true).action()
+    override fun <R> withSpecification(action: StmtConversionContext.() -> R): R =
+        copy(inSpecification = true, inlinesIntoSpecification = true).action()
 
     override fun <R> withActiveCatchLabels(labels: List<HandlerLabels>, action: StmtConversionContext.() -> R): R =
         copy(activeCatchLabels = activeCatchLabels + labels).action()

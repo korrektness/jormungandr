@@ -1,0 +1,1 @@
+/viper_casts_while_inlining.kt: error: Could not establish that the function never returns a false value.

@@ -128,18 +128,19 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val stringClass = data.session.symbolProvider.getClassLikeSymbolByClassId(StandardClassIds.String) as FirClassSymbol<*>
         val plus = stringClass.declaredMemberScope(data.session, memberRequiredPhase = null)
             .getFunctions(OperatorNameConventions.PLUS).single()
-        data.executionAudit.exempt(stringConcatenationCall)
         val plusEmbedding = data.embedAnyFunction(plus)
+        val values = stringConcatenationCall.arguments.filter { it !is FirLiteralExpression }.map { data.operand(it, expected = null) }
+            .let { data.evaluateOperands(it) }.values.iterator()
         val parts = buildList<ExpEmbedding> {
             val literal = StringBuilder()
             for (arg in stringConcatenationCall.arguments) {
                 if (arg is FirLiteralExpression) {
-                    literal.append(arg.value.toString())
+                    literal.append(arg.unsignedLiteralOrNull()?.value ?: arg.value)
                     continue
                 }
                 if (literal.isNotEmpty()) add(StringLit(literal.toString()))
                 literal.clear()
-                add(data.convert(arg))
+                add(values.next())
             }
             if (literal.isNotEmpty()) add(StringLit(literal.toString()))
         }
@@ -261,9 +262,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 "Invalid equality comparison ${equalityOperatorCall.description}, can only compare 2 elements."
             )
         }
-        data.executionAudit.exempt(equalityOperatorCall)
-        val left = data.convert(equalityOperatorCall.arguments[0])
-        val right = data.convert(equalityOperatorCall.arguments[1])
+        val (left, right) = data.evaluateOperands(equalityOperatorCall.arguments.map { data.operand(it, expected = null) }).values
 
         return when (equalityOperatorCall.operation) {
             FirOperation.EQ -> data.convertEquality(equalityOperatorCall, left, right)
@@ -653,9 +652,15 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     )
 }
 
-/** The value of an unsigned literal, which holds the literal's bits in a signed host integer or is an unsigned value. */
-private fun unsignedLiteral(kind: IntegerKind, literal: FirLiteralExpression): ExpEmbedding {
-    val signedBits = when (val value = literal.value) {
+private fun FirLiteralExpression.unsignedLiteralOrNull(): UnsignedLit? {
+    val integerKind = when (kind) {
+        ConstantValueKind.UnsignedByte -> IntegerKind.UByte
+        ConstantValueKind.UnsignedShort -> IntegerKind.UShort
+        ConstantValueKind.UnsignedInt -> IntegerKind.UInt
+        ConstantValueKind.UnsignedLong -> IntegerKind.ULong
+        else -> return null
+    }
+    val signedBits = when (val value = value) {
         is UByte -> value.toLong()
         is UShort -> value.toLong()
         is UInt -> value.toLong()
@@ -663,19 +668,15 @@ private fun unsignedLiteral(kind: IntegerKind, literal: FirLiteralExpression): E
         else -> (value as Number).toLong()
     }
     val bits = java.lang.Long.toUnsignedString(signedBits)
-    return UnsignedLit(kind, BigInteger(bits).and(kind.upper))
+    return UnsignedLit(integerKind, BigInteger(bits).and(integerKind.upper))
 }
 
-internal fun FirLiteralExpression.embedding(): ExpEmbedding = when (kind) {
+internal fun FirLiteralExpression.embedding(): ExpEmbedding = unsignedLiteralOrNull() ?: when (kind) {
     // A literal parsed from source holds a Long; one deserialized from a library's const holds its own type.
     ConstantValueKind.Int -> IntLit((value as Number).toInt())
     ConstantValueKind.Long -> LongLit((value as Number).toLong())
     ConstantValueKind.Short -> ShortLit((value as Number).toShort())
     ConstantValueKind.Byte -> ByteLit((value as Number).toByte())
-    ConstantValueKind.UnsignedByte -> unsignedLiteral(IntegerKind.UByte, this)
-    ConstantValueKind.UnsignedShort -> unsignedLiteral(IntegerKind.UShort, this)
-    ConstantValueKind.UnsignedInt -> unsignedLiteral(IntegerKind.UInt, this)
-    ConstantValueKind.UnsignedLong -> unsignedLiteral(IntegerKind.ULong, this)
     ConstantValueKind.Boolean -> BooleanLit(value as Boolean)
     ConstantValueKind.Char -> CharLit(value as Char)
     ConstantValueKind.String -> StringLit(value as String)

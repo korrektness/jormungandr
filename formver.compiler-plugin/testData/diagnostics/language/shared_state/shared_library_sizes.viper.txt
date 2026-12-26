@@ -62,7 +62,7 @@ function g_size(this: Ref): Ref
 
 method functionValueMayAdd(g: Ref, xs: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_p_size, write)
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(1))
   requires isSubtype(typeOf(xs), MutableList())
   requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
     intType())) >=
@@ -102,7 +102,7 @@ function g_size(this: Ref): Ref
 
 method ownedForgotten(g: Ref, xs: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_p_size, write)
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   requires isSubtype(typeOf(xs), MutableList())
   requires acc(MutableList_unique(xs), write)
   requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
@@ -148,7 +148,7 @@ method cause(this: Ref) returns (ret_3: Ref)
 
 method exceptionAfterAdd(g: Ref, xs: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_p_size, write)
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(1))
   requires isSubtype(typeOf(xs), MutableList())
   requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
     intType())) >=

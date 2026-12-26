@@ -158,7 +158,7 @@ function g_v(v_this: Ref): Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -180,7 +180,7 @@ method safeLetInPostcondition(o: Ref) returns (v_ret_0: Ref)
 
 /inline_calls_in_specifications.kt: info: Generated Viper text for runInPostcondition:
 method run(block: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -221,7 +221,7 @@ method receiverRunInPostcondition(b: Ref) returns (v_ret_0: Ref)
 
 method run(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -233,7 +233,7 @@ function g_v(this: Ref): Ref
 
 method with(receiver: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(receiver), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -254,7 +254,7 @@ method withInPostcondition(b: Ref) returns (v_ret_0: Ref)
 /inline_calls_in_specifications.kt: info: Generated Viper text for alsoInPostcondition:
 method also(this: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -292,14 +292,14 @@ method applyInPostcondition(b: Ref) returns (v_ret_0: Ref)
 
 method f_apply(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 /inline_calls_in_specifications.kt: info: Generated Viper text for takeIfInPostcondition:
 method takeIf(this: Ref, par_predicate: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), nullable(anyType()))
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -322,7 +322,7 @@ method takeIfInPostcondition(n: Ref) returns (v_ret_0: Ref)
 /inline_calls_in_specifications.kt: info: Generated Viper text for twice:
 method twice(n: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
@@ -337,7 +337,7 @@ method twice(n: Ref, f: Ref) returns (v_ret_0: Ref)
 /inline_calls_in_specifications.kt: info: Generated Viper text for userInlineInPostcondition:
 method twice(n: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -367,31 +367,31 @@ function g_v(v_this: Ref): Ref
 
 method also(v_this_extension: Ref, block: Ref) returns (ret_17: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_17), nullable(anyType()))
 
 
 method f_apply(v_this_extension: Ref, block: Ref) returns (ret_21: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_21), nullable(anyType()))
 
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method f_run_args_NAny_NAny_ret_NAny(v_this_extension: Ref, block: Ref)
   returns (ret_9: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_9), nullable(anyType()))
 
 
 method f_run_args_NAny_ret_NAny(block: Ref) returns (ret_5: Ref)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
@@ -420,19 +420,19 @@ method scopeFunctionsInPrecondition(b: Ref, n: Ref) returns (v_ret_0: Ref)
 method takeIf(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_25: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_25), nullable(anyType()))
 
 
 method twice(n: Ref, f: Ref) returns (ret_29: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_29), intType())
 
 
 method with(receiver: Ref, block: Ref) returns (ret_13: Ref)
   requires isSubtype(typeOf(receiver), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_13), nullable(anyType()))
 
 
@@ -444,31 +444,31 @@ function g_v(v_this: Ref): Ref
 
 method also(v_this_extension: Ref, block: Ref) returns (ret_19: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_19), nullable(anyType()))
 
 
 method f_apply(v_this_extension: Ref, block: Ref) returns (ret_23: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_23), nullable(anyType()))
 
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
 method f_run_args_NAny_NAny_ret_NAny(v_this_extension: Ref, block: Ref)
   returns (ret_11: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_11), nullable(anyType()))
 
 
 method f_run_args_NAny_ret_NAny(block: Ref) returns (ret_7: Ref)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_7), nullable(anyType()))
 
 
@@ -545,19 +545,19 @@ method scopeFunctionsInLoopInvariant(b: Ref, n: Ref) returns (v_ret_0: Ref)
 method takeIf(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_27: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_27), nullable(anyType()))
 
 
 method twice(n: Ref, f: Ref) returns (ret_31: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_31), intType())
 
 
 method with(receiver: Ref, block: Ref) returns (ret_15: Ref)
   requires isSubtype(typeOf(receiver), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_15), nullable(anyType()))
 
 
@@ -583,13 +583,13 @@ function value(v_this: Ref): Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method run(v_this_extension: Ref, block: Ref) returns (ret_9: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_9), nullable(anyType()))
 
 
@@ -645,7 +645,7 @@ method scopeFunctionsOverUniqueReceivers(c: Ref, n: Ref, o: Ref)
 
 method with(receiver: Ref, block: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(receiver), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
@@ -654,7 +654,7 @@ field x: Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -688,7 +688,7 @@ function arraySize(v_this: Ref): Int
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -731,7 +731,7 @@ function arraySize(v_this: Ref): Int
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -765,7 +765,7 @@ function size(v_this: Ref): Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
@@ -838,7 +838,7 @@ field x: Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -869,7 +869,7 @@ method letOverOldInPostcondition(c: Ref) returns (v_ret_0: Ref)
 /inline_calls_in_specifications.kt: info: Generated Viper text for localInLambdaInPostcondition:
 method f_let(this: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -897,7 +897,7 @@ function g_v(v_this: Ref): Ref
 
 method f_let(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -938,7 +938,7 @@ method safeCastInPostcondition(x: Ref) returns (v_ret_0: Ref)
 /inline_calls_in_specifications.kt: info: Generated Viper text for wrongLetInPostcondition:
 method f_let(this: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

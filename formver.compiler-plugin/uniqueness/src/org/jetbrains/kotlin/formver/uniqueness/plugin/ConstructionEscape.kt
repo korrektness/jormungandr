@@ -77,6 +77,8 @@ class ConstructionEscapeResolver(session: FirSession) : FirExtensionSessionCompo
             resolve(superClass)?.let { return it }
         }
 
+        if (librarySuperclassMayUseThis(session)) return ConstructionEscape(this, ConstructionEscapeFact.Kind.Use, null, source)
+
         val finder = EscapeFinder(this, session)
         for (declaration in fir.declarations) {
             when (declaration) {

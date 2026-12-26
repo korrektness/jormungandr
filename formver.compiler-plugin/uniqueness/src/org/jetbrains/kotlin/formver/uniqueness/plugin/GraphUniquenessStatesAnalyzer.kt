@@ -187,10 +187,13 @@ class GraphUniquenessStatesAnalyzer(
         put(Unit, facts().copy(paths = paths))
 
     private val FirFunctionCall.movesArguments: Boolean
-        get() = this !in readOnlyContext && !(isPureCall(context.session) && !hasObjectResult) && !isPrimitiveArrayElementAccess(context.session) &&
+        get() = this !in readOnlyContext && !(isPureCall(context.session) && !hasObjectResult && !hasImplicitlyKeptArgument) && !isPrimitiveArrayElementAccess(context.session) &&
                 !isGenericArrayElementAccess(context.session) &&
                 !isPrimitiveArrayLoop(context.session) && !isCollectionLoop(context.session) &&
                 arrayBulk(context.session) == null && stringBuilderIntrinsic(context.session) == null
+
+    private val FirFunctionCall.hasImplicitlyKeptArgument: Boolean
+        get() = context(context) { implicitlyKeptOperands().isNotEmpty() }
 
     private val FirQualifiedAccessExpression.hasObjectResult: Boolean
         get() = context(context) { resolvedType.carriesObject() }

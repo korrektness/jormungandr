@@ -18,7 +18,7 @@ method explicitArg() returns (v_ret_0: Ref)
 }
 
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -42,13 +42,13 @@ method implicitArg() returns (v_ret_0: Ref)
 }
 
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
 /lambdas.kt: info: Generated Viper text for lambdaIf:
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -75,7 +75,7 @@ method lambdaIf() returns (v_ret_0: Ref)
 
 /lambdas.kt: info: Generated Viper text for returnValueNotUsed:
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -98,7 +98,7 @@ method returnValueNotUsed() returns (v_ret_0: Ref)
 
 /lambdas.kt: info: Generated Viper text for shadowing:
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -128,7 +128,7 @@ method shadowing() returns (v_ret_0: Ref)
 
 /lambdas.kt: info: Generated Viper text for nested:
 method invoke(f: Ref) returns (ret_3: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_3), intType())
 
 
@@ -164,7 +164,7 @@ method nestedHelper() returns (ret_1: Ref)
 
 /lambdas.kt: info: Generated Viper text for lambdaPassthrough:
 method invoke(f: Ref) returns (ret_4: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_4), intType())
 
 
@@ -189,13 +189,13 @@ method lambdaPassthrough() returns (v_ret_0: Ref)
 }
 
 method passthroughHelper(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 /lambdas.kt: info: Generated Viper text for captureArg:
 method captureArg(g: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var v_ret_3: Ref
@@ -216,7 +216,7 @@ method captureArg(g: Ref) returns (v_ret_0: Ref)
 }
 
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -242,7 +242,7 @@ method captureVar() returns (v_ret_0: Ref)
 }
 
 method invoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -272,7 +272,7 @@ method captureAndShadow(par_x: Ref) returns (v_ret_0: Ref)
 }
 
 method invoke(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -301,7 +301,7 @@ method captureVarClash(par_x: Ref) returns (v_ret_0: Ref)
 }
 
 method invokeClash(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -335,13 +335,13 @@ method captureAndShadowClash(par_x: Ref) returns (v_ret_0: Ref)
 }
 
 method invokeClash(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
 /lambdas.kt: info: Generated Viper text for nestedLambdaShadowing:
 method invokeClash(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -420,5 +420,5 @@ method callDoubleInvoke(par_x: Ref) returns (v_ret_0: Ref)
 }
 
 method doubleInvoke(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), intType())

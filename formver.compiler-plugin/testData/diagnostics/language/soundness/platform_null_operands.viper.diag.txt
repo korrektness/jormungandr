@@ -43,3 +43,5 @@
 /platform_null_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /platform_null_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/platform_null_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

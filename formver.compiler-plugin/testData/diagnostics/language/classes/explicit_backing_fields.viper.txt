@@ -1,0 +1,98 @@
+/explicit_backing_fields.kt: info: Generated Viper text for Cell:
+field bf_x: Ref
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_x, write) &&
+    isSubtype(typeOf(v_ret_0.bf_x), intType())
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+{
+  v_ret_0 := new(bf_x)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_x := par_x
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/explicit_backing_fields.kt: info: Generated Viper text for positive:
+method positive(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/explicit_backing_fields.kt: info: Generated Viper text for changedByConstruction:
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function y(this: Ref): Ref
+  requires isSubtype(typeOf(this), ChangesParameter())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method changedByConstruction(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, c, intToRef(1))
+  anon_0 := con(c)
+  inhale typeOf(anon_0) == ChangesParameter()
+  anon_1 := coerce(sel(sharedRoot().shared_x, c), intType())
+  assert intFromRef(anon_1) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method con(c: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), ChangesParameter())
+
+
+/explicit_backing_fields.kt: info: Generated Viper text for CreatesCallback:
+CreatesCallback.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 1 == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/explicit_backing_fields.kt: info: Generated Viper text for topLevelCallback:
+topLevelCallback.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 1 == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -56,3 +56,23 @@ fun <!VIPER_TEXT!>injectedValue<!>() {
     verify(a === b)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a !== b<!>)
 }
+
+interface Label
+@JvmInline value <!VIPER_TEXT!>class Word<!>(val n: Int) : Label
+
+fun <!VIPER_TEXT!>separateBoxes<!>(word: Word) {
+    val a: Label = word
+    val b: Label = word
+    val same = <!UNSUPPORTED_FEATURE!>a === b<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>same<!>)
+}
+
+interface Payload
+
+fun <!VIPER_TEXT!>payloadIdentity<!>(a: Payload, b: Payload) {
+    preconditions { a === b }
+    val same = <!UNSUPPORTED_FEATURE!>a === b<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>same<!>)
+}
+
+@Pure fun <!VERIFICATION_SKIPPED!>samePayload<!>(a: Payload, b: Payload): Boolean = <!UNSUPPORTED_FEATURE!>a === b<!>

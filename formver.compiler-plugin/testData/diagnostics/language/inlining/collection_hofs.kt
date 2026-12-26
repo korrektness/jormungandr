@@ -255,3 +255,18 @@ fun <!VIPER_TEXT!>countBounds<!>(values: @Unique @Borrowed List<Int>) {
 
 fun Any.<!VIPER_TEXT!>othersThanReceiver<!>(values: @Unique @Borrowed List<Any>): List<Any> =
     values.map { it }.filter { it != this }
+
+fun <!VIPER_TEXT!>foldInitialValueGrowsReceiver<!>() {
+    val values: @Unique MutableList<Int> = mutableListOf()
+    val result = values.fold(run { values.add(1); 0 }) { total, _ ->
+        loopInvariants<Int> { prefix -> total == prefix.size }
+        total + 1
+    }
+    verify(result == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result == 0<!>)
+}
+
+fun <!VERIFICATION_SKIPPED!>foldInitialValueReassignsReceiver<!>() {
+    var values: @Unique MutableList<Int> = mutableListOf()
+    <!UNSUPPORTED_FEATURE!>values<!>.fold(run { values = mutableListOf(); 0 }) { total, _ -> total }
+}

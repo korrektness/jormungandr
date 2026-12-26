@@ -157,7 +157,7 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
 private fun StmtConversionContext.initValueAt(init: LambdaExp): Pair<VariableEmbedding, ExpEmbedding>? {
     val parameter = init.function.valueParameters.single().symbol
     val j = freshAnonBuiltinVar(embedType(parameter.resolvedReturnType))
-    return pureLambdaValue(init.function, mapOf(parameter to j))?.let { j to it }
+    return pureLambdaValue(init.function, mapOf(parameter to j), init.oldState)?.let { j to it }
 }
 
 /**
@@ -169,6 +169,7 @@ private fun StmtConversionContext.initValueAt(init: LambdaExp): Pair<VariableEmb
 fun StmtConversionContext.pureLambdaValue(
     lambda: FirAnonymousFunction,
     arguments: Map<FirValueParameterSymbol, ExpEmbedding>,
+    lambdaOldState: OldState = oldState,
 ): ExpEmbedding? {
     val statement = lambda.body?.statements?.singleOrNull() ?: return null
     val result = when (statement) {
@@ -186,7 +187,7 @@ fun StmtConversionContext.pureLambdaValue(
         ownershipFrame = ownershipFrame,
         parent = this,
     )
-    val value = withNoScope { withMethodCtx(methodCtxFactory) { convert(result) } }
+    val value = withNoScope { withMethodCtx(methodCtxFactory) { withOldState(lambdaOldState) { convert(result) } } }
     // Observer reads may carry inferred result typing; a pure relation needs only the read itself.
     var relation = value.ignoringMetaNodes()
     while (relation is InhaleInvariants) relation = relation.exp.ignoringMetaNodes()

@@ -55,7 +55,7 @@ fun FirRegularClassSymbol.constructionWrites(session: FirSession): ConstructionW
 /** The uses in the construction code of this class, apart from those of the `this` of an outer class. */
 private fun FirClassSymbol<*>.usesOfConstructed(session: FirSession): List<ConstructionUse> {
     val record = ConstructionRecord(this, session)
-    return listOf(ConstructionPart.SPECIFICATION, ConstructionPart.PROPERTY_DELEGATE, ConstructionPart.INITIALIZATION)
+    return listOf(ConstructionPart.SPECIFICATION, ConstructionPart.UNCONVERTED_PROPERTY, ConstructionPart.INITIALIZATION)
         .flatMap { record[it] }
         .flatMap { it.flatten() }
         .filter {

@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 
 import org.jetbrains.kotlin.formver.plugin.*
@@ -20,6 +21,16 @@ fun <!VIPER_TEXT!>templateOfStringsAndChars<!>(s: String, c: Char) {
 
 fun <!VIPER_TEXT!>templateOfLiterals<!>() {
     verify("a${'b'}${1}" == "ab1")
+}
+
+fun <!VIPER_TEXT!>unsignedLiteralTemplate<!>() {
+    val s = "${18446744073709551615uL}"
+    verify(s == "18446744073709551615")
+}
+
+fun <!VIPER_TEXT!>signedTextIsNotUnsignedLiteralTemplate<!>() {
+    val s = "${18446744073709551615uL}"
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>s == "-1"<!>)
 }
 
 <!VIPER_TEXT!>class Counter<!>(var n: Int)

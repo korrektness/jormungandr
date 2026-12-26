@@ -96,7 +96,7 @@ function g_third(this: Ref): Ref
 
 
 method applyToTriple(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var anon_0: Ref
@@ -135,7 +135,7 @@ function third(this: Ref): Ref
 
 
 method applyToTriple(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
@@ -143,7 +143,7 @@ method shadowDestructuredLambdaParam() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(1))
   v_ret_0 := applyToTriple(anon)
   goto lbl_ret_0
   label lbl_ret_0

@@ -262,3 +262,17 @@ fun <!VERIFICATION_SKIPPED!>genericPropertyValueRejected<!>(box: GenericBox<Stri
 fun <!VIPER_TEXT!>genericPropertyNullableValue<!>(box: GenericBox<String?>, ref: AtomicReference<String>) {
     box.contents = <!OPAQUE_CALL!>ref.get()<!>
 }
+
+fun <!VIPER_TEXT!>earlyCallbackThrows<!>(ref: AtomicReference<(Int) -> Int>) {
+    val k = <!OPAQUE_CALL!>ref.get()<!>
+    var ran = false
+    try { with(block = k, receiver = run { ran = true; 1 }) } catch (e: NullPointerException) { }
+    verify(!ran || k != null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>ran<!>)
+}
+
+fun <!VIPER_TEXT!>callbackAfterReceiverIsChecked<!>(ref: AtomicReference<(Int) -> Int>) {
+    val k = <!OPAQUE_CALL!>ref.get()<!>
+    3.let(k)
+    verify(k != null)
+}

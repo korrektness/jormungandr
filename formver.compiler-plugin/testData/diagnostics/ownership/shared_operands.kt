@@ -106,3 +106,57 @@ fun <!VIPER_TEXT!>sharedBefore<!>(r: Registry) {
     r.write()
     verify(b.n == 3)
 }
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>movedThenShared<!>(r: Registry) {
+    var a: @Unique Cell = Cell()
+    val b: @Unique Cell = <!UNSUPPORTED_OWNERSHIP!>own(a, run { val c: @Unique Cell = a; a = Cell(); r.keep(c) })<!>
+    b.n = 3
+    r.write()
+    verify(b.n == 3)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>movedAndSharedAfterCall<!>(r: Registry) {
+    var a: @Unique Cell = Cell()
+    var c: @Unique Cell = Cell()
+    val b: @Unique Cell = <!UNSUPPORTED_OWNERSHIP!>own(a, run { c = a; a = Cell(); true })<!>
+    r.keep(c)
+    b.n = 3
+    r.write()
+    verify(b.n == 3)
+}
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>ownInline<!>(cell: @Unique Cell, flag: Boolean, r: Registry) { cell.n = 3; r.write(); verify(cell.n == 3) }
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>lendInline<!>(cell: @Unique @Borrowed Cell, flag: Boolean, r: Registry) { cell.n = 3; r.write(); verify(cell.n == 3) }
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>readInline<!>(cell: @Unique Cell, flag: Boolean): Int = cell.n
+
+fun <!VIPER_TEXT!>setFive<!>(cell: @Borrowed Cell): Boolean { cell.n = 5; return true }
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inlinePart<!>(r: Registry, h: @Unique Holder) {
+    <!UNSUPPORTED_OWNERSHIP!>ownInline(h.cell, r.keep(h.cell), r)<!>
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inlineLentPart<!>(r: Registry, h: @Unique Holder) {
+    <!UNSUPPORTED_OWNERSHIP!>lendInline(h.cell, r.keep(h.cell), r)<!>
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inlineMoved<!>(r: Registry) {
+    var a: @Unique Cell = Cell()
+    <!UNSUPPORTED_OWNERSHIP!>ownInline(a, run { val c: @Unique Cell = a; a = Cell(); r.keep(c) }, r)<!>
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inlineReplaced<!>(r: Registry, h: @Unique Holder) {
+    <!UNSUPPORTED_OWNERSHIP!>ownInline(h.cell, run { h.cell = Cell(); true }, r)<!>
+}
+
+fun <!VIPER_TEXT!>inlineWritten<!>(h: @Unique Holder) {
+    preconditions { h.cell.n == 4 }
+    val n = readInline(h.cell, setFive(h.cell))
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>inlineUnrelated<!>(r: Registry, h: @Unique Holder) {
+    val d: @Unique Cell = Cell()
+    ownInline(h.cell, r.keep(d), r)
+}

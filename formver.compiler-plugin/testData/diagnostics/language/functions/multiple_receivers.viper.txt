@@ -165,7 +165,7 @@ method con(par_delta: Ref) returns (ret_2: Ref)
 
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

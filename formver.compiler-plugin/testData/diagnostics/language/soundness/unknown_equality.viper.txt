@@ -454,12 +454,8 @@ method mapGet(cells: Ref, other: Ref) returns (v_ret_0: Ref)
   inhale acc(sharedRoot().sharedVersion, write)
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  exhale acc(sharedRoot().sharedVersion, write)
-  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_10), nullable(intType()))
   after := anon_10
-  exhale acc(sharedRoot().sharedVersion, write)
-  inhale acc(sharedRoot().sharedVersion, write)
   assert before == after
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

@@ -1538,7 +1538,7 @@ method cause(this: Ref) returns (ret_3: Ref)
 
 
 method functionObjectCatch(action: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 2
 {

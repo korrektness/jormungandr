@@ -1,0 +1,5 @@
+/explicit_backing_fields.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/explicit_backing_fields.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/explicit_backing_fields.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

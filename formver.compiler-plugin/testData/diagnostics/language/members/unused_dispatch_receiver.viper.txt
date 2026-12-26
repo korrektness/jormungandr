@@ -278,8 +278,8 @@ method writeIntInline(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  unfold acc(Writer_unique(v_this), write)
   anon_0 := out(v_this)
+  unfold acc(Writer_unique(v_this), write)
   anon_1 := put(anon_0, n)
   label lbl_ret_3
   inhale isSubtype(typeOf(v_ret_3), unitType())
@@ -503,7 +503,7 @@ method encodeInLambda(v_this: Ref, v_this_extension: Ref, n: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   touch := anon_0
   anon_1 := put(v_this_extension, n)
   inhale isSubtype(typeOf(anon_2), unitType())
@@ -701,6 +701,31 @@ method put(v_this: Ref, n: Ref) returns (ret_1: Ref)
   ensures (unfolding acc(Sink_unique(v_this), write) in
       intFromRef(v_this.last) == intFromRef(n))
 
+
+encodeDefault.default.bound:
+field count: Ref
+
+field last: Ref
+
+field shared_count: FieldMap
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method Default_bound(v_this: Ref, v_this_extension: Ref, n: Ref, par_bound: Ref)
+  returns (v_ret_1: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(sharedRoot().shared_count, write)
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
 
 /unused_dispatch_receiver.kt: info: Generated Viper text for aliasedInObject:
 field count: Ref

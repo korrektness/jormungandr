@@ -28,7 +28,7 @@ method getOrPutModel(v_this_extension: Ref, key: Ref, defaultValue: Ref)
   requires isSubtype(typeOf(v_this_extension), MutableMapModel())
   requires acc(MutableMapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(key), nullable(anyType()))
-  requires isSubtype(typeOf(defaultValue), functionType())
+  requires isSubtype(typeOf(defaultValue), functionType(0))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MutableMapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
@@ -50,7 +50,7 @@ method partialModelGetOrPut(values: Ref, key: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   var anon_3: Ref
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_1 := getOrPutModel(values, key, anon_2)
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), intType())

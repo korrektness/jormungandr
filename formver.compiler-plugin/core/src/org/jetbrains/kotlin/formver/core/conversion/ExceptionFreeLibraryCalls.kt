@@ -33,11 +33,15 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderClassIds
+import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.formver.uniqueness.plugin.plainSuperclasses
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isThrowableClass
 
 private val valueClassIds: Set<ClassId> = setOf(
     StandardClassIds.String, StandardClassIds.Char, StandardClassIds.Boolean,
@@ -108,6 +112,17 @@ fun FirFunctionCall.isExceptionFreeLibraryCall(session: FirSession): Boolean {
     }
 }
 
+/**
+ * Whether the superclass constructor [this] throws no exception other than by resource exhaustion while it runs no code of the
+ * program: it belongs to a `Throwable`, to `Any`, `Enum` or an abstract collection class of the standard library, or creates an empty
+ * `ArrayList`.
+ */
+internal fun FirConstructorSymbol.isExceptionFreeSuperclassConstructor(session: FirSession): Boolean {
+    val owner = resolvedReturnType.toRegularClassSymbol(session) ?: return false
+    return owner.classId in plainSuperclasses || owner.isThrowableClass(session) ||
+        owner.classId == arrayListClassId && valueParameterSymbols.isEmpty()
+}
+
 private fun FirFunctionCall.isValueTypeMethodCall(name: Name, receiver: FirExpression?): Boolean {
     val arity = when (name) {
         TO_STRING, HASH_CODE -> 0
@@ -143,6 +158,7 @@ internal fun FirExpression.knownCreation(): FirFunctionCall? {
     val expression = (this as? FirSmartCastExpression)?.originalExpression ?: this
     if (expression is FirFunctionCall) return expression
     val property = (expression as? FirPropertyAccessExpression)?.toResolvedCallableSymbol() as? FirPropertySymbol ?: return null
+    property.receiverTemporaryInitializer?.let { return it.knownCreation() }
     val defaultGetter = property.getterSymbol?.fir.let { it == null || it is FirDefaultPropertyGetter }
     if (!property.isVal || property.hasDelegate) return null
     if (!property.isLocal && !(property.isFinal && defaultGetter)) return null
@@ -153,6 +169,15 @@ internal fun FirFunctionCall.isGrowableListAllocation(session: FirSession): Bool
     val symbol = toResolvedCallableSymbol()?.unaliased()?.takeIf { it.isLibraryDeclaration() && !it.hasUserModel(session) } ?: return false
     return if (symbol is FirConstructorSymbol) symbol.callableId.classId == arrayListClassId
     else symbol.callableId in growableListFactories
+}
+
+private val arrayFactories = setOf("arrayOf", "arrayOfNulls", "emptyArray").map { CallableId(kotlinPackage, Name.identifier(it)) }.toSet()
+
+/** Whether [this] is a library call that creates an `Array<T>` whose component type is that of `T`. */
+internal fun FirFunctionCall.isArrayAllocation(session: FirSession): Boolean {
+    val symbol = toResolvedCallableSymbol()?.unaliased()?.takeIf { it.isLibraryDeclaration() && !it.hasUserModel(session) } ?: return false
+    return if (symbol is FirConstructorSymbol) symbol.callableId.classId == StandardClassIds.Array
+    else symbol.callableId in arrayFactories
 }
 
 /** [this] callable, or the constructor that a typealias constructor such as `StringBuilder()` stands for. */

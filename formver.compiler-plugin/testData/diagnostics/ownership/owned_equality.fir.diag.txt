@@ -1,0 +1,7 @@
+/owned_equality.kt: warning: VERIFICATION_SKIPPED
+
+/owned_equality.kt: error: INVALID_MOVED_ACCESS
+
+/owned_equality.kt: warning: VERIFICATION_SKIPPED
+
+/owned_equality.kt: error: INVALID_MOVED_ACCESS

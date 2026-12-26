@@ -24,8 +24,6 @@ inline fun <!VIPER_TEXT!>inlineWithSpecification<!>(bool: Boolean) {
 fun <!VIPER_TEXT!>good_call<!>() {
     test(2)
 
-    // TODO: come up with a proper design for inlining functions with specifications
-    // Currently the precondition is not checked
     inlineWithSpecification(true)
-    inlineWithSpecification(false)
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>inlineWithSpecification(false)<!>
 }

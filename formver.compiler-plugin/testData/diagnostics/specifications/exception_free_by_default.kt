@@ -83,7 +83,11 @@ fun <!VIPER_TEXT!>checkedCapacity<!>(x: Int): Int {
 
 <!VIPER_TEXT!>class InvalidLibraryCapacity<!> : java.util.ArrayList<Int>(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>checkedCapacity(-1)<!>)
 
-<!VIPER_TEXT!>class ThrowingLibraryCapacity<!>(x: Int) : java.util.ArrayList<Int>(<!EXCEPTION_FROM_THROWING_CALL!>throwing(x)<!>)
+<!VIPER_TEXT!>class ThrowingLibraryCapacity<!>(x: Int) : <!EXCEPTION_FROM_UNSPECIFIED_CALL!>java.util.ArrayList<Int>(<!EXCEPTION_FROM_THROWING_CALL!>throwing(x)<!>)<!>
+
+<!VIPER_TEXT!>class LibraryMessage<!>(m: String) : RuntimeException(m)
+
+<!VIPER_TEXT!>class LibraryCause<!>(e: Throwable) : <!EXCEPTION_FROM_UNSPECIFIED_CALL!>RuntimeException(e)<!>
 
 <!VIPER_TEXT!>class Named<!>(val name: String) {
     override fun <!VIPER_TEXT!>toString<!>(): String = name

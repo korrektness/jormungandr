@@ -619,7 +619,7 @@ method joinKeepsList() returns (v_ret_0: Ref)
   anon_7 := anon_6
   inhale isSubtype(typeOf(anon_8), CharSequence())
   anon_9 := anon_8
-  inhale isSubtype(typeOf(anon_10), nullable(functionType()))
+  inhale isSubtype(typeOf(anon_10), nullable(functionType(1)))
   anon_11 := anon_10
   inhale isSubtype(typeOf(list), c_IterableModel())
   MutableListModel_c_IterableModel_upcast(list)
@@ -653,7 +653,7 @@ method joinToStringModel(v_this_extension: Ref, separator: Ref, prefix: Ref,
   requires isSubtype(typeOf(postfix), CharSequence())
   requires isSubtype(typeOf(limit), intType())
   requires isSubtype(typeOf(truncated), CharSequence())
-  requires isSubtype(typeOf(transform), nullable(functionType()))
+  requires isSubtype(typeOf(transform), nullable(functionType(1)))
   ensures acc(c_IterableModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_5), stringType())
   ensures (unfolding acc(c_IterableModel_unique(v_this_extension), wildcard) in
@@ -2935,7 +2935,7 @@ method mapValuesModel(v_this_extension: Ref, transform: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), c_MapModel())
   requires acc(c_MapModel_unique(v_this_extension), write)
-  requires isSubtype(typeOf(transform), functionType())
+  requires isSubtype(typeOf(transform), functionType(1))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(c_MapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_6), c_MapModel())
@@ -3035,7 +3035,7 @@ method mappedValues() returns (v_ret_0: Ref)
       anon_builtin_7 >= 0 &&
       anon_builtin_7 < |iterationSequenceFromRef(anon_3)| ==>
       isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_7]), intType()))
-  inhale isSubtype(typeOf(anon_16), functionType())
+  inhale isSubtype(typeOf(anon_16), functionType(1))
   MutableMapModel_c_MapModel_upcast(map)
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)

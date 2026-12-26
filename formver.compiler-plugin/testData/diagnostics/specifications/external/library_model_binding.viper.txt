@@ -370,7 +370,7 @@ method anyElement(a: Ref) returns (v_ret_0: Ref)
   ensures boolFromRef(v_ret_0)
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(1))
   v_ret_0 := anyModel(a, anon)
   goto lbl_ret_0
   label lbl_ret_0
@@ -379,7 +379,7 @@ method anyElement(a: Ref) returns (v_ret_0: Ref)
 method anyModel(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_3: Ref)
   requires isSubtype(typeOf(v_this_extension), IntArray())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   requires arraySize(v_this_extension) > 0
   ensures isSubtype(typeOf(ret_3), boolType())
   ensures boolFromRef(ret_3)
@@ -413,7 +413,7 @@ function arraySize(v_this: Ref): Int
 method anyModel(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), IntArray())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   requires arraySize(v_this_extension) > 0
   ensures isSubtype(typeOf(ret_1), boolType())
   ensures boolFromRef(ret_1)
@@ -424,7 +424,7 @@ method anyOfEmpty(a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(1))
   v_ret_0 := anyModel(a, anon)
   goto lbl_ret_0
   label lbl_ret_0
@@ -646,7 +646,7 @@ method allModel(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
   requires acc(c_IterableModel_unique(v_this_extension), write)
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures acc(c_IterableModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), boolType())
   ensures boolFromRef(ret_2)
@@ -660,7 +660,7 @@ method allOwned(list: Ref) returns (v_ret_0: Ref)
   ensures boolFromRef(v_ret_0)
 {
   var anon_9: Ref
-  inhale isSubtype(typeOf(anon_9), functionType())
+  inhale isSubtype(typeOf(anon_9), functionType(1))
   MutableListModel_c_IterableModel_upcast(list)
   v_ret_0 := allModel(list, anon_9)
   MutableListModel_c_IterableModel_restore(list)
@@ -1097,7 +1097,7 @@ function length(v_this: Ref): Ref
 
 method letModel(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   requires !(v_this_extension == nullValue())
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
@@ -1112,7 +1112,7 @@ method passesReference(limit: Ref, text: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_3: Ref
   anon_0 := limit
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(1))
   anon_2 := anon_3
   anon_1 := letModel(text, anon_2)
   v_ret_0 := anon_1

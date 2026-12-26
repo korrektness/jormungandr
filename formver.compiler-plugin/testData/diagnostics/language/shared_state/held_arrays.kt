@@ -33,15 +33,21 @@ fun <!VIPER_TEXT!>keepWrite<!>(b: Box, x: Any) {
     b.data[0] = 1
 }<!>
 
-<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>aliasWrite<!>(b: Box, c: Box, x: Any) {
+fun <!VIPER_TEXT!>aliasWrite<!>(b: Box, c: Box, x: Any) {
     b.buffer[0] = null
-    c.buffer[0] = x
-}<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.buffer[0] = x<!>
+}
 
 fun <!VIPER_TEXT!>knownAliasWrite<!>(b: Box, c: Box, x: Any) {
     preconditions { b === c }
     b.buffer[0] = null
-    c.buffer[0] = x
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.buffer[0] = x<!>
+}
+
+fun <!VIPER_TEXT!>knownAliasByteWrite<!>(b: Bytes, c: Bytes) {
+    preconditions { b === c }
+    b.data[0] = 1
+    c.data[0] = 0
 }
 
 fun <!VIPER_TEXT!>inspect<!>(items: @Held Array<Any?>) {

@@ -9,5 +9,3 @@
 /superinterface_delegates.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /superinterface_delegates.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
-
-/superinterface_delegates.kt: error: OWNERSHIP_NOT_ESTABLISHED

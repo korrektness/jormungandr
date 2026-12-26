@@ -1523,6 +1523,12 @@ method writesCell(par_t: Ref, x: Ref) returns (v_ret_0: Ref)
   anon_16 := coerce(sel(sharedRoot().shared_bf_buffer, par_t), Array())
   assert 0 >= 0
   assert 0 < referenceArraySize(anon_16)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_buffer, sharedRoot().shared_bf_bits,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_buffer, sharedRoot().shared_bf_bits,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     anon_16, els(sharedRoot().sharedHeldArrayElements, anon_16)[0 := x])
   inhale inn(sharedRoot().shared_published, par_t)
@@ -1804,6 +1810,12 @@ method writesOther(par_t: Ref, u: Ref, x: Ref) returns (v_ret_0: Ref)
   anon_12 := coerce(sel(sharedRoot().shared_bf_buffer, u), Array())
   assert 0 >= 0
   assert 0 < referenceArraySize(anon_12)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_buffer, sharedRoot().shared_bf_bits,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_buffer, sharedRoot().shared_bf_bits,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     anon_12, els(sharedRoot().sharedHeldArrayElements, anon_12)[0 := u])
   inhale inn(sharedRoot().shared_published, par_t)

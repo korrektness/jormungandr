@@ -101,7 +101,7 @@ method positives(values: Ref) returns (v_ret_0: Ref)
   var anon_10: Ref
   var anon_11: Ref
   var anon_0: Ref
-  inhale isSubtype(typeOf(anon_11), functionType())
+  inhale isSubtype(typeOf(anon_11), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   anon_10 := anon_0

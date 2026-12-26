@@ -43,12 +43,12 @@ method whileLoop(b: Ref) returns (ret_1: Ref)
 
 /loops.kt: info: Generated Viper text for dynamicLambdaInvariant:
 method dynamicLambdaInvariant(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
   label cont
-    invariant isSubtype(typeOf(f), functionType())
+    invariant isSubtype(typeOf(f), functionType(0))
   anon_0 := returnsBoolean()
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -56,7 +56,7 @@ method dynamicLambdaInvariant(f: Ref) returns (v_ret_0: Ref)
     goto cont
   }
   label break
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType())
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -67,15 +67,15 @@ method returnsBoolean() returns (ret_1: Ref)
 
 /loops.kt: info: Generated Viper text for functionAssignment:
 method functionAssignment(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var g: Ref
   var anon_0: Ref
   g := f
   label cont
-    invariant isSubtype(typeOf(g), functionType())
-    invariant isSubtype(typeOf(f), functionType())
+    invariant isSubtype(typeOf(g), functionType(0))
+    invariant isSubtype(typeOf(f), functionType(0))
   anon_0 := returnsBoolean()
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -83,8 +83,8 @@ method functionAssignment(f: Ref) returns (v_ret_0: Ref)
     goto cont
   }
   label break
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(g), functionType())
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType())
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(g), functionType(0))
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -97,8 +97,8 @@ method returnsBoolean() returns (ret_1: Ref)
 method conditionalFunctionAssignment(b: Ref, f: Ref, h: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(b), boolType())
-  requires isSubtype(typeOf(f), functionType())
-  requires isSubtype(typeOf(h), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
+  requires isSubtype(typeOf(h), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var g: Ref
@@ -108,10 +108,10 @@ method conditionalFunctionAssignment(b: Ref, f: Ref, h: Ref)
   } else {
     g := h}
   label cont
-    invariant isSubtype(typeOf(g), functionType())
+    invariant isSubtype(typeOf(g), functionType(0))
     invariant isSubtype(typeOf(b), boolType())
-    invariant isSubtype(typeOf(f), functionType())
-    invariant isSubtype(typeOf(h), functionType())
+    invariant isSubtype(typeOf(f), functionType(0))
+    invariant isSubtype(typeOf(h), functionType(0))
   anon_0 := returnsBoolean()
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -119,10 +119,10 @@ method conditionalFunctionAssignment(b: Ref, f: Ref, h: Ref)
     goto cont
   }
   label break
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(g), functionType())
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(g), functionType(0))
   assert boolFromRef(anon_0) ==> isSubtype(typeOf(b), boolType())
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType())
-  assert boolFromRef(anon_0) ==> isSubtype(typeOf(h), functionType())
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(f), functionType(0))
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(h), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

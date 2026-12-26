@@ -68,8 +68,8 @@ every class that is not abstract, with those of its superclasses, are verified a
 header. A superinterface delegate runs after the superclass constructor and follows the rules of a property initializer. A
 platform-typed one is an unsupported construct, because Kotlin does not check it for null. A construction that Jormungandr cannot convert, that breaks the construction discipline
 (Class laws), or that has a `@NeverVerify` constructor is not verified, and its constructor header gives callers no
-field values. The class's other constructors are still verified. A delegated property makes
-the construction unconvertible, and a `lateinit` property that construction leaves unassigned breaks the discipline.
+field values. The class's other constructors are still verified. A delegated property or one with an explicit
+backing field (`val y: Any field = e`) makes the construction unconvertible, and a `lateinit` property that construction leaves unassigned breaks the discipline.
 
 The construction of an enum is verified once for each entry with arguments or a body: the arguments, the constructor that they
 select, run on these arguments, and the property initializers and `init` blocks in the body of the entry. So `init { verify(bits > 0) }`
@@ -390,10 +390,12 @@ In a specification, `==` is unsupported when the static type of `a` has an `equa
 one that is neither a `@Pure` function nor declared with `@LawfulEquality`, a data class with a `var` component, a data class that contains itself, and any
 type with Dynamic equality. State such a fact with `===`, or compare the properties that matter. The type parameters of
 an external specification are exempt: there `==` is `EqualsRelation`, a relation that only says what a null `a`, a value
-type or an identity class gives. In executed code, `==` is unsupported where an operand may be an owned value and
-`equals` is not value or identity equality.
+type or an identity class gives.
 
-### What `==` and string templates may keep
+In executed code, the generated `equals` of a data class reads the `var` components of an operand that the function owns
+as unknown values, so what the function knows about them does not decide the comparison. A `val` component keeps its value.
+
+### What `==`, string templates and searches may keep
 
 An executed `a == b` calls `equals`, and a string template calls `toString` on each part, which by default calls
 `hashCode`. When such a call may run code of your program or of a library, it may store its operands, as a call with a
@@ -401,13 +403,19 @@ parameter that is not `@Borrowed` may: a `@Borrowed` operand is a `LOCALITY_MISM
 conditional operand, written with `if`, `when` or `?:`, stands for each of its results, and the subject of a `when` for
 the expression it is made from. A later part of a template cannot use what an earlier part moved.
 
+The same holds for the argument of a [search of a collection](#equality) with a bundled `@Pure` model, such as
+`contains`, `indexOf`, `containsKey`, `containsValue` and `Map.get`, when the `equals` or `hashCode` of the argument may run
+such code. `getOrPut` searches for its key before it runs the lambda, so the lambda cannot use a key that you annotate as
+owned and that this search may keep.
+
 No such code runs for:
 
 - numbers, `Char`, `Boolean`, `String`, `Unit` and, in a template, `StringBuilder`;
 - `==` with identity equality, and `==` with `null`;
+- a search for a value with identity equality that inherits `hashCode` from `Any` or `Enum`;
 - `toString` on a final class that overrides neither `toString` nor `hashCode`, and on an enum class that does not
   override `toString`;
-- the generated `equals` or `toString` of a data or value class, when none runs for any of its components;
+- the generated `equals`, `hashCode` or `toString` of a data or value class, when none runs for any of its components;
 - an `equals`, `toString` or `hashCode` that is `@Pure` in a final class, and `==` on a `@LawfulEquality` type.
 
 ### When `toString` runs
@@ -430,8 +438,9 @@ This introduces no assumption about `equals`.
 
 In executed code, `a === b` gives an arbitrary Boolean when both operands may hold a value of the same type among
 the signed and unsigned integer types, `Char`, `Boolean`, `String`, `Float` and `Double`, such as `x: Any` and
-`y: Int`. The JVM boxes primitive values and shares boxes of small integers, so whether two representations of
-one value are the same object depends on the value and on where each representation came from. Jormungandr evaluates
+`y: Int`, or when both may hold boxed value classes. In particular, an open interface may have value-class
+implementations in other modules. Whether two boxes of one value are the same object depends on the value and
+on where each box came from. Jormungandr evaluates
 both operands in order and rejects the comparison if it contains a jump out of itself or occurs in a `@Pure` body.
 External specifications' own type parameters denote model elements and are exempt from this rule.
 
@@ -928,6 +937,18 @@ implementation inherited from a superclass when the class adds an interface. Thi
 body even when its declaration has `@NeverVerify`. Abstract intermediate classes carry no implementation harness;
 their concrete subclasses carry the obligations.
 
+An implementation without Kotlin source is checked too, from what is known about it. A member that a class inherits from a
+library class has the contract of its external model. A member that Kotlin generates for a data or value class, such as
+`component1` or `hashCode`, has only its result type:
+
+```kotlin
+interface PositiveHash {
+    @SpecOf("hashCode") fun hashSpec() { postconditions<Int> { result -> result > 0 } }
+    override fun hashCode(): Int
+}
+data class Point(val x: Int) : PositiveHash          // OVERRIDE_NOT_REFINING: write `hashCode` in the class
+```
+
 A member that a class forwards with `by` overrides that member of every other supertype. It is checked in each
 concrete class that has it, against every contract that it inherits, from the contract that the interface after `by` gives the
 member:
@@ -1150,7 +1171,8 @@ may run or control may leave the function:
 
 - a call of a function that is not `@Pure`, a constructor call, a call of a function object, and every point that forgets the `var` properties of
   shared objects ([Unique and shared paths](#unique-and-shared-paths)), such as an access of a `@Volatile` property;
-- a `throw` and an operation that may throw, such as a cast;
+- a `throw` and an operation that may throw, such as a cast or a write to an `Array<T>` that may throw an
+  `ArrayStoreException` (see [Exceptions](#exceptions));
 - the head of a loop, and the end of the function.
 
 ```kotlin
@@ -1222,8 +1244,18 @@ and execute property initializers and init blocks in declaration order. Secondar
 When delegation targets a library superclass, the constructor proof evaluates the supplied arguments in call order,
 including their checks and exceptional exits. It does not execute the library constructor body: the fields of that
 superclass and its ancestors, except `lateinit` fields, are assumed to hold values of their declared types.
+The library constructor may keep the arguments, change every shared object and throw. It changes nothing if its class is in
+`kotlin`, `kotlin.collections`, `java.lang` or `java.util`, its parameters are primitive values and strings, and it cannot
+use `this`. It throws nothing if, in addition, its class is `Any`, `Enum`, a `Throwable` or an abstract collection class, or if
+it is `ArrayList()`.
+
+In these four packages, the constructor of a `Throwable` can use `this` only by calling an override of `fillInStackTrace`,
+that of `Any`, `Enum` or an abstract collection class cannot use it, and that of another class can use it by calling any override. A
+superinterface delegate counts as an override of every member. The constructor of any other library class can use `this`.
+A class whose library superclass constructor can use `this` gives shared objects. Its construction, that of its source superclasses
+included, treats `this` as shared: it reads a stored `var` like that of any shared object, and owns nothing that `this` stores.
 The returned representation and its opened-predicate description include the invariants. A violating proof reports
-`VERIFICATION_CONDITION_NOT_ESTABLISHED` naming the law. Delegated properties in law-bearing classes are rejected with `INVALID_LAW`.
+`VERIFICATION_CONDITION_NOT_ESTABLISHED` naming the law. Delegated properties and explicit backing fields in law-bearing classes are rejected with `INVALID_LAW`.
 
 A construction-discipline violation is reported with its reason: `INVALID_LAW` for classes with own or inherited
 class laws, and `VERIFICATION_SKIPPED` for other classes. Callers of such a constructor still assume the class laws.
@@ -1613,7 +1645,8 @@ than to read or write a field, to pass it to a `@Borrowed` parameter, or to
 call a member that borrows `this` (`@Borrowed`, `@Unique @Borrowed` or
 `@Unique @Pure`): for example, it calls an unannotated member function, reads
 an open property or one with a custom getter, stores `this`, or captures it in
-a lambda that is not inlined. Such a class compiles as usual, but its objects
+a lambda that is not inlined. It also happens when the constructor of a
+library superclass can use `this` (see Class laws). Such a class compiles as usual, but its objects
 cannot be owned:
 
 ```kotlin
@@ -1857,7 +1890,7 @@ fun moveWhilePassing(b: @Unique Node, h: @Unique Holder) {
 
 A parameter without annotations may keep its argument, so its object must not have another owner at the call. A call where a later
 argument may have moved the object to one is `UNSUPPORTED_OWNERSHIP`. An array keeps an element in the same way, so the rule applies to
-`set(value = b, index = ...)` and `fill(b, ...)`. This holds also where the path was assigned a new object since, and
+`set(value = b, index = ...)`, `fill(b, ...)` and a vararg element, which a later element or a later argument may move. This holds also where the path was assigned a new object since, and
 where a later argument is a call that borrows an owner of the object, since that call may move it:
 
 ```kotlin
@@ -1869,7 +1902,9 @@ fun keepWhileMoving(b: @Unique Node, h: @Unique Holder) {
 ```
 
 A `@Unique` parameter needs an object that no other code refers to. A call where a later argument passes the object, or a part of
-it, to a parameter without annotations, stores it in a shared object or binds it to a shared local is `UNSUPPORTED_OWNERSHIP`:
+it, to a parameter without annotations, stores it in a shared object, binds it to a shared local or moves it to another owner is
+`UNSUPPORTED_OWNERSHIP`. So is an inline call where a later argument assigns another object to the variable or property that the
+argument reads:
 
 ```kotlin
 class Registry(var last: Node?) {
@@ -1950,6 +1985,27 @@ inline call may move the object passed to a parameter without annotations; that 
 An `inline` `@Pure` function or getter is instead verified and called like any other `@Pure` function. One with a
 `reified` type parameter is unsupported.
 
+A call must meet the preconditions of the inline function, in a specification too, and a failure is reported at the
+call. The caller learns what the body does, not only what the postconditions say. `old` in the inlined body reads the
+state in which the call enters the body, which in a specification is the state that the specification reads. `old` in a
+lambda reads the entry state of the function that the lambda is written in, wherever the lambda runs. `old` in a default
+argument reads the state in which the default is evaluated.
+
+```kotlin
+inline fun raise(g: @Unique @Borrowed Gauge) {
+    preconditions { g.level < 100 }
+    g.level = g.level + 1
+    verify(g.level == old(g.level) + 1)
+}
+
+fun raisesTwice(g: @Unique @Borrowed Gauge) {
+    preconditions { g.level == 0 }
+    raise(g)
+    raise(g)                      // `old(g.level)` is 1 in this call
+    verify(g.level == 2)          // verifies
+}
+```
+
 A lambda passed to an inline function owns a parameter it annotates, as in
 `{ c: @Unique Counter -> ... }`. A parameter without annotations is shared,
 whatever the inline function passes to it.
@@ -1975,6 +2031,12 @@ and `null` otherwise, and `takeUnless` the reverse.
 Assertions, exceptions, and labelled returns in the lambda are verified in the
 caller's flow. Returning an owned object from a lambda called in place moves it,
 whether it is returned explicitly or is the lambda's last expression.
+
+A default value is verified with the function or constructor that declares it, also when that has no body and when no call omits the
+argument. It must hold for every receiver and earlier argument of their types. The function's preconditions do not help, because
+a call checks them after it evaluates the default values: in `fun at(a: IntArray, i: Int, v: Int = a[i])`, `a[i]` is an error
+whatever the function requires of `i`. A call that omits the argument also verifies the default value for its own arguments.
+For an enum constructor that an entry runs, only the entries that omit the argument verify the default value.
 
 A default argument may read `var` properties through a `@Unique` parameter of
 its function, as in `fun show(c: @Unique Counter, k: Int = c.n)`.
@@ -2029,6 +2091,10 @@ has no contract: its result is an arbitrary value of the result type.
 
 A function type does not state that an input is owned, so the holder may pass one object twice. A lambda or anonymous
 function with a `@Unique` parameter or receiver is therefore an `UNSUPPORTED_FEATURE` as a lambda value.
+
+A lambda that the default value of a parameter creates is verified with the function that declares the default, whether or
+not a call omits the argument. Its body knows the types of the earlier parameters it captures, and not the function's
+preconditions. This includes a default for an inlined parameter of an `inline` function.
 
 The result of a call has the uniqueness that the called function declares,
 before its type parameters are replaced, so a result typed by a type parameter
@@ -2227,7 +2293,9 @@ lambda, or an inline parameter bound to one, is verified through the inline
 call path with Kotlin's calls-in-place ownership analysis. A search whose
 lambda is a single pure expression preserves the predicate at its witness
 and its negation before that witness. `count` is bounded by the collection
-size. `fold` carries its accumulator through the loop and returns it.
+size. `fold` carries its accumulator through the loop and returns it. Its initial value runs
+before the elements are read, so they include what it adds to an owned receiver. An initial value that may assign
+the variable holding an owned receiver is an `UNSUPPORTED_FEATURE`.
 `map`, `mapNotNull`, `filter` and `filterNot` return an owned List described by the computed iteration
 sequence. A single pure `map` expression determines every result element at
 its corresponding source index. A single pure `filter` predicate holds for
@@ -2304,6 +2372,13 @@ return. `throw`, failed `require` and `check`, `error`, `!!` on null,
 failed `as` casts, a read of an unassigned `lateinit` property, and a null
 platform-typed value at a use listed under [Verification Control](#verification-control) leave abnormally.
 Their operands are evaluated first.
+
+A write to an element of an `Array<T>`, `fill` and `copyInto` may throw an `ArrayStoreException`, because the array object may
+have a component type below `T`: `arrayOf("a") as Array<Any>` holds only strings. A write throws nothing when it stores the
+literal `null`, when `T` is a final class or an array of such a class or of primitive values, or when the array is known to
+have been created with the element type `T`: a call of `arrayOf`, `arrayOfNulls`, `emptyArray` or the `Array` constructor, or a `val`
+initialized by one that has no custom getter and cannot be overridden. When `copyInto` throws, it may have copied some elements.
+
 Casts and `!!` in specifications and `@Pure` bodies follow
 [Pure functions and specifications](#pure-functions-and-specifications).
 
@@ -2444,6 +2519,7 @@ The option covers declarations as follows:
   [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) throws nothing either. On any other receiver, such
   as `Any`, the call may dispatch to an override and reports `EXCEPTION_FROM_UNSPECIFIED_CALL`.
 - A [search of an array](#arrayt) for a value with known equality throws nothing, unless you supply a model of the search.
+- A write to an array that may throw an `ArrayStoreException` (see [Exceptions](#exceptions)) reports `EXCEPTION_FROM_THROW`.
 - String concatenation, `+` or a string template, and `StringBuilder.append` of a `Char` or a `String` throw only when
   the result would exceed `Int.MAX_VALUE` UTF-16 code units, which is resource exhaustion (see
   [Exceptions boundary](#exceptions-boundary)): that exit may reach an enclosing `catch`, and no condition is checked

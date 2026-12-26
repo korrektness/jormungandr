@@ -305,6 +305,10 @@ method ObservationBase_c_ClassObservation_restore(this: Ref)
       (unfolding acc(c_ClassObservation_unique(this), wildcard) in
         intFromRef(c_ClassObservation_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(ObservationBase_f_value(this)) &&
+      intFromRef(ObservationBase_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       ObservationBase_f_scaled(this, factor) ==
       old((unfolding acc(c_ClassObservation_unique(this), wildcard) in
@@ -902,7 +906,17 @@ method ObservationLeaf_c_ObservationBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_ObservationBase_f_value(this)) &&
       intFromRef(c_ObservationBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+        (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              -715827882 <= intFromRef(c_ObservationBase_f_value(this)))) &&
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              intFromRef(c_ObservationBase_f_value(this)) <= 715827882)) &&
+          0 <= intFromRef(factor) &&
+          intFromRef(factor) <= 3)) ==>
       (unfolding acc(ObservationLeaf_unique(this), wildcard) in
         (unfolding acc(ObservationMiddle_unique(this), wildcard) in
           c_ObservationBase_f_scaled(this, factor))) ==
@@ -1778,7 +1792,17 @@ method ObservationLeaf_c_ObservationBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_ObservationBase_f_value(this)) &&
       intFromRef(c_ObservationBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+        (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              -715827882 <= intFromRef(c_ObservationBase_f_value(this)))) &&
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              intFromRef(c_ObservationBase_f_value(this)) <= 715827882)) &&
+          0 <= intFromRef(factor) &&
+          intFromRef(factor) <= 3)) ==>
       (unfolding acc(ObservationLeaf_unique(this), wildcard) in
         (unfolding acc(ObservationMiddle_unique(this), wildcard) in
           c_ObservationBase_f_scaled(this, factor))) ==
@@ -1850,7 +1874,9 @@ method inlineClassBorrow(leaf: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_6: Ref
   var anon_7: Ref
-  var anon_8: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
   anon_5 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_value(leaf)))
@@ -1858,18 +1884,48 @@ method inlineClassBorrow(leaf: Ref) returns (v_ret_0: Ref)
   anon_0 := leaf
   anon_1 := intToRef(3)
   ObservationLeaf_c_ObservationBase_upcast(anon_0)
-  anon_6 := updateBase(anon_0, anon_1)
+  unfold acc(c_ObservationBase_unique(anon_0), write)
+  anon_7 := anon_0.n
+  fold acc(c_ObservationBase_unique(anon_0), write)
+  if (((let anon_builtin ==
+    (unaryMinusLong(longToRef(715827882))) in
+    -longFromRef(longToRef(715827882))) <
+  (let anon_builtin ==
+    (plusLongLong(convertIntToLong(anon_7), convertIntToLong(anon_1))) in
+    longFromRef(convertIntToLong(anon_7)) +
+    longFromRef(convertIntToLong(anon_1))) ?
+    -1 :
+    ((let anon_builtin ==
+      (unaryMinusLong(longToRef(715827882))) in
+      -longFromRef(longToRef(715827882))) >
+    (let anon_builtin ==
+      (plusLongLong(convertIntToLong(anon_7), convertIntToLong(anon_1))) in
+      longFromRef(convertIntToLong(anon_7)) +
+      longFromRef(convertIntToLong(anon_1))) ?
+      1 :
+      0)) <=
+  0) {
+    var anon_8: Ref
+    unfold acc(c_ObservationBase_unique(anon_0), write)
+    anon_8 := anon_0.n
+    anon_6 := leInts(compareToLongLong(plusLongLong(convertIntToLong(anon_8),
+      convertIntToLong(anon_1)), longToRef(715827882)), intToRef(0))
+    fold acc(c_ObservationBase_unique(anon_0), write)
+  } else {
+    anon_6 := boolToRef(false)}
+  assert boolFromRef(anon_6)
+  anon_9 := updateBase(anon_0, anon_1)
   label lbl_ret_3
   ObservationLeaf_c_ObservationBase_restore(anon_0)
   inhale isSubtype(typeOf(v_ret_3), unitType())
-  anon_7 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
+  anon_10 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_value(leaf)))
-  assert intFromRef(anon_7) == boundedInt(intFromRef(before) + 3)
+  assert intFromRef(anon_10) == boundedInt(intFromRef(before) + 3)
   unfold acc(ObservationLeaf_unique(leaf), write)
   leaf.extra := intToRef(7)
-  anon_8 := leaf.extra
-  assert intFromRef(anon_8) == 7
+  anon_11 := leaf.extra
+  assert intFromRef(anon_11) == 7
   label lbl_ret_0
   fold acc(ObservationLeaf_unique(leaf), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2213,7 +2269,17 @@ method ObservationLeaf_c_ObservationBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_ObservationBase_f_value(this)) &&
       intFromRef(c_ObservationBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+        (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              -715827882 <= intFromRef(c_ObservationBase_f_value(this)))) &&
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              intFromRef(c_ObservationBase_f_value(this)) <= 715827882)) &&
+          0 <= intFromRef(factor) &&
+          intFromRef(factor) <= 3)) ==>
       (unfolding acc(ObservationLeaf_unique(this), wildcard) in
         (unfolding acc(ObservationMiddle_unique(this), wildcard) in
           c_ObservationBase_f_scaled(this, factor))) ==
@@ -2287,7 +2353,9 @@ method classFieldBorrow(holder: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_6: Ref
   var anon_7: Ref
-  var anon_8: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
   unfold acc(ObservationHolder_unique(holder), write)
   anon_5 := (unfolding acc(ObservationLeaf_unique(leaf(holder)), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf(holder)), wildcard) in
@@ -2296,18 +2364,48 @@ method classFieldBorrow(holder: Ref) returns (v_ret_0: Ref)
   anon_0 := leaf(holder)
   anon_1 := intToRef(4)
   ObservationLeaf_c_ObservationBase_upcast(anon_0)
-  anon_6 := updateBase(anon_0, anon_1)
+  unfold acc(c_ObservationBase_unique(anon_0), write)
+  anon_7 := anon_0.n
+  fold acc(c_ObservationBase_unique(anon_0), write)
+  if (((let anon_builtin ==
+    (unaryMinusLong(longToRef(715827882))) in
+    -longFromRef(longToRef(715827882))) <
+  (let anon_builtin ==
+    (plusLongLong(convertIntToLong(anon_7), convertIntToLong(anon_1))) in
+    longFromRef(convertIntToLong(anon_7)) +
+    longFromRef(convertIntToLong(anon_1))) ?
+    -1 :
+    ((let anon_builtin ==
+      (unaryMinusLong(longToRef(715827882))) in
+      -longFromRef(longToRef(715827882))) >
+    (let anon_builtin ==
+      (plusLongLong(convertIntToLong(anon_7), convertIntToLong(anon_1))) in
+      longFromRef(convertIntToLong(anon_7)) +
+      longFromRef(convertIntToLong(anon_1))) ?
+      1 :
+      0)) <=
+  0) {
+    var anon_8: Ref
+    unfold acc(c_ObservationBase_unique(anon_0), write)
+    anon_8 := anon_0.n
+    anon_6 := leInts(compareToLongLong(plusLongLong(convertIntToLong(anon_8),
+      convertIntToLong(anon_1)), longToRef(715827882)), intToRef(0))
+    fold acc(c_ObservationBase_unique(anon_0), write)
+  } else {
+    anon_6 := boolToRef(false)}
+  assert boolFromRef(anon_6)
+  anon_9 := updateBase(anon_0, anon_1)
   label lbl_ret_3
   ObservationLeaf_c_ObservationBase_restore(anon_0)
   inhale isSubtype(typeOf(v_ret_3), unitType())
-  anon_7 := (unfolding acc(ObservationLeaf_unique(leaf(holder)), wildcard) in
+  anon_10 := (unfolding acc(ObservationLeaf_unique(leaf(holder)), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf(holder)), wildcard) in
         c_ObservationBase_f_value(leaf(holder))))
-  assert intFromRef(anon_7) == boundedInt(intFromRef(before) + 4)
+  assert intFromRef(anon_10) == boundedInt(intFromRef(before) + 4)
   unfold acc(ObservationLeaf_unique(leaf(holder)), write)
   leaf(holder).extra := intToRef(8)
-  anon_8 := leaf(holder).extra
-  assert intFromRef(anon_8) == 8
+  anon_11 := leaf(holder).extra
+  assert intFromRef(anon_11) == 8
   label lbl_ret_0
   fold acc(ObservationLeaf_unique(leaf(holder)), write)
   fold acc(ObservationHolder_unique(holder), write)
@@ -2530,7 +2628,17 @@ method ObservationLeaf_c_ObservationBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_ObservationBase_f_value(this)) &&
       intFromRef(c_ObservationBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+        (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              -715827882 <= intFromRef(c_ObservationBase_f_value(this)))) &&
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              intFromRef(c_ObservationBase_f_value(this)) <= 715827882)) &&
+          0 <= intFromRef(factor) &&
+          intFromRef(factor) <= 3)) ==>
       (unfolding acc(ObservationLeaf_unique(this), wildcard) in
         (unfolding acc(ObservationMiddle_unique(this), wildcard) in
           c_ObservationBase_f_scaled(this, factor))) ==
@@ -2906,7 +3014,17 @@ method ObservationLeaf_c_ObservationBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_ObservationBase_f_value(this)) &&
       intFromRef(c_ObservationBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+        (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              -715827882 <= intFromRef(c_ObservationBase_f_value(this)))) &&
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              intFromRef(c_ObservationBase_f_value(this)) <= 715827882)) &&
+          0 <= intFromRef(factor) &&
+          intFromRef(factor) <= 3)) ==>
       (unfolding acc(ObservationLeaf_unique(this), wildcard) in
         (unfolding acc(ObservationMiddle_unique(this), wildcard) in
           c_ObservationBase_f_scaled(this, factor))) ==
@@ -3141,7 +3259,17 @@ method ObservationLeaf_c_ObservationBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_ObservationBase_f_value(this)) &&
       intFromRef(c_ObservationBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+        (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              -715827882 <= intFromRef(c_ObservationBase_f_value(this)))) &&
+          (unfolding acc(ObservationLeaf_unique(this), wildcard) in
+            (unfolding acc(ObservationMiddle_unique(this), wildcard) in
+              intFromRef(c_ObservationBase_f_value(this)) <= 715827882)) &&
+          0 <= intFromRef(factor) &&
+          intFromRef(factor) <= 3)) ==>
       (unfolding acc(ObservationLeaf_unique(this), wildcard) in
         (unfolding acc(ObservationMiddle_unique(this), wildcard) in
           c_ObservationBase_f_scaled(this, factor))) ==
@@ -3771,6 +3899,10 @@ method DirectObservation_c_ClassObservation_restore(this: Ref)
       (unfolding acc(c_ClassObservation_unique(this), wildcard) in
         intFromRef(c_ClassObservation_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(DirectObservation_f_value(this)) &&
+      intFromRef(DirectObservation_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       DirectObservation_f_scaled(this, factor) ==
       old((unfolding acc(c_ClassObservation_unique(this), wildcard) in
@@ -4149,6 +4281,10 @@ method DirectObservation_c_AbstractObservation_restore(this: Ref)
       intFromRef(c_AbstractObservation_c_ClassObservation_f_value_args_c_ClassObservation_ret_Int(this)) &&
       intFromRef(c_AbstractObservation_c_ClassObservation_f_value_args_c_ClassObservation_ret_Int(this)) <=
       715827882 &&
+      0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(DirectObservation_f_value(this)) &&
+      intFromRef(DirectObservation_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       DirectObservation_f_scaled(this, factor) ==
@@ -4574,6 +4710,10 @@ method RefinementBase_c_ClassObservation_restore(this: Ref)
       (unfolding acc(c_ClassObservation_unique(this), wildcard) in
         intFromRef(c_ClassObservation_f_value(this)) <= 715827882) &&
       0 <= intFromRef(factor) &&
+      intFromRef(factor) <= 3) &&
+      (-715827882 <= intFromRef(RefinementBase_f_value(this)) &&
+      intFromRef(RefinementBase_f_value(this)) <= 715827882 &&
+      0 <= intFromRef(factor) &&
       intFromRef(factor) <= 3) ==>
       RefinementBase_f_scaled(this, factor) ==
       old((unfolding acc(c_ClassObservation_unique(this), wildcard) in
@@ -4981,7 +5121,14 @@ method RefinementLeaf_c_RefinementBase_restore(this: Ref)
       old(-715827882 <= intFromRef(c_RefinementBase_f_value(this)) &&
       intFromRef(c_RefinementBase_f_value(this)) <= 715827882 &&
       0 <= intFromRef(factor) &&
-      intFromRef(factor) <= 3) ==>
+      intFromRef(factor) <= 3) &&
+      (unfolding acc(RefinementLeaf_unique(this), wildcard) in
+        (unfolding acc(RefinementLeaf_unique(this), wildcard) in
+          -715827882 <= intFromRef(c_RefinementBase_f_value(this))) &&
+        (unfolding acc(RefinementLeaf_unique(this), wildcard) in
+          intFromRef(c_RefinementBase_f_value(this)) <= 715827882) &&
+        0 <= intFromRef(factor) &&
+        intFromRef(factor) <= 3) ==>
       (unfolding acc(RefinementLeaf_unique(this), wildcard) in
         c_RefinementBase_f_scaled(this, factor)) ==
       old(c_RefinementBase_f_scaled(this, factor)))

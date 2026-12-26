@@ -1,4 +1,4 @@
-SnaKt verified 78 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
+SnaKt verified 82 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
 
 callees.kt
   Again
@@ -35,8 +35,10 @@ callees.kt
   Pair2
   Registry
   Returns.go
+  Returns.go.default.u
   Shape.area
   Spinner.go
+  Spinner.go.default.u
   SpinsOnCreation
   Tagged
   WithCompanion
@@ -95,6 +97,7 @@ callees.kt
   measured
     assumed terminating: kotlin.Int.minus(Int): Int
   measuredDefault
+  measuredDefault.default.u
   namesCompanion
     assumed terminating: kotlin.Any.Any(): Any
   namesInheritingObject
@@ -130,5 +133,6 @@ callees.kt
     opaque library call: kotlin.io.println(Int): Unit
   viaDefault
     assumed terminating: kotlin.Int.plus(Int): Int
+  viaDefault.default.u
   viaDelegate
   viaInitializer

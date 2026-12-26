@@ -98,7 +98,7 @@ method countTo(c: Ref, n: Ref) returns (v_ret_0: Ref)
 /unique_loop_framing.kt: info: Generated Viper text for repeat:
 method repeat(n: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
@@ -107,7 +107,7 @@ method repeat(n: Ref, f: Ref) returns (v_ret_0: Ref)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(f), functionType())
+    invariant isSubtype(typeOf(f), functionType(0))
   anon_0 := ltInts(i, n)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
@@ -118,7 +118,7 @@ method repeat(n: Ref, f: Ref) returns (v_ret_0: Ref)
   label break
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(n), intType())
-  assert isSubtype(typeOf(f), functionType())
+  assert isSubtype(typeOf(f), functionType(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -603,5 +603,5 @@ method lambdaInLoopReachesRoot(a: Ref, n: Ref) returns (v_ret_0: Ref)
 
 method repeat(n: Ref, f: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())

@@ -2838,6 +2838,29 @@ method con(par_previous: Ref) returns (v_ret_0: Ref)
   unfold acc(Chained_unique(v_ret_0), write)
 }
 
+Chained.constructor0.default.previous:
+function g_previous(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chained())
+  ensures isSubtype(typeOf(result), nullable(Chained()))
+
+
+method Default_previous(par_previous: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := con(nullValue())
+  inhale typeOf(anon) == Chained()
+  fold acc(Chained_unique(anon), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method con(par_previous: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_previous), nullable(Chained()))
+  ensures isSubtype(typeOf(ret_2), Chained())
+  ensures g_previous(ret_2) == par_previous
+  ensures g_previous(ret_2) == par_previous
+
+
 /owner_marks_classes.kt: info: Generated Viper text for constructCyclic:
 field shared_token: FieldMap
 

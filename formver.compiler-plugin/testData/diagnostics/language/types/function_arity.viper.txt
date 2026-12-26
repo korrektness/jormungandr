@@ -1,0 +1,236 @@
+/function_arity.kt: info: Generated Viper text for sameArity:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sameArity() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  x := anon
+  assert isSubtype(typeOf(x), functionType(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+sameArity.lambda0.invoke:
+method invoke(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_arity.kt: info: Generated Viper text for receiverCountsAsArgument:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method receiverCountsAsArgument() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var f: Ref
+  var anon: Ref
+  var x: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  f := anon
+  x := f
+  assert isSubtype(typeOf(x), functionType(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+receiverCountsAsArgument.lambda0.invoke:
+method invoke(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := this
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_arity.kt: info: Generated Viper text for otherArity:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method otherArity() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  x := anon
+  assert isSubtype(typeOf(x), functionType(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+otherArity.lambda0.invoke:
+method invoke(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_arity.kt: info: Generated Viper text for arityFromTest:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method arityFromTest(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (isSubtype(typeOf(x), functionType(0))) {
+    assert isSubtype(typeOf(x), functionType(1))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/function_arity.kt: info: Generated Viper text for arityFromCast:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method arityFromCast(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := x
+  if (isSubtype(typeOf(anon), functionType(1))) {
+    inhale isSubtype(typeOf(anon), functionType(1))
+  } else {
+    inhale false}
+  assert isSubtype(typeOf(x), functionType(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/function_arity.kt: info: Generated Viper text for arityWhen:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method arityWhen() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_1: Ref
+  var n: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_1), functionType(1))
+  x := anon_1
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), functionType(0))) {
+    n := intToRef(0)
+  } elseif (isSubtype(typeOf(anon_0), functionType(1))) {
+    n := intToRef(1)
+  } else {
+    n := intToRef(2)}
+  assert intFromRef(n) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+arityWhen.lambda0.invoke:
+method invoke(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_arity.kt: info: Generated Viper text for castInTry:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method castInTry() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_1: Ref
+  var reached: Ref
+  var anon_0: Ref
+  var e: Ref
+  inhale isSubtype(typeOf(anon_1), functionType(1))
+  x := anon_1
+  reached := intToRef(0)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), functionType(0))) {
+    inhale isSubtype(typeOf(anon_0), functionType(0))
+  } else {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  reached := intToRef(1)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), ClassCastException())
+  reached := intToRef(2)
+  goto tryExit
+  label tryExit
+  assert intFromRef(reached) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+castInTry.lambda0.invoke:
+method invoke(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_arity.kt: info: Generated Viper text for suspendArity:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method suspendArity(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), suspendFunctionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  x := f
+  assert isSubtype(typeOf(x), functionType(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

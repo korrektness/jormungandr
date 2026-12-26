@@ -179,11 +179,11 @@ method reorderedWithAssertionFails() returns (v_ret_0: Ref)
 /stdlib_scope_clients.kt: info: Generated Viper text for ScopeCallback:
 function g_block(this: Ref): Ref
   requires isSubtype(typeOf(this), ScopeCallback())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(1))
 
 
 method con(par_block: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_block), functionType())
+  requires isSubtype(typeOf(par_block), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), ScopeCallback())
   ensures g_block(v_ret_0) == par_block
   ensures g_block(v_ret_0) == par_block
@@ -201,7 +201,7 @@ method con(par_block: Ref) returns (v_ret_0: Ref)
 /stdlib_scope_clients.kt: info: Generated Viper text for throwingCallbackAccess:
 function block(this: Ref): Ref
   requires isSubtype(typeOf(this), ScopeCallback())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(1))
 
 
 function size(this: Ref): Ref
@@ -264,22 +264,22 @@ method throwingCallbackAccess(callback: Ref, reversed: Ref)
     }
     inhale isSubtype(typeOf(anon_7), unitType())
   } else {
-    var anon_3: Ref
+    var anon_4: Ref
     var v_ret_5: Ref
     var anon_11: Ref
     var anon_12: Ref
     var anon_13: Ref
-    var anon_4: Ref
+    var anon_3: Ref
     var anon_15: Ref
     evaluatedReceiver := boolToRef(true)
     v_ret_5 := intToRef(7)
     goto lbl_ret_5
     label lbl_ret_5
-    anon_3 := v_ret_5
-    anon_4 := callback
-    if (isSubtype(typeOf(anon_4), ScopeCallback())) {
-      inhale isSubtype(typeOf(anon_4), ScopeCallback())
-      anon_13 := anon_4
+    anon_4 := v_ret_5
+    anon_3 := callback
+    if (isSubtype(typeOf(anon_3), ScopeCallback())) {
+      inhale isSubtype(typeOf(anon_3), ScopeCallback())
+      anon_13 := anon_3
     } else {
       var anon_14: Ref
       if (boolFromRef(anon_14)) {

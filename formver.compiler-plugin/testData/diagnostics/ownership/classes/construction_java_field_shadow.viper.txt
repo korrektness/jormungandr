@@ -11,9 +11,6 @@ function lock(this: Ref): Ref
 
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), ShadowingWriter())
-  ensures isSubtype(typeOf(v_ret_0), ShadowingWriter()) &&
-    (isSubtype(typeOf(v_ret_0), StringWriter()) &&
-    isSubtype(typeOf(v_ret_0), Writer()))
   ensures intFromRef(lock(v_ret_0)) == 1
 {
   var anon_0: Ref
@@ -28,7 +25,4 @@ method con() returns (v_ret_0: Ref)
   fold acc(StringWriter_unique(v_ret_0), write)
   fold acc(ShadowingWriter_unique(v_ret_0), write)
   label lbl_ret_0
-  unfold acc(ShadowingWriter_unique(v_ret_0), write)
-  unfold acc(StringWriter_unique(v_ret_0), write)
-  unfold acc(Writer_unique(v_ret_0), write)
 }

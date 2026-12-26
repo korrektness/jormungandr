@@ -94,7 +94,7 @@ inline fun <!VERIFICATION_SKIPPED!>inlineConsumer<!>(<!UNSUPPORTED_FEATURE!>f: @
 
 @Pure fun <!VERIFICATION_SKIPPED!>pureConsumer<!>(<!UNSUPPORTED_FEATURE!>f: @Pure (Int) -> Int<!>): Int = f(3)
 
-fun <!VERIFICATION_SKIPPED!>defaultedCallback<!>(<!UNSUPPORTED_FEATURE!>f: @Pure (Int) -> Int = { it }<!>): Int = f(3)
+fun <!VERIFICATION_SKIPPED, VERIFICATION_SKIPPED!>defaultedCallback<!>(<!UNSUPPORTED_FEATURE, UNSUPPORTED_FEATURE!>f: @Pure (Int) -> Int = { it }<!>): Int = f(3)
 
 fun <!VERIFICATION_SKIPPED!>uncheckedCallback<!>(f: (Int) -> Int) {
     applyTwice(<!UNSUPPORTED_FEATURE!>f<!>, 3)

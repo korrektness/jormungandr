@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.capturedLocals
 import org.jetbrains.kotlin.formver.core.conversion.capturedReceivers
+import org.jetbrains.kotlin.formver.core.conversion.OldState
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.description
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
@@ -49,6 +50,9 @@ class LambdaExp(
     FunctionSignature by signature {
     override val type: TypeEmbedding
         get() = samType ?: callableType.asTypeEmbedding()
+
+    /** The state that `old` reads in this lambda. */
+    val oldState: OldState get() = parentCtx.oldState
 
     override fun insertCall(
         args: List<ExpEmbedding>,
@@ -101,7 +105,7 @@ class LambdaExp(
         val scope = ctx.ownershipFrame.scopeWith(ctx.retrievePropertiesAndParameters().toList())
         val frame = ctx.ownershipFrame.inlined(analysis, call, emptyList(), scope)
         val factory = MethodContextFactory(signature, parameters, frame, parentCtx)
-        return ctx.withNoScope { withMethodCtx(factory) { collectInvariants(block) } }
+        return ctx.withNoScope { withMethodCtx(factory) { withOldState(oldState) { collectInvariants(block) } } }
     }
 
     /** Records that the conversion creates this lambda as a value whose body is verified separately. */

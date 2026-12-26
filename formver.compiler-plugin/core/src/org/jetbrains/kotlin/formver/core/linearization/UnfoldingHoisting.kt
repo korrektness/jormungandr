@@ -99,6 +99,7 @@ private fun Exp.hoist(): Hoisted = when (this) {
 
     is Exp.Old -> Hoisted(copy(exp = exp.hoistUnfoldings(predicateParameters)), emptyList())
     is Exp.LabelledOld -> Hoisted(copy(exp = exp.hoistUnfoldings(predicateParameters)), emptyList())
+    is Exp.Asserting -> Hoisted(copy(condition = condition.hoist().wrapped(), body = body.hoist().wrapped()), emptyList())
     is Exp.LetBinding -> bound()
 
     is Exp.Not -> transparent(listOf(arg)) { (arg) -> copy(arg = arg) }

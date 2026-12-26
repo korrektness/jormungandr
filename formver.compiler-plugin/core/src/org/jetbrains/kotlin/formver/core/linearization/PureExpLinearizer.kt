@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.Info
 import org.jetbrains.kotlin.formver.viper.ast.Label
 import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
@@ -101,6 +102,9 @@ data class PureExpLinearizer(
         val current = scope ?: unsupported("A discarded expression requires a specification block.")
         current.discard(value)
     }
+
+    override fun checkCondition(condition: Exp, info: Info) =
+        evaluateUnused(Exp.Asserting(condition, Exp.BoolLit(true), source.asPosition, info))
 
     override fun addDeclaration(decl: Declaration) {
         if (decl !is Declaration.LocalVarDecl) unsupported("This construct needs a declaration, which a specification cannot contain.")

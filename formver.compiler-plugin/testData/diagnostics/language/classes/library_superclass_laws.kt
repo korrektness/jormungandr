@@ -58,7 +58,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     override fun <!VIPER_TEXT!>get<!>(index: Int): Int = index
 }<!>
 
-<!VIPER_TEXT!>class Failure<!>(var count: Int) : Exception() {
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class Failure<!>(var count: Int) : Exception() {
     init { require(count >= 0) }
     @Law @Pure fun counted(): Boolean = count >= 0
 
@@ -66,4 +66,4 @@ import org.jetbrains.kotlin.formver.plugin.*
         verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>count >= 0<!>)
         return this
     }
-}
+}<!>

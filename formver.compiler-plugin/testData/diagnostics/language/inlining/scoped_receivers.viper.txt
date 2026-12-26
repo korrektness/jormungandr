@@ -16,13 +16,13 @@ method isNull(v_this_extension: Ref) returns (ret_1: Ref)
 
 method run(v_this_extension: Ref, block: Ref) returns (ret_15: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_15), nullable(anyType()))
 
 
 method with(receiver: Ref, block: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(receiver), nullable(anyType()))
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 

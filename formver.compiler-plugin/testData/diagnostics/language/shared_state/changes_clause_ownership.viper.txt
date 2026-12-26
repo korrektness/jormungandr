@@ -911,12 +911,12 @@ function arraySize(this: Ref): Int
 
 
 method con(f: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(ret_2), AppliesFunction())
 
 
 method constructsApplying(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -1114,6 +1114,23 @@ function written(this: Ref, x: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 {
   x
+}
+
+written.default.x:
+field n: Ref
+
+function copied(this: Ref): Ref
+  requires isSubtype(typeOf(this), OtherInstance())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_x(this: Ref, par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OtherInstance())
+{
+  if (true) {
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /changes_clause_ownership.kt: info: Generated Viper text for OtherReceiver:

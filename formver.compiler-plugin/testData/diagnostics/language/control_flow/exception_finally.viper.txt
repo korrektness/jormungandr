@@ -1687,8 +1687,8 @@ function size(this: Ref): Ref
 
 method finallyReportsCallbackCompletion(action: Ref, report: Ref)
   returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(action), functionType())
-  requires isSubtype(typeOf(report), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
+  requires isSubtype(typeOf(report), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var completed: Ref
@@ -1732,8 +1732,8 @@ function size(this: Ref): Ref
 
 method finallyReportsCallbackFailure(action: Ref, report: Ref)
   returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(action), functionType())
-  requires isSubtype(typeOf(report), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
+  requires isSubtype(typeOf(report), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var completed: Ref

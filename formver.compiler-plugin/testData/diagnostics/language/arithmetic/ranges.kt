@@ -182,3 +182,9 @@ fun <!VERIFICATION_SKIPPED!>upperEndReassigns<!>() {
     val inside = <!UNSUPPORTED_FEATURE!>y<!> in 0..y++
     verify(!inside)
 }
+
+fun <!VIPER_TEXT!>upperEndInSpecification<!>(xs: List<Int>, i: Int) {
+    preconditions { i in 0 until xs.size }
+    verify(0 <= i, i < xs.size)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>i + 1 < xs.size<!>)
+}

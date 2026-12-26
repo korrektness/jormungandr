@@ -145,6 +145,7 @@ class ConversionFailureReportingTest {
                 path.copy(members = listOf(ConversionOwnershipPath.Member(property, "member")))),
             FoldOwnershipCondition(FoldOwnershipRule.MOVED_OPERAND, path),
             FoldOwnershipCondition(FoldOwnershipRule.SHARED_OPERAND, path),
+            FoldOwnershipCondition(FoldOwnershipRule.REPLACED_OPERAND, path),
         )
         assertEquals(FoldOwnershipRule.entries.toSet(), conditions.map { it.rule }.toSet())
         val current = source(0)

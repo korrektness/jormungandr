@@ -370,6 +370,16 @@ method takes(x: Ref, y: Ref, z: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+takes.default.z:
+method Default_z(x: Ref, y: Ref, par_z: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+{
+  assert timesInts(y, intToRef(2)) == timesInts(y, intToRef(2))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /overflow_sensitive_variables.kt: info: Generated Viper text for arguments:
 method arguments(a: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), intType())

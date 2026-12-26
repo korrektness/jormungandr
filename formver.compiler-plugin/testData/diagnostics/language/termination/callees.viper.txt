@@ -251,7 +251,7 @@ method step(this: Ref) returns (ret_2: Ref)
 
 /callees.kt: info: Generated Viper text for callsFunctionObject:
 method callsFunctionObject(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -724,14 +724,14 @@ method ListModel_c_IterableModel_upcast(v_this: Ref)
 method mapModel(v_this_extension: Ref, transform: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
   requires acc(c_IterableModel_unique(v_this_extension), write)
-  requires isSubtype(typeOf(transform), functionType())
+  requires isSubtype(typeOf(transform), functionType(1))
   ensures acc(c_IterableModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), ListModel())
   ensures acc(ListModel_unique(ret_2), write)
 
 
 method passesFunctionValue(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), ListModel())
 {
   var anon_9: Ref
@@ -1101,7 +1101,7 @@ function indexOf(v_this: Ref, element: Ref): Ref
 method count(v_this_extension: Ref, par_predicate: Ref)
   returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), c_IterableModel())
-  requires isSubtype(typeOf(par_predicate), functionType())
+  requires isSubtype(typeOf(par_predicate), functionType(1))
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -1110,7 +1110,7 @@ method loopInLambda(xs: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_9: Ref
-  inhale isSubtype(typeOf(anon_9), functionType())
+  inhale isSubtype(typeOf(anon_9), functionType(1))
   v_ret_0 := count(xs, anon_9)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1844,6 +1844,20 @@ method go(this: Ref, u: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), unitType())
 
 
+go.default.u:
+method Default_u(this: Ref, par_u: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), Spinner())
+{
+  var anon: Ref
+  anon := spins()
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method spins() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
 /callees.kt: info: Generated Viper text for Goer:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Goer())
@@ -1917,6 +1931,21 @@ method go(this: Ref, u: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), unitType())
 
 
+go.default.u:
+method Default_u(this: Ref, par_u: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), Returns())
+{
+  var anon: Ref
+  anon := f_returns(intToRef(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method f_returns(k: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
 /callees.kt: info: Generated Viper text for Again:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Again())
@@ -1981,6 +2010,21 @@ method viaDefault(k: Ref, u: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+viaDefault.default.u:
+method Default_u(k: Ref, par_u: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(k), intType())
+{
+  var anon: Ref
+  anon := fromDefault(boundedplusIntInt(k, intToRef(1)))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method fromDefault(k: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
 /callees.kt: info: Generated Viper text for fromDefault:
 method decreases_fromDefault_fromDefault(k: Ref, anon_builtin_0: Int)
   requires anon_builtin_0 >= 0 && intFromRef(k) < anon_builtin_0 ||
@@ -2026,6 +2070,20 @@ method measuredDefault(k: Ref, u: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+measuredDefault.default.u:
+method Default_u(k: Ref, par_u: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(k), intType())
+{
+  var anon: Ref
+  anon := spins()
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method spins() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
 
 /callees.kt: info: Generated Viper text for omitsSpinningDefault:
 method measuredDefault(k: Ref, u: Ref) returns (ret_2: Ref)

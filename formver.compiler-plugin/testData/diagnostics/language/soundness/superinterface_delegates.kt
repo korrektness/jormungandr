@@ -53,6 +53,6 @@ fun <!VIPER_TEXT!>mutate<!>() { val k = Sink.kept; if (k != null) k.n = 7 }
 <!VIPER_TEXT!>class ReadsMoved<!><!VERIFICATION_SKIPPED!>(c: @Unique Cell)<!> : Part by consume(c) {
     init { <!UNSUPPORTED_OWNERSHIP!>c.n = 0<!>; mutate(); verify(c.n == 0) }
 }
-<!VIPER_TEXT!>class MovesTwice<!>(c: @Unique Cell) : Part by consume(c) {
-    init { <!OWNERSHIP_NOT_ESTABLISHED!>consume(c)<!> }
+<!VIPER_TEXT!>class MovesTwice<!><!VERIFICATION_SKIPPED!>(c: @Unique Cell)<!> : Part by consume(c) {
+    init { <!UNSUPPORTED_OWNERSHIP!>consume(c)<!> }
 }

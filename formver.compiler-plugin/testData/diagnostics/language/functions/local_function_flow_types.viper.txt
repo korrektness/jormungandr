@@ -130,7 +130,7 @@ method read() returns (v_ret_0: Ref)
 
 /local_function_flow_types.kt: info: Generated Viper text for later:
 method later(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   v_ret_0 := intToRef(0)
@@ -363,14 +363,14 @@ method inLambda(shape: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(0))
   v_ret_0 := later(anon)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method later(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 

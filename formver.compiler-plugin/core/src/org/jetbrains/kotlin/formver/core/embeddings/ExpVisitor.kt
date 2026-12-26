@@ -34,6 +34,8 @@ interface ExpVisitor<R> {
     fun visitShared(e: Shared): R
     fun visitAssert(e: Assert): R
     fun visitRefute(e: Refute): R
+    fun visitInlinePrecondition(e: InlinePrecondition): R
+    fun visitInlineEntry(e: InlineEntry): R
     fun visitLemmaCall(e: LemmaCall): R
     fun visitDeclare(e: Declare): R
     fun visitEqCmp(e: EqCmp): R
@@ -142,6 +144,8 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitShared(e: Shared): R = visitDefault(e)
     override fun visitAssert(e: Assert): R = visitDefault(e)
     override fun visitRefute(e: Refute): R = visitDefault(e)
+    override fun visitInlinePrecondition(e: InlinePrecondition): R = visitDefault(e)
+    override fun visitInlineEntry(e: InlineEntry): R = visitDefault(e)
     override fun visitLemmaCall(e: LemmaCall): R = visitDefault(e)
     override fun visitDeclare(e: Declare): R = visitDefault(e)
     override fun visitEqCmp(e: EqCmp): R = visitDefault(e)

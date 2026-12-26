@@ -418,6 +418,32 @@ method borrowed(this: Ref, a: Ref, o: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/operators.kt: info: Generated Viper text for moved:
+field keeper: Ref
+
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method equals(this: Ref, other: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Keeper())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), boolType())
+
+
+method moved(this: Ref, a: Ref, h: Ref, o: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), WhenBranch())
+  requires isSubtype(typeOf(a), Keeper())
+  requires acc(Keeper_unique(a), write)
+  requires isSubtype(typeOf(h), KeeperHolder())
+  requires acc(KeeperHolder_unique(h), write)
+  requires isSubtype(typeOf(o), anyType())
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
 /operators.kt: info: Generated Viper text for nullPlatform:
 field n: Ref
 

@@ -348,7 +348,7 @@ field n: Ref
 
 method callsFunctionObject(a: Ref, f: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), Counter())
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref

@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.TerminationCondition
 import org.jetbrains.kotlin.formver.common.TerminationRule
+import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -107,8 +108,10 @@ interface StmtConversionContext : MethodConversionContext {
     val exceptionEscape: ThrowsConditionCheck?
     val exceptionalPostconditions: Map<FirFunctionCall, ExceptionalPostcondition>
 
-    /** Whether `old` reads the state it is evaluated in: in a `throwsOnlyIf` condition, that is the entry state. */
-    val readsEntryState: Boolean
+    val oldState: OldState
+
+    /** Whether the code being converted, which can be an inlined body, is evaluated as part of a specification. */
+    val inlinesIntoSpecification: Boolean
     fun <R> withExceptionEscape(escape: ThrowsConditionCheck?, action: StmtConversionContext.() -> R): R
     fun <R> withExceptionalPostconditions(
         postconditions: Map<FirFunctionCall, ExceptionalPostcondition>, action: StmtConversionContext.() -> R,
@@ -119,7 +122,7 @@ interface StmtConversionContext : MethodConversionContext {
      * function.
      */
     fun <R> withoutExceptionalExits(action: StmtConversionContext.() -> R): R
-    fun <R> withEntryStateReads(action: StmtConversionContext.() -> R): R
+    fun <R> withOldState(state: OldState, action: StmtConversionContext.() -> R): R
 
     val allowsOpaqueExpression: Boolean
 
@@ -333,19 +336,22 @@ fun StmtConversionContext.embedPropertyAccess(
                         convertConstructionStorageReceiver(receiver)
                     else convertReceiver(receiver, calleeSymbol.dispatchReceiverType)
                     val usesConstructionStorage = hasConstructionStorage && constructionPhases?.phaseTwoBefore(accessElement) != true
-                    if (constructing != null && converted.ignoringCastsAndMetaNodes() == constructing && usesConstructionStorage) {
-                        object : PropertyAccessEmbedding {
-                            override fun getValue(ctx: StmtConversionContext): ExpEmbedding =
-                                if (field != null) PrimitiveFieldAccess(converted, field)
-                                else property.getter!!.getValue(converted, ctx.typeResolver, receiverOwned = true)
-                            override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-                                constructionStore(constructing, property, value)
-                        }
-                    } else ClassPropertyAccess(
+                    val access = ClassPropertyAccess(
                         converted, property, type, ownsFor(accessElement, receiver, property),
                         sharedAccess(accessElement, receiver, property, calleeSymbol),
                         storedRead(accessElement, receiver, property, calleeSymbol),
                     )
+                    if (constructing != null && converted.ignoringCastsAndMetaNodes() == constructing && usesConstructionStorage) {
+                        object : PropertyAccessEmbedding {
+                            override fun getValue(ctx: StmtConversionContext): ExpEmbedding = when {
+                                field == null -> property.getter!!.getValue(converted, ctx.typeResolver, receiverOwned = true)
+                                constructionShared -> access.getValue(ctx)
+                                else -> PrimitiveFieldAccess(converted, field)
+                            }
+                            override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
+                                constructionStore(constructing, property, value)
+                        }
+                    } else access
                 }
 
                 accessExpression.extensionReceiver != null -> {
@@ -403,6 +409,7 @@ fun StmtConversionContext.ownershipBefore(element: FirElement, expression: FirEx
     if (constructionReceiver != null) {
         val constructedPath = convert(denoted).ownedPath()
         if (constructedPath?.root == constructionReceiver) {
+            if (constructionShared) return Ownership.NotOwned
             val analysis = ownershipFrame.analysis
             val path = ownershipFrame.pathOf(denoted)
             val owned = analysis == null || path == null || analysis.owns(analysis.stateBefore(element), path, rootOwned = true)
@@ -653,6 +660,34 @@ internal fun ExpEmbedding.isReassignedBy(later: List<ExpEmbedding>): Boolean {
     }
 }
 
+/** The state that `old` reads. */
+sealed interface OldState {
+    /** The value of [exp] in this state. */
+    fun read(exp: ExpEmbedding): ExpEmbedding
+
+    /** The state in which the method being converted starts. */
+    data object MethodEntry : OldState {
+        override fun read(exp: ExpEmbedding) = Old(exp)
+    }
+
+    /** The state in which `old` is evaluated. */
+    data object Current : OldState {
+        override fun read(exp: ExpEmbedding) = exp
+    }
+
+    /** The state in which an inline call enters its body, at [label]. */
+    class InlineEntry(val label: SymbolicName) : OldState {
+        /** Whether an expression reads this state, so that the call must place [label]. */
+        var isRead: Boolean = false
+            private set
+
+        override fun read(exp: ExpEmbedding): ExpEmbedding {
+            isRead = true
+            return Old(exp, label)
+        }
+    }
+}
+
 /** The body [block] that the function or lambda [owner] contributes to an inline call. */
 data class InlineBody(val owner: FirBasedSymbol<*>, val block: FirBlock)
 
@@ -660,6 +695,7 @@ data class InlineBody(val owner: FirBasedSymbol<*>, val block: FirBlock)
  * Inlines [inlined] at [callSite], with the parameters [paramNames] bound to [args]. [roots] are the symbols at which the
  * body's paths start for each parameter, `null` for a dispatch receiver, and [analysis] holds the uniqueness facts for
  * the body. [parentCtx] is the context the body is written in, for a lambda. The body owns nothing below [sharedRoots].
+ * [checked] is the function whose preconditions the call must meet.
  */
 fun StmtConversionContext.insertInlineFunctionCall(
     inlined: InlineBody,
@@ -671,6 +707,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
     analysis: FunctionUniquenessAnalysis?,
     parentCtx: StmtConversionContext? = null,
     sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
+    checked: FirFunctionSymbol<*>? = null,
 ): ExpEmbedding {
     val call = callSite ?: throw SnaktInternalException(inlined.block.source, "An inline body is inserted outside a call.")
     // TODO: It seems like it may be possible to avoid creating a local here, but it is not clear how.
@@ -708,13 +745,25 @@ fun StmtConversionContext.insertInlineFunctionCall(
         parent = parentCtx,
     )
 
+    val oldState = when {
+        parentCtx != null -> parentCtx.oldState
+        inlinesIntoSpecification -> OldState.Current
+        else -> OldState.InlineEntry(inlineEntryLabelNameProducer.getFresh())
+    }
+    val preconditions = checked?.let { function ->
+        inlinePreconditions(function, calleeSignature, subs, returnTarget, frame, oldState)
+    }.orEmpty()
+
     return withMethodCtx(methodCtxFactory) {
+        val body = executionAudit.body(inlined.owner, inlined.block) {
+            withLoopTarget(parentCtx?.whileIndex ?: whileIndex) { withOldState(oldState) { convert(inlined.block) } }
+        }
+        val entry = (oldState as? OldState.InlineEntry)?.takeIf { parentCtx == null && it.isRead }?.let { InlineEntry(it.label) }
         InlineCall(
             bindings,
             declarations,
-            FunctionExp(null, executionAudit.body(inlined.owner, inlined.block) {
-                withLoopTarget(parentCtx?.whileIndex ?: whileIndex) { convert(inlined.block) }
-            }, returnTarget.label!!),
+            FunctionExp(null, if (entry == null && preconditions.isEmpty()) body else (listOfNotNull(entry) + preconditions + body).toBlock(),
+                returnTarget.label!!),
             returnTarget.variable,
             // if unit is what we return we might not guarantee it yet
             returnTarget.variable.withIsUnitInvariantIfUnit(),
@@ -724,11 +773,48 @@ fun StmtConversionContext.insertInlineFunctionCall(
 }
 
 /**
+ * The checks that a call of the inline function [function] of signature [calleeSignature], whose parameters are bound by
+ * [arguments], meets each precondition. The specification can be written in another function, whose parameters correspond
+ * by position.
+ */
+private fun StmtConversionContext.inlinePreconditions(
+    function: FirFunctionSymbol<*>,
+    calleeSignature: FunctionSignature,
+    arguments: Map<SubstitutedArgument, ExpEmbedding>,
+    returnTarget: ReturnTarget,
+    frame: OwnershipFrame,
+    oldState: OldState,
+): List<ExpEmbedding> {
+    val specification = function.checkedSpecification(session, checkerContext) ?: return emptyList()
+    val block = specification.spec.precond ?: return emptyList()
+    val holder = specification.holder.symbol
+    val holderArguments = arguments + buildMap {
+        holder.extensionReceiverSymbol?.let { receiver ->
+            function.extensionReceiverSymbol?.let { put(SubstitutedArgument.ExtensionThis(receiver), arguments.getValue(SubstitutedArgument.ExtensionThis(it))) }
+        }
+        holder.signatureParameterSymbols.zip(function.signatureParameterSymbols).forEach { (parameter, own) ->
+            put(SubstitutedArgument.ValueParameter(parameter), arguments.getValue(SubstitutedArgument.ValueParameter(own)))
+        }
+    }
+    val factory = MethodContextFactory(calleeSignature, InlineParameterResolver(holderArguments, labelName = null, returnTarget), frame)
+    return withNoScope {
+        withMethodCtx(factory) {
+            withOldState(oldState) {
+                collectPreconditions(function, block, block.statements.filter { it.decreasesCall() == null })
+                    .withProofClause(KotlinCondition.ProofClause.PRECONDITION, function)
+                    .map { InlinePrecondition(it, function) }
+            }
+        }
+    }
+}
+
+/**
  * The temporary that stores [arg] for a parameter of type [formalType] bound in [mode], when [arg] needs a snapshot, as
  * it does when it reads a `var` that is [reassigned] before the body last reads the parameter,
  * and the expression the inlined body reads for the parameter. A temporary for a parameter that holds its argument
- * takes the argument's predicate, or the predicate of a fresh value. A path is stored at its own type, so that the
- * temporary takes its predicate whole, including what belongs to a subclass of [formalType].
+ * takes the predicate of a fresh value here, and that of a path on entry to the body, after the later arguments
+ * ([RootBinding.takenPath]). A path is stored at its own type, so that the temporary takes its predicate whole, including
+ * what belongs to a subclass of [formalType].
  */
 private fun StmtConversionContext.inlineArgumentDeclaration(
     arg: ExpEmbedding,
@@ -737,14 +823,15 @@ private fun StmtConversionContext.inlineArgumentDeclaration(
     reassigned: Boolean,
 ): Pair<Declare?, ExpEmbedding> {
     val holds = mode != BindingMode.Released
-    if (holds && arg.underlyingVariable == null && arg.ownedPath() != null) {
-        val declaration = declareAnonVar(arg.type, arg).copy(targetOwned = true)
+    val isPath = arg.ownedPath() != null
+    if (holds && arg.underlyingVariable == null && isPath) {
+        val declaration = declareAnonVar(arg.type, arg).copy(targetOwned = null)
         return declaration to declaration.variable.withNewTypeInvariants(formalType) {
             proven = true
         }
     }
     val (declaration, usage) = argumentDeclaration(arg, formalType, snapshotMutableReference = reassigned)
-    return declaration?.copy(targetOwned = true.takeIf { holds }) to usage
+    return declaration?.copy(targetOwned = true.takeIf { holds && !isPath }) to usage
 }
 
 /**

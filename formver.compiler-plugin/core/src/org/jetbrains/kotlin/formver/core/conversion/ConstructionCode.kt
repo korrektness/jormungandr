@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
 import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
@@ -94,7 +95,7 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
     fun visitInitialization(declaration: FirDeclaration) {
         when (declaration) {
             is FirProperty -> if (!declaration.isConst) {
-                if (declaration.delegate != null) isAllowed = false
+                if (declaration.delegate != null || declaration.hasExplicitBackingField) isAllowed = false
                 declaration.initializer?.accept(this)
             }
             is FirConstructor -> {

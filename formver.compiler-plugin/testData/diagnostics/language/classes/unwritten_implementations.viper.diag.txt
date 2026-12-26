@@ -1,0 +1,15 @@
+/unwritten_implementations.kt: error: OVERRIDE_NOT_REFINING
+
+/unwritten_implementations.kt: error: OVERRIDE_NOT_REFINING
+
+/unwritten_implementations.kt: error: OVERRIDE_NOT_REFINING
+
+/unwritten_implementations.kt: error: OVERRIDE_NOT_REFINING
+
+/unwritten_implementations.kt: error: OVERRIDE_NOT_REFINING
+
+/unwritten_implementations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unwritten_implementations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unwritten_implementations.kt: error: OVERRIDE_NOT_REFINING

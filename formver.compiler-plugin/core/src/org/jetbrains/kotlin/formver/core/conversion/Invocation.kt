@@ -14,6 +14,25 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =
     Invocation(InvocationTarget.Unmodelled(Effect.Unknown), operands, buildType { unit() })
 
+/**
+ * An `equals` or `toString` of the program that no call in the source names. Its operands have been given up before, by
+ * [passToGeneratedCode] or by an earlier call.
+ */
+internal fun StmtConversionContext.runImplicitCall(): Invocation =
+    runUnmodelled(emptyList()).copy(exit = exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown).takeIf { mayThrow() })
+
+/**
+ * Evaluates [operands] in order, each into its variable, for the comparison after this node, which reads the variables as shared
+ * objects. With [mayKeep] the caller owns none of the objects afterwards.
+ */
+internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, mayKeep: Boolean): Invocation = Invocation(
+    InvocationTarget.Unmodelled(generatedComparisonEffect),
+    operands.map { (variable, value) ->
+        InvocationOperand(blockOf(Declare(variable, value), variable), if (mayKeep) OperandMode.MayKeep else OperandMode.Read)
+    },
+    buildType { unit() },
+)
+
 /** An unmodelled read evaluates [receiver], has [effect] and yields an arbitrary [type] value. */
 internal fun StmtConversionContext.readUnmodelled(
     type: TypeEmbedding, receiver: ExpEmbedding?, effect: Effect, mayWrite: Boolean = false,

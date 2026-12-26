@@ -33,3 +33,33 @@
 /shared_operands.kt: error: UNSUPPORTED_OWNERSHIP
 
 /shared_operands.kt: warning: OPAQUE_CALL
+
+/shared_operands.kt: warning: VERIFICATION_SKIPPED
+
+/shared_operands.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_operands.kt: warning: VERIFICATION_SKIPPED
+
+/shared_operands.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_operands.kt: warning: NOTHING_TO_INLINE
+
+/shared_operands.kt: warning: NOTHING_TO_INLINE
+
+/shared_operands.kt: warning: NOTHING_TO_INLINE
+
+/shared_operands.kt: warning: VERIFICATION_SKIPPED
+
+/shared_operands.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_operands.kt: warning: VERIFICATION_SKIPPED
+
+/shared_operands.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_operands.kt: warning: VERIFICATION_SKIPPED
+
+/shared_operands.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_operands.kt: warning: VERIFICATION_SKIPPED
+
+/shared_operands.kt: error: UNSUPPORTED_OWNERSHIP

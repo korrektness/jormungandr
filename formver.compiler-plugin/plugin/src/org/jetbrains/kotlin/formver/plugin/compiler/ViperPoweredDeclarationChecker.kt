@@ -21,12 +21,19 @@ import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.formver.core.conversion.writtenLambdas
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.core.conversion.registerLambdaValueBody
+import org.jetbrains.kotlin.formver.core.conversion.registerDefaultValue
+import org.jetbrains.kotlin.formver.core.conversion.entriesWithConstructor
+import org.jetbrains.kotlin.formver.core.conversion.verifiedEnumConstructors
+import org.jetbrains.kotlin.formver.core.conversion.parametersWithCheckedDefault
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.formver.core.conversion.SpecifiedLambda
 import org.jetbrains.kotlin.formver.core.names.ScopedName
@@ -146,6 +153,7 @@ internal class ViperPoweredDeclarationChecker(
             converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, root.specifiedLambdas, index, dumps)
         }
+        converters += convertDefaultValues(declaration, declaration, written, dumps)
         convertLambdaValues(declaration, { declaration.symbol.embedName(it) }, written, converters, specified.size, dumps)
         if (dumps.isNotEmpty()) {
             reporter.reportOn(declaration.source, PluginErrors.VIPER_TEXT, declaration.verificationName, dumps.joinToString("\n\n"))
@@ -172,13 +180,35 @@ internal class ViperPoweredDeclarationChecker(
             val current = index++
             val converter = functionProgram(written)
             val target = callback.function ?: declaration
-            val site = config.programReportSite(declaration, current, target)
+            val site = config.programReportSite(declaration, ProgramPart.lambda(current), target)
             reportConversionErrors(target, converter, site, current) { index ->
                 val function = if (checksCreation) context(converter) { callback.checkedFunction() } else checkNotNull(callback.function)
                 converter.registerLambdaValueBody(function, ownerName(converter), index)
-                convert(declaration, converter, index, dumps, site)
+                convert(declaration, converter, ProgramPart.lambda(index), dumps, site)
             }
             pending += converter.created()
+        }
+    }
+
+    /**
+     * Converts each default value of [function] into a program of its own. [function] is [declaration], or the constructor with
+     * index [constructorIndex] of the class [declaration].
+     */
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun convertDefaultValues(
+        declaration: FirDeclaration, function: FirFunction, written: WrittenLambdaBodies, dumps: MutableList<String>,
+        constructorIndex: Int? = null,
+    ): List<ProgramConverter> {
+        if (function.symbol.neverVerify(session)) return emptyList()
+        return function.parametersWithCheckedDefault.map { parameter ->
+            val converter = functionProgram(written)
+            val part = ProgramPart.defaultOf(parameter, constructorIndex)
+            val site = config.programReportSite(declaration, part, parameter)
+            reportConversionErrors(function, converter, site, parameter) {
+                converter.registerDefaultValue(it, function)
+                convert(declaration, converter, part, dumps, site)
+            }
+            converter
         }
     }
 
@@ -191,6 +221,7 @@ internal class ViperPoweredDeclarationChecker(
      * [convertConstructors] gives the program that converted [InitializerCode.converted], if any; it always runs, after
      * the specified lambdas and before the callbacks.
      */
+    @OptIn(DirectDeclarationsAccess::class)
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun convertInitializerLambdas(
         declaration: FirDeclaration, scopeName: ScopedName, code: InitializerCode, dumps: MutableList<String>,
@@ -214,6 +245,13 @@ internal class ViperPoweredDeclarationChecker(
         }
         convertConstructors()?.let { converters += it }
         if (declaration.symbol.neverVerify(session)) return
+        if (declaration is FirRegularClass && declaration.classKind != ClassKind.ANNOTATION_CLASS) {
+            val runByEntries = declaration.symbol.entriesWithConstructor.flatMapTo(mutableSetOf()) { it.verifiedEnumConstructors(session) }
+            declaration.declarations.filterIsInstance<FirConstructor>().forEachIndexed { index, constructor ->
+                if (constructor.symbol in runByEntries) return@forEachIndexed
+                converters += convertDefaultValues(declaration, constructor, written, dumps, index)
+            }
+        }
         val callbacks = context(collector) { code.unconvertedCallbacks() }
         convertLambdaValues(declaration, { scopeName }, written, converters, lambdas.size, dumps, callbacks, checksCreation = true)
     }
@@ -223,10 +261,10 @@ internal class ViperPoweredDeclarationChecker(
         declaration: FirDeclaration, converter: ProgramConverter, lambda: SpecifiedLambda, lambdas: List<SpecifiedLambda>,
         index: Int, dumps: MutableList<String>,
     ) {
-        val site = config.programReportSite(declaration, index, lambda.function)
+        val site = config.programReportSite(declaration, ProgramPart.lambda(index), lambda.function)
         reportConversionErrors(declaration, converter, site, lambdas) { specified ->
             converter.registerLambda(lambda, specified)
-            convert(declaration, converter, index, dumps, site)
+            convert(declaration, converter, ProgramPart.lambda(index), dumps, site)
         }
     }
 
@@ -249,7 +287,7 @@ internal class ViperPoweredDeclarationChecker(
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convert(
-        declaration: FirDeclaration, programConversionContext: ProgramConverter, lambdaIndex: Int?, dumps: MutableList<String>,
+        declaration: FirDeclaration, programConversionContext: ProgramConverter, part: ProgramPart?, dumps: MutableList<String>,
         site: ProgramReportSite?,
     ) {
         programConversionContext.validateAll()
@@ -269,18 +307,18 @@ internal class ViperPoweredDeclarationChecker(
         with(programConversionContext.nameResolver) { program.registerAllNames() }
         programConversionContext.nameResolver.resolve()
         getProgramForLogging(program)?.let {
-            val heading = if (lambdaIndex == null) "" else "${declaration.verificationName}.lambda$lambdaIndex.invoke:\n"
+            val heading = if (part == null) "" else "${declaration.verificationName}.${part.heading}:\n"
             dumps += heading + with(programConversionContext.nameResolver) { it.toDebugOutput() }
         }
         val viperProgram = with(programConversionContext.nameResolver) { program.toSilver() }
         SiliconFrontend.checkConsistency(viperProgram)
         val shouldVerify = config.shouldVerify(declaration) && !programConversionContext.skipsVerification
         if (!declaration.symbol.neverVerify(session) && !programConversionContext.skipsVerification) programConversionContext.executionAudit.check()
-        val name = declaration.verificationLabel + if (lambdaIndex == null) "" else ".lambda$lambdaIndex"
+        val name = declaration.verificationLabel + if (part == null) "" else ".${part.label}"
         if (useVerificationFacade) {
             // The test facade verifies the program later.
             val trusted = programConversionContext.trust
-            if (lambdaIndex == null) {
+            if (part == null) {
                 declaration.viperProgram = viperProgram
                 declaration.shouldVerify = shouldVerify
                 declaration.trust = trusted
@@ -292,7 +330,7 @@ internal class ViperPoweredDeclarationChecker(
             val emittedSite = site?.takeIf { it.tracksBodies }
                 ?.withEmittedEvidence(programConversionContext.emittedCallableEvidence(program)) ?: site
             if (shouldVerify) {
-                verifyProgram(declaration, programConversionContext, isRoot = lambdaIndex == null, viperProgram, name, emittedSite)
+                verifyProgram(declaration, programConversionContext, isRoot = part == null, viperProgram, name, emittedSite)
             } else {
                 val skip = programConversionContext.verificationSkipReason
                 emittedSite?.record {

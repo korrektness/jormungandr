@@ -476,7 +476,7 @@ function total(this: Ref): Ref
 
 method unchangedByUnknownCall(spec: Ref, run: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(spec), Spec())
-  requires isSubtype(typeOf(run), functionType())
+  requires isSubtype(typeOf(run), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var n: Ref

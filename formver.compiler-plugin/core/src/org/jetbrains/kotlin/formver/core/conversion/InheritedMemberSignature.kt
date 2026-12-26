@@ -24,12 +24,15 @@ import org.jetbrains.kotlin.formver.core.names.asScope
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 
-/** A proof-only signature with ownership and observations in the receiving runtime class. */
+/**
+ * A proof-only signature with ownership and observations in the receiving runtime class. It has the contract of
+ * [contract], or without one, only what the declaration of [symbol] says.
+ */
 internal fun ProgramConverter.specializeInheritedMember(
     owner: FirRegularClassSymbol,
     symbol: FirNamedFunctionSymbol,
     role: String,
-    contract: FirNamedFunctionSymbol = symbol,
+    contract: FirNamedFunctionSymbol? = symbol,
 ): SignatureWithTarget<NonInlineFunctionSignature> {
     val view = embedClass(owner).asTypeEmbedding()
     val original = with(this) { symbol.toFunctionSignature() }
@@ -44,14 +47,15 @@ internal fun ProgramConverter.specializeInheritedMember(
         original.signature.labelName,
     )
     val name = ScopedName(owner.classId.embedName().asScope(),
-        InheritedMemberName(symbol.embedName(this), role, contract.embedName(this)))
+        InheritedMemberName(symbol.embedName(this), role, (contract ?: symbol).embedName(this)))
     val named = NamedFunctionSignatureImpl(specialized, name, symbol)
     val complete = with(this) {
         SignatureWithTarget(named, original.returnTarget).toNonInlineSignature(symbol).toCompleteSignature(owner.source) {
             userFunctionContract()
-            val (preconditions, postconditions) = embedContract(contract, named, original.returnTarget)
-            addPreconditions(preconditions)
-            addPostconditions(postconditions)
+            contract?.let { embedContract(it, named, original.returnTarget) }?.let { (preconditions, postconditions) ->
+                addPreconditions(preconditions)
+                addPostconditions(postconditions)
+            }
         }
     }
     val boolean = buildType { boolean() }
@@ -60,7 +64,7 @@ internal fun ProgramConverter.specializeInheritedMember(
             RuntimeTypeDomain.typeOf(specialized.dispatchReceiver!!.toLocalVarUse()), view.runtimeType,
         ))
     }
-    val throwsOnlyIf = embedThrowsCondition(contract, named, original.returnTarget)
+    val throwsOnlyIf = contract?.let { embedThrowsCondition(it, named, original.returnTarget) }
     val exceptionFree = throwsOnlyIf == null && exceptionFreeByDefault(symbol, named.isPure)
     return complete.copy(signature = complete.signature.copy(
         preconditions = complete.signature.preconditions + exactRuntimeClass,

@@ -300,7 +300,8 @@ data class InlineNamedFunction(
                 )
             )
         }
-        return ctx.insertInlineFunctionCall(InlineBody(symbol, firBody), signature, paramNames, roots, args, signature.labelName, analysis)
+        return ctx.insertInlineFunctionCall(InlineBody(symbol, firBody), signature, paramNames, roots, args, signature.labelName, analysis,
+            checked = symbol)
     }
 
     override val declarationSource: KtSourceElement?

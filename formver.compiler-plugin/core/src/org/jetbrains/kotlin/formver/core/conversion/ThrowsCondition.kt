@@ -90,5 +90,5 @@ private fun ProgramConversionContext.convertThrowsCondition(
         throw UnsupportedFeatureException(block.source.takeIf { reported }, "`throwsOnlyIf` on a `@Lemma` function")
     }
     val (preconditionContext, _) = createContractConversionContext(holder.symbol, signature, firSpec, returnTarget, holderAnalysis)
-    return preconditionContext.withEntryStateReads { collectInvariants(block) }
+    return preconditionContext.withOldState(OldState.Current) { collectInvariants(block) }
 }

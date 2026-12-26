@@ -3912,6 +3912,31 @@ method storeValues(node: Ref, owner: Ref) returns (v_ret_0: Ref)
   assert !(mark(Holder_holder(anon_1)) == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(mark(Holder_holder(anon_1)))) !=
     mark(Holder_holder(anon_1)))
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     anon_1, els(sharedRoot().sharedHeldArrayElements, anon_1)[1 :=
     intToRef(1)])
@@ -5331,6 +5356,32 @@ method keepsMark(node: Ref, builder: Ref) returns (v_ret_0: Ref)
   assert !(mark(Holder_holder(anon_9)) == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(mark(Holder_holder(anon_9)))) !=
     mark(Holder_holder(anon_9)))
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_bf_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_cells, sharedObject),
+      Array())) ==
+      sharedObject)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
     anon_9, els(sharedRoot().sharedHeldArrayElements, anon_9)[0 := child])
   label lbl_ret_0

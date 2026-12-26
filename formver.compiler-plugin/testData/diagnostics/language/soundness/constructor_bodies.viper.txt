@@ -43,7 +43,7 @@ method require(par_value: Ref) returns (ret_2: Ref)
 
 /constructor_bodies.kt: info: Generated Viper text for initializeValue:
 method initializeValue(block: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -94,7 +94,7 @@ method con() returns (v_ret_0: Ref)
 }
 
 method initializeValue(block: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_2), intType())
 
 

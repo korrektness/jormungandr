@@ -1835,6 +1835,70 @@ method require(value: Ref) returns (ret_2: Ref)
   ensures true ==> boolFromRef(value)
 
 
+DefaultArgumentRoot.constructor0.default.y:
+function w(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultArgumentRoot())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function z(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultArgumentRoot())
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate DefaultArgumentRoot_unique(this: Ref) {
+  isSubtype(typeOf(this), DefaultArgumentRoot()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef(boolToRef(intFromRef(z(this)) >= 0 &&
+    intFromRef(z(this)) <= 2147483645 &&
+    intFromRef(w(this)) ==
+    (let anon ==
+      (plusLongLong(convertIntToLong(z(this)), longToRef(2))) in
+      longFromRef(convertIntToLong(z(this))) + longFromRef(longToRef(2))))))
+}
+
+method Default_y(x: Ref, par_y: Ref, offset: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+DefaultArgumentRoot.constructor0.default.offset:
+function w(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultArgumentRoot())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function z(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultArgumentRoot())
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate DefaultArgumentRoot_unique(this: Ref) {
+  isSubtype(typeOf(this), DefaultArgumentRoot()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef(boolToRef(intFromRef(z(this)) >= 0 &&
+    intFromRef(z(this)) <= 2147483645 &&
+    intFromRef(w(this)) ==
+    (let anon ==
+      (plusLongLong(convertIntToLong(z(this)), longToRef(2))) in
+      longFromRef(convertIntToLong(z(this))) + longFromRef(longToRef(2))))))
+}
+
+method Default_offset(x: Ref, y: Ref, par_offset: Ref)
+  returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /class_law_transitive_hierarchy.kt: info: Generated Viper text for RenamedArgumentLeaf:
 function w(this: Ref): Ref
   requires isSubtype(typeOf(this), DefaultArgumentRoot())

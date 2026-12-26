@@ -18,7 +18,7 @@
 
 /initializer_callbacks.kt: warning: Call to 'kotlin.getValue' has no model.
 
-/initializer_callbacks.kt: warning: Unsupported construct: an initializer callback capturing owned or borrowed 'box' [KOTLIN_CONSTRUCT]
+/initializer_callbacks.kt: warning: Unsupported construct: a callback capturing owned or borrowed 'box' [KOTLIN_CONSTRUCT]
 
 /initializer_callbacks.kt: warning: Verification skipped: function 'anonymous' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 

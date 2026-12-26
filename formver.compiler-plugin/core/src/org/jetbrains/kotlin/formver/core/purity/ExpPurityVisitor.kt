@@ -80,6 +80,8 @@ internal open class ExprPurityVisitor(
     override fun visitForAllEmbedding(e: ForAllEmbedding) = e.allChildrenPure(this)
     override fun visitExistsEmbedding(e: ExistsEmbedding) = e.allChildrenPure(this)
     override fun visitOld(e: Old) = e.allChildrenPure(this)
+    override fun visitInlinePrecondition(e: InlinePrecondition) = e.allChildrenPure(this)
+    override fun visitInlineEntry(e: InlineEntry) = true
     override fun visitGenericArraySize(e: GenericArraySize) = e.allChildrenPure(this)
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull) = e.allChildrenPure(this)
     override fun visitGenericArrayGet(e: GenericArrayGet) = e.allChildrenPure(this)

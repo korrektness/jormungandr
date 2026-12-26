@@ -44,7 +44,7 @@ method con(par_counter: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for forEachOneBit:
 method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var rest: Ref
@@ -55,7 +55,7 @@ method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
   label cont
     invariant isSubtype(typeOf(rest), intType())
     invariant isSubtype(typeOf(l0_index), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(2))
     invariant isSubtype(typeOf(this), intType())
   anon_1 := notBool(boolToRef(intFromRef(rest) == 0))
   if (boolFromRef(anon_1)) {
@@ -72,7 +72,7 @@ method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
   label break
   assert isSubtype(typeOf(rest), intType())
   assert isSubtype(typeOf(l0_index), intType())
-  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(body), functionType(2))
   assert isSubtype(typeOf(this), intType())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -81,7 +81,7 @@ method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for each:
 method each(n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
@@ -90,7 +90,7 @@ method each(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
   anon_1 := ltInts(i, n)
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
@@ -103,7 +103,7 @@ method each(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label break
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(n), intType())
-  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(body), functionType(1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -111,7 +111,7 @@ method each(n: Ref, body: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for grid:
 method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -122,7 +122,7 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label head_0
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(2))
     invariant 0 <= intFromRef(i) &&
       (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
   anon_2 := ltInts(i, anon_0)
@@ -136,7 +136,7 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
       invariant isSubtype(typeOf(j), intType())
       invariant isSubtype(typeOf(i), intType())
       invariant isSubtype(typeOf(n), intType())
-      invariant isSubtype(typeOf(body), functionType())
+      invariant isSubtype(typeOf(body), functionType(2))
       invariant 0 <= intFromRef(j) &&
         (intFromRef(j) <= intFromRef(anon_1) || intFromRef(j) == 0)
     anon_3 := ltInts(j, anon_1)
@@ -177,7 +177,7 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
       (let anon_builtin ==
         (minusInts(intToRef(2147483647), intToRef(1))) in
         intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
-      isSubtype(typeOf(body), functionType())
+      isSubtype(typeOf(body), functionType(2))
     assert !(intFromRef(j) < intFromRef(anon_1) &&
       intFromRef(j) >
       (let anon_builtin ==
@@ -213,7 +213,7 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
-    isSubtype(typeOf(body), functionType())
+    isSubtype(typeOf(body), functionType(2))
   assert !(intFromRef(i) < intFromRef(anon_0) &&
     intFromRef(i) >
     (let anon_builtin ==
@@ -228,7 +228,7 @@ method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for twoLoops:
 method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
@@ -238,7 +238,7 @@ method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label cont_0
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
   anon_2 := ltInts(i, n)
   if (boolFromRef(anon_2)) {
     var anon_3: Ref
@@ -251,11 +251,11 @@ method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label break_0
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(n), intType())
-  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(body), functionType(1))
   label head
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
   anon_4 := boolToRef(true)
   if (boolFromRef(anon_4)) {
     var anon_5: Ref
@@ -272,7 +272,7 @@ method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label break_1
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(n), intType())
-  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(body), functionType(1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -280,7 +280,7 @@ method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for firstOutside:
 method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -293,7 +293,7 @@ method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label head
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
     invariant 1 <= intFromRef(i) &&
       (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 1)
   anon_2 := ltInts(i, anon_0)
@@ -328,7 +328,7 @@ method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
-    isSubtype(typeOf(body), functionType())
+    isSubtype(typeOf(body), functionType(1))
   assert !(intFromRef(i) < intFromRef(anon_0) &&
     intFromRef(i) >
     (let anon_builtin ==
@@ -343,13 +343,13 @@ method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for forwarding:
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method forwarding(n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var v_ret_3: Ref
@@ -359,7 +359,7 @@ method forwarding(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
   anon_2 := ltInts(i, n)
   if (boolFromRef(anon_2)) {
     var v_ret_4: Ref
@@ -377,7 +377,7 @@ method forwarding(n: Ref, body: Ref) returns (v_ret_0: Ref)
   label break
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(n), intType())
-  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(body), functionType(1))
   label lbl_ret_3
   inhale isSubtype(typeOf(v_ret_3), unitType())
   label lbl_ret_0
@@ -387,7 +387,7 @@ method forwarding(n: Ref, body: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for whileHolds:
 method whileHolds(n: Ref, condition: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(condition), functionType())
+  requires isSubtype(typeOf(condition), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
@@ -396,7 +396,7 @@ method whileHolds(n: Ref, condition: Ref) returns (v_ret_0: Ref)
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(condition), functionType())
+    invariant isSubtype(typeOf(condition), functionType(1))
   if (intFromRef(i) < intFromRef(n)) {
     var anon_2: Ref
     inhale isSubtype(typeOf(anon_2), boolType())
@@ -413,7 +413,7 @@ method whileHolds(n: Ref, condition: Ref) returns (v_ret_0: Ref)
   assert boolFromRef(anon_1) ==> isSubtype(typeOf(i), intType())
   assert boolFromRef(anon_1) ==> isSubtype(typeOf(n), intType())
   assert boolFromRef(anon_1) ==>
-    isSubtype(typeOf(condition), functionType())
+    isSubtype(typeOf(condition), functionType(1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -421,7 +421,7 @@ method whileHolds(n: Ref, condition: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for characters:
 method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -431,7 +431,7 @@ method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
   anon_1 := intToRef(0)
   label cont
     invariant isSubtype(typeOf(s), stringType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
     invariant isSubtype(typeOf(anon_0), stringType())
     invariant isSubtype(typeOf(anon_1), intType())
     invariant intFromRef(anon_1) >= 0
@@ -450,7 +450,7 @@ method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
   }
   label break
   assert isSubtype(typeOf(s), stringType())
-  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(body), functionType(1))
   assert isSubtype(typeOf(anon_0), stringType())
   assert isSubtype(typeOf(anon_1), intType())
   assert intFromRef(anon_1) >= 0
@@ -463,13 +463,13 @@ method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
 method forEachIndexed(v_this_extension: Ref, action: Ref)
   returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), CharSequence())
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(2))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method indexedCharacters(s: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -485,7 +485,7 @@ method length(v_this: Ref) returns (ret_1: Ref)
 
 /caller_loop_invariants.kt: info: Generated Viper text for once:
 method once(body: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -501,7 +501,7 @@ method onCounter(c: Ref, par_n: Ref, body: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
   requires isSubtype(typeOf(par_n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -515,7 +515,7 @@ method onCounter(c: Ref, par_n: Ref, body: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(c), Counter())
     invariant isSubtype(typeOf(par_n), intType())
-    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(body), functionType(1))
     invariant 0 <= intFromRef(i) &&
       (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
   anon_1 := ltInts(i, anon_0)
@@ -567,7 +567,7 @@ method onCounter(c: Ref, par_n: Ref, body: Ref) returns (v_ret_0: Ref)
     (let anon_builtin ==
       (minusInts(intToRef(2147483647), intToRef(1))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
-    isSubtype(typeOf(body), functionType())
+    isSubtype(typeOf(body), functionType(1))
   assert !(intFromRef(i) < intFromRef(anon_0) &&
     intFromRef(i) >
     (let anon_builtin ==
@@ -587,7 +587,7 @@ function size(v_this: Ref): Ref
 
 method forEachOneBit(v_this_extension: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -646,7 +646,7 @@ method variable(par_bits: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for falseOnEntry:
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -692,7 +692,7 @@ method falseOnEntry(n: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for notPreserved:
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -738,7 +738,7 @@ method notPreserved(n: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for nonLocalReturn:
 method each(n: Ref, body: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -798,7 +798,7 @@ method nonLocalReturn(n: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for nonLocalReturnAssumesNothing:
 method each(n: Ref, body: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -856,7 +856,7 @@ method nonLocalReturnAssumesNothing(n: Ref) returns (v_ret_0: Ref)
 /caller_loop_invariants.kt: info: Generated Viper text for labelledReturn:
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -966,7 +966,7 @@ method breakOfCallerLoop(n: Ref) returns (v_ret_0: Ref)
 
 method each(n: Ref, body: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -1074,7 +1074,7 @@ method continueOfCallerLoop(n: Ref) returns (v_ret_0: Ref)
 
 method each(n: Ref, body: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
@@ -1169,7 +1169,7 @@ method con() returns (ret_8: Ref)
 
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1186,7 +1186,7 @@ function size(this: Ref): Ref
 
 method grid(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1415,7 +1415,7 @@ method severalLoops(n: Ref) returns (v_ret_0: Ref)
 
 method twoLoops(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1427,7 +1427,7 @@ function size(this: Ref): Ref
 
 method firstOutside(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1519,13 +1519,13 @@ function size(this: Ref): Ref
 
 method each(n: Ref, body: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_4), unitType())
 
 
 method forwarding(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1587,7 +1587,7 @@ function size(this: Ref): Ref
 
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1697,7 +1697,7 @@ function size(this: Ref): Ref
 
 method each(n: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1845,7 +1845,7 @@ method inCondition(n: Ref) returns (v_ret_0: Ref)
 
 method whileHolds(n: Ref, condition: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(condition), functionType())
+  requires isSubtype(typeOf(condition), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1857,7 +1857,7 @@ function size(this: Ref): Ref
 
 method characters(s: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1922,7 +1922,7 @@ function size(this: Ref): Ref
 
 method indexedCharacters(s: Ref, body: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(s), stringType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1994,7 +1994,7 @@ method con(par_n: Ref) returns (ret_1: Ref)
 
 method each(par_n: Ref, body: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(par_n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures isSubtype(typeOf(ret_3), unitType())
 
 
@@ -2186,7 +2186,7 @@ method onCounter(par_c: Ref, par_n: Ref, body: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(par_c), Counter())
   requires acc(Counter_unique(par_c), write)
   requires isSubtype(typeOf(par_n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures acc(Counter_unique(par_c), write)
   ensures isSubtype(typeOf(ret_3), unitType())
 
@@ -2216,7 +2216,7 @@ method onCounter(c: Ref, par_n: Ref, body: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(c), Counter())
   requires acc(Counter_unique(c), write)
   requires isSubtype(typeOf(par_n), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(1))
   ensures acc(Counter_unique(c), write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
@@ -2385,7 +2385,7 @@ method fillArray(par_a: Ref, par_bits: Ref) returns (v_ret_0: Ref)
 
 method forEachOneBit(v_this_extension: Ref, body: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(v_this_extension), intType())
-  requires isSubtype(typeOf(body), functionType())
+  requires isSubtype(typeOf(body), functionType(2))
   ensures isSubtype(typeOf(ret_6), unitType())
 
 

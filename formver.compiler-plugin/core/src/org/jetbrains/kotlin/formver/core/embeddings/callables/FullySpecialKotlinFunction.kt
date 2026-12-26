@@ -291,7 +291,7 @@ object SpecialKotlinFunctions {
             withReturnType { nullableAny() }
         }
         addFunction(oldCallableType, SpecialPackages.formver, name = "old") { args, ctx ->
-            if (ctx.readsEntryState) args[0] else Old(args[0])
+            ctx.oldState.read(args[0])
         }
 
         val verifyCallableType = buildFunctionPretype {

@@ -11,3 +11,7 @@
 /collection_hofs.kt: warning: OPAQUE_CALL
 
 /collection_hofs.kt: warning: OPAQUE_CALL
+
+/collection_hofs.kt: warning: VERIFICATION_SKIPPED
+
+/collection_hofs.kt: warning: UNSUPPORTED_FEATURE

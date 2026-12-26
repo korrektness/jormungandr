@@ -866,7 +866,7 @@ function arraySize(this: Ref): Int
 
 function g_apply(this: Ref): Ref
   requires isSubtype(typeOf(this), Ordinary())
-  ensures isSubtype(typeOf(result), functionType())
+  ensures isSubtype(typeOf(result), functionType(2))
 
 
 function name(this: Ref): Ref
@@ -920,7 +920,7 @@ method Ordinary_MINUS_construct() returns (v_ret_2: Ref)
       anon_12.contents == Seq[Int]())
   inhale isSubtype(typeOf(anon_12), IntArray())
   anon_11 := anon_12
-  inhale isSubtype(typeOf(anon_19), functionType())
+  inhale isSubtype(typeOf(anon_19), functionType(2))
   anon_13 := anon_19
   anon_14 := anon_9
   inhale stringFromRef(symbol(v_ret_2)) == stringFromRef(anon_14)
@@ -958,7 +958,7 @@ method Ordinary_PLUS_construct() returns (v_ret_0: Ref)
       Seq(intFromRef(intToRef(1))) ++ Seq(intFromRef(intToRef(2))))
   inhale isSubtype(typeOf(anon_3), IntArray())
   anon_2 := anon_3
-  inhale isSubtype(typeOf(anon_18), functionType())
+  inhale isSubtype(typeOf(anon_18), functionType(2))
   anon_4 := anon_18
   anon_5 := anon_0
   inhale stringFromRef(symbol(v_ret_0)) == stringFromRef(anon_5)

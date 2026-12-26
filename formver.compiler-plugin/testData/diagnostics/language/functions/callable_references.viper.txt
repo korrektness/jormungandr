@@ -373,11 +373,11 @@ method contains(this: Ref, path: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   if (path != nullValue()) {
     var anon_3: Ref
-    var anon_0: Ref
     var anon_1: Ref
-    anon_0 := path
-    anon_1 := sources(this)
-    anon_3 := isBundled(anon_1, anon_0)
+    var anon_0: Ref
+    anon_1 := path
+    anon_0 := sources(this)
+    anon_3 := isBundled(anon_0, anon_1)
     anon_2 := anon_3
   } else {
     anon_2 := nullValue()}
@@ -893,7 +893,7 @@ function g_cell(this: Ref): Ref
 
 
 method applyFactory(factory: Ref, par_cell: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(factory), functionType())
+  requires isSubtype(typeOf(factory), functionType(1))
   requires isSubtype(typeOf(par_cell), ReferenceBox())
   ensures isSubtype(typeOf(v_ret_0), ReferenceOwner())
 {
@@ -989,7 +989,7 @@ method f_apply(this: Ref, n: Ref) returns (v_ret_0: Ref)
 field value: Ref
 
 method useBox(callback: Ref, box: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(callback), functionType())
+  requires isSubtype(typeOf(callback), functionType(1))
   requires isSubtype(typeOf(box), ReferenceBox())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -1029,13 +1029,13 @@ field value: Ref
 
 method borrowedCapture(box: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(box), ReferenceBox())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := box
   exhale acc(ReferenceBox_unique(anon_0), perm(ReferenceBox_unique(anon_0)))
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
@@ -1062,7 +1062,7 @@ method invoke() returns (v_ret_0: Ref)
 
 /callable_references.kt: info: Generated Viper text for holdAction:
 method holdAction(action: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -1071,11 +1071,11 @@ method holdAction(action: Ref) returns (v_ret_0: Ref)
 
 /callable_references.kt: info: Generated Viper text for deferCallback:
 method deferCallback(callback: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(callback), functionType())
+  requires isSubtype(typeOf(callback), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(0))
   v_ret_0 := holdAction(anon)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1083,7 +1083,7 @@ method deferCallback(callback: Ref) returns (v_ret_0: Ref)
 }
 
 method holdAction(action: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1094,7 +1094,7 @@ method invoke() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_2), boolType())
   v_ret_0 := anon_2
@@ -1118,9 +1118,9 @@ method deferBound(source: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   anon_0 := source
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(1))
   anon_1 := anon_2
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   v_ret_2 := holdAction(anon_3)
   goto lbl_ret_2
   label lbl_ret_2
@@ -1132,12 +1132,12 @@ method deferBound(source: Ref) returns (v_ret_0: Ref)
 }
 
 method deferCallback(callback: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(callback), functionType())
+  requires isSubtype(typeOf(callback), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method holdAction(action: Ref) returns (ret_3: Ref)
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(ret_3), unitType())
 
 
@@ -1180,14 +1180,14 @@ method aliasEscape(source: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_0 := source
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_1 := holdAction(anon_2)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method holdAction(action: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(action), functionType())
+  requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1228,7 +1228,7 @@ method invoke() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_2), boolType())
   v_ret_0 := anon_2
@@ -1238,10 +1238,10 @@ method invoke() returns (v_ret_0: Ref)
 
 /callable_references.kt: info: Generated Viper text for unboundFactory:
 method unboundFactory() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(2))
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(2))
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -1268,12 +1268,12 @@ method invoke(arg0: Ref, arg1: Ref) returns (v_ret_0: Ref)
 /callable_references.kt: info: Generated Viper text for boundFactory:
 method boundFactory(target: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(target), MemberTarget())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(1))
 {
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := target
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(1))
   v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
@@ -1300,7 +1300,7 @@ method invoke(arg0: Ref) returns (v_ret_0: Ref)
 
 /callable_references.kt: info: Generated Viper text for consumeCallback:
 method consumeCallback(callback: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(callback), functionType())
+  requires isSubtype(typeOf(callback), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -1319,7 +1319,7 @@ function size(this: Ref): Ref
 
 
 method consumeCallback(callback: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(callback), functionType())
+  requires isSubtype(typeOf(callback), functionType(1))
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
@@ -1341,7 +1341,7 @@ method evaluateBeforeEscape(source: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_3
   label lbl_ret_3
   anon_1 := v_ret_3
-  inhale isSubtype(typeOf(anon_4), functionType())
+  inhale isSubtype(typeOf(anon_4), functionType(1))
   anon_3 := anon_4
   anon_2 := consumeCallback(anon_3)
   assert intFromRef(calls) == 1
@@ -1378,10 +1378,10 @@ method isBundled(this: Ref, path: Ref) returns (ret_1: Ref)
 field value: Ref
 
 method boxFactory() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(1))
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(1))
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -1428,10 +1428,10 @@ method con(value: Ref) returns (v_ret_0: Ref)
 
 /callable_references.kt: info: Generated Viper text for restrictedFactory:
 method restrictedFactory() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(1))
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(1))
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0

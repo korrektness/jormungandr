@@ -79,7 +79,7 @@ function value(this: Ref): Ref
 method functionValueMaySet(e: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(e), MutableMap_MutableEntry())
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -133,7 +133,7 @@ function value(this: Ref): Ref
 method functionValueMayChangeKey(e: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(e), MutableMap_MutableEntry())
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -238,7 +238,7 @@ function value(this: Ref): Ref
 method destructured(e: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(e), EntryModel())
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -419,7 +419,7 @@ method callingLoop(e: Ref, n: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(e), EntryModel())
   requires isSubtype(typeOf(n), intType())
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   requires intFromRef(value(e)) == 4
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
@@ -432,7 +432,7 @@ method callingLoop(e: Ref, n: Ref, g: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(e), EntryModel())
     invariant isSubtype(typeOf(n), intType())
-    invariant isSubtype(typeOf(g), functionType())
+    invariant isSubtype(typeOf(g), functionType(0))
     invariant intFromRef(value(e)) == 4
   anon_0 := ltInts(i, n)
   if (boolFromRef(anon_0)) {
@@ -447,7 +447,7 @@ method callingLoop(e: Ref, n: Ref, g: Ref) returns (v_ret_0: Ref)
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(e), EntryModel())
   assert isSubtype(typeOf(n), intType())
-  assert isSubtype(typeOf(g), functionType())
+  assert isSubtype(typeOf(g), functionType(0))
   assert intFromRef(value(e)) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -574,7 +574,7 @@ method ownedMap(m: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires acc(MapModel_unique(m), write)
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   requires (unfolding acc(MapModel_unique(m), wildcard) in
       intFromRef(MapModel_g_size(m)) > 0)
   requires (unfolding acc(MapModel_unique(m), wildcard) in
@@ -879,7 +879,7 @@ function immutable_g_size(this: Ref): Ref
 method immutableMap(m: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   requires intFromRef(immutable_g_size(m)) > 0
   requires intFromRef(g_value(iterationSequenceGet(immutable_f_iterationSequence(m),
     intToRef(0)))) ==
@@ -1569,7 +1569,7 @@ method mappedValues(m: Ref, g: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires acc(MapModel_unique(m), write)
-  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(g), functionType(0))
   requires (unfolding acc(MapModel_unique(m), wildcard) in
       intFromRef(MapModel_g_size(m)) > 0)
   requires (unfolding acc(MapModel_unique(m), wildcard) in
@@ -1612,7 +1612,7 @@ method mappedValues(m: Ref, g: Ref) returns (v_ret_0: Ref)
     invariant acc(sharedRoot().sharedVersion, write)
     invariant acc(MapModel_unique(m), write)
     invariant isSubtype(typeOf(m), MapModel())
-    invariant isSubtype(typeOf(g), functionType())
+    invariant isSubtype(typeOf(g), functionType(0))
     invariant isSubtype(typeOf(anon_0), iterationSequenceType())
     invariant isSubtype(typeOf(anon_2), intType())
     invariant isSubtype(typeOf(anon_3), iterationSequenceType())
@@ -1654,7 +1654,7 @@ method mappedValues(m: Ref, g: Ref) returns (v_ret_0: Ref)
   }
   label break
   assert isSubtype(typeOf(m), MapModel())
-  assert isSubtype(typeOf(g), functionType())
+  assert isSubtype(typeOf(g), functionType(0))
   assert isSubtype(typeOf(anon_0), iterationSequenceType())
   assert isSubtype(typeOf(anon_2), intType())
   assert isSubtype(typeOf(anon_3), iterationSequenceType())

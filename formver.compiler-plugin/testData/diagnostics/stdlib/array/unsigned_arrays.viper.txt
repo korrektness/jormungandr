@@ -566,7 +566,7 @@ function arraySize(this: Ref): Int
 
 method f_UIntArray(size: Ref, init: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(size), intType())
-  requires isSubtype(typeOf(init), functionType())
+  requires isSubtype(typeOf(init), functionType(1))
   ensures isSubtype(typeOf(ret_2), UIntArray())
 
 
@@ -576,7 +576,7 @@ method initialized(n: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), UIntArray())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(1))
   v_ret_0 := f_UIntArray(n, anon)
   goto lbl_ret_0
   label lbl_ret_0

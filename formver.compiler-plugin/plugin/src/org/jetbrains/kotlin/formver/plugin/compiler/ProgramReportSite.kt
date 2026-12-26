@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.formver.common.DeclarationReport
@@ -71,13 +72,26 @@ internal class ProgramReportSite(
     }
 }
 
+/** A program that verifies one part of a declaration. [label] names the part, and [heading] its text in a Viper dump. */
+internal class ProgramPart private constructor(val label: String, val heading: String) {
+    companion object {
+        fun lambda(index: Int) = ProgramPart("lambda$index", "lambda$index.invoke")
+
+        /** The default value of [parameter], which belongs to the constructor with index [constructor] when the declaration is a class. */
+        fun defaultOf(parameter: FirValueParameter, constructor: Int?): ProgramPart {
+            val label = (if (constructor == null) "" else "constructor$constructor.") + "default.${parameter.name.asString()}"
+            return ProgramPart(label, label)
+        }
+    }
+}
+
 internal class ReportAppendException(cause: IOException) : IOException(cause)
 
 context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
 internal fun PluginConfiguration.programReportSite(
     owner: FirDeclaration,
-    lambdaIndex: Int? = null,
+    part: ProgramPart? = null,
     target: FirDeclaration = owner,
     inherited: List<InheritedImplementationObligation> = emptyList(),
     constructors: List<FirConstructorSymbol> = emptyList(),
@@ -87,7 +101,7 @@ internal fun PluginConfiguration.programReportSite(
     val ownerLabel = owner.verificationLabel
     val path = checkNotNull(context.containingFilePath) { "Program owner $ownerLabel has no containing file path" }
     val program = when {
-        lambdaIndex != null -> "lambda$lambdaIndex"
+        part != null -> part.label
         owner is FirRegularClass -> "class"
         else -> "body"
     }
@@ -161,6 +175,10 @@ private fun ProofSourceIndex.programIdentity(target: FirDeclaration, label: Stri
             file.source.stableId("callable-reference-adapter-v1", "${span.startOffset}:${span.endOffset}"),
             syntheticReason = DeclarationReport.SyntheticProgramReason.CALLABLE_REFERENCE_ADAPTER,
         )
+    }
+    if (target is FirValueParameter) {
+        val region = file.requireRegion(label, owner, RegionKind.DEFAULT_ARGUMENT)
+        return ProgramIdentity(file.source.stableId("default-value-program-v1", region), region)
     }
     if (target is FirRegularClass) {
         check(owner is KtClassOrObject) {

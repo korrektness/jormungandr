@@ -113,13 +113,13 @@ method lambdas() returns (v_ret_0: Ref)
   anon_0 := boolToRef(false)
   c := intToRef(0)
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
   increment := anon_1
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   assign := anon_2
   anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_3), functionType())
+  inhale isSubtype(typeOf(anon_3), functionType(0))
   writeOutsideCondition := anon_3
   inhale isSubtype(typeOf(anon_4), unitType())
   inhale isSubtype(typeOf(anon_5), unitType())

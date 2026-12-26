@@ -411,6 +411,31 @@ method withDefault(n: Ref, m: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+withDefault.default.m:
+method Default_m(n: Ref, par_m: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+{
+  var v_ret_3: Ref
+  var anon: Ref
+  anon := require(gtInts(n, intToRef(0)))
+  v_ret_3 := n
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method positive(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method require(value: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_4), unitType())
+  ensures true ==> boolFromRef(value)
+
+
 /lemma_rejections.kt: info: Generated Viper text for Prover:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Prover())

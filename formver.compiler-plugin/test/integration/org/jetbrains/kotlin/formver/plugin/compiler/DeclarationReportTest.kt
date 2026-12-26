@@ -37,6 +37,7 @@ internal class DeclarationReportTest(private val compiler: PluginCompiler) {
         var computed: Int
             get() = 4
             set(value) { org.jetbrains.kotlin.formver.plugin.verify(value == value) }
+        fun defaulted(x: Int = one()): Int = x
     """.trimIndent()
 
     private fun compile(
@@ -122,6 +123,9 @@ internal class DeclarationReportTest(private val compiler: PluginCompiler) {
         }
         assertEquals(regionId("FUNCTION", "{ 1 }"), original.getValue("supplier.body")[1])
         assertEquals(regionId("LAMBDA", "{ 1 }"), original.getValue("supplier.lambda0")[1])
+        val default = plain.indexOf("= one()") + 2
+        assertEquals(digest("census-region-v1\t$input\tDEFAULT_ARGUMENT:$default:${default + 5}:0".toByteArray()),
+            original.getValue("defaulted.default.x")[1])
         assertEquals(regionId("GETTER", "4"), original.getValue("computed.get.body")[1])
         val delegateId = regionId("PROPERTY_DELEGATE", delegate)
         for ((accessor, kind) in listOf("get" to "GETTER", "set" to "SETTER")) {
@@ -152,11 +156,13 @@ internal class DeclarationReportTest(private val compiler: PluginCompiler) {
                 "<local>.local.body" to listOf("14", "converted", "", "", "not_selected", ""),
                 "computed.get.body" to listOf("18", "converted", "", "", "not_selected", ""),
                 "computed.set.body" to listOf("19", "converted", "", "", "not_selected", ""),
+                "defaulted.body" to listOf("20", "converted", "", "", "not_selected", ""),
+                "defaulted.default.x" to listOf("20", "converted", "", "", "not_selected", ""),
             ),
             rows.outcomes,
         )
         val withBodies = setOf("one.body", "increment.body", "supplier.body", "supplier.lambda0", "half.body", "constant.body",
-            "outer.body", "<local>.local.body", "computed.get.body", "computed.set.body")
+            "outer.body", "<local>.local.body", "computed.get.body", "computed.set.body", "defaulted.body")
         assertEquals(withBodies.associateWith { rows.ids.getValue(it)[1] },
             rows.ids.mapValues { (_, ids) -> ids[3] }.filterValues(String::isNotEmpty))
         assertTrue(rows.ids.getValue("recurse.body")[1].isNotEmpty())

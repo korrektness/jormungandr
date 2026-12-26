@@ -1,0 +1,27 @@
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP
+
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP
+
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP
+
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP
+
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP
+
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP
+
+/vararg_operand_moves.kt: warning: VERIFICATION_SKIPPED
+
+/vararg_operand_moves.kt: error: UNSUPPORTED_OWNERSHIP

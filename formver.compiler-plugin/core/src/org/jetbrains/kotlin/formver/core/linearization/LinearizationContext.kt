@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.Info
 import org.jetbrains.kotlin.formver.viper.ast.Label
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
 import org.jetbrains.kotlin.formver.viper.ast.Type
@@ -110,6 +111,9 @@ interface LinearizationContext {
     fun evaluateUnused(value: Exp) {
         addStatement { Stmt.Assert(Exp.EqCmp(value, value), source.asPosition) }
     }
+
+    /** Checks [condition] here, with a failure described by [info]. */
+    fun checkCondition(condition: Exp, info: Info) = addStatement { Stmt.Assert(condition, source.asPosition, info) }
     fun addDeclaration(decl: Declaration)
     fun store(lhs: VariableEmbedding, rhs: Linearizable)
     fun addReturn(returnExp: Linearizable, target: ReturnTarget)

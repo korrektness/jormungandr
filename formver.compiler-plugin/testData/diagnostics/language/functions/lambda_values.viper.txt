@@ -19,7 +19,7 @@ method con(par_x: Ref) returns (v_ret_0: Ref)
 
 /lambda_values.kt: info: Generated Viper text for takesLambda:
 method takesLambda(f: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   v_ret_0 := intToRef(0)
@@ -95,14 +95,14 @@ method passedToNonInline() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(0))
   v_ret_0 := takesLambda(anon)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method takesLambda(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -217,7 +217,7 @@ method returnWithinMap(xs: Ref) returns (v_ret_0: Ref)
 {
   var anon_10: Ref
   var anon_0: Ref
-  inhale isSubtype(typeOf(anon_10), functionType())
+  inhale isSubtype(typeOf(anon_10), functionType(1))
   inhale isSubtype(typeOf(anon_0), ListModel())
   inhale acc(ListModel_unique(anon_0), write)
   v_ret_0 := intToRef(1)
@@ -410,17 +410,17 @@ function number(v_this: Ref): Ref
 
 method reader(v_this_extension: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(v_this_extension), Node())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var anon_0: Ref
   anon_0 := v_this_extension
   if (isSubtype(typeOf(anon_0), Empty())) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     v_ret_0 := anon_1
   } elseif (isSubtype(typeOf(anon_0), Leaf())) {
     var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), functionType())
+    inhale isSubtype(typeOf(anon_2), functionType(0))
     v_ret_0 := anon_2
   } else {
     inhale isSubtype(typeOf(anon_0), Node()) ==>
@@ -490,7 +490,7 @@ method con() returns (ret_3: Ref)
 
 method mutableReader(v_this_extension: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(v_this_extension), Node())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var current: Ref
   var read: Ref
@@ -500,11 +500,11 @@ method mutableReader(v_this_extension: Ref) returns (v_ret_0: Ref)
   anon_0 := current
   if (isSubtype(typeOf(anon_0), Leaf())) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     read := anon_1
   } else {
     var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), functionType())
+    inhale isSubtype(typeOf(anon_2), functionType(0))
     read := anon_2
   }
   anon_3 := con()
@@ -560,7 +560,7 @@ function number(this: Ref): Ref
 method capturedReaders(first: Ref, second: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(first), Node())
   requires isSubtype(typeOf(second), Node())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var local: Ref
   var anon_0: Ref
@@ -569,16 +569,16 @@ method capturedReaders(first: Ref, second: Ref) returns (v_ret_0: Ref)
   if (isSubtype(typeOf(anon_0), Leaf())) {
     if (isSubtype(typeOf(local), Leaf())) {
       var anon_1: Ref
-      inhale isSubtype(typeOf(anon_1), functionType())
+      inhale isSubtype(typeOf(anon_1), functionType(0))
       v_ret_0 := anon_1
     } else {
       var anon_2: Ref
-      inhale isSubtype(typeOf(anon_2), functionType())
+      inhale isSubtype(typeOf(anon_2), functionType(0))
       v_ret_0 := anon_2
     }
   } else {
     var anon_3: Ref
-    inhale isSubtype(typeOf(anon_3), functionType())
+    inhale isSubtype(typeOf(anon_3), functionType(0))
     v_ret_0 := anon_3
   }
   goto lbl_ret_0
@@ -647,7 +647,7 @@ method storedInLocal() returns (v_ret_0: Ref)
   var f: Ref
   var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   f := anon_0
   inhale isSubtype(typeOf(anon_1), intType())
   v_ret_0 := anon_1
@@ -666,10 +666,10 @@ method invoke() returns (v_ret_0: Ref)
 
 /lambda_values.kt: info: Generated Viper text for returned:
 method returned() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(3))
 {
   var anon: Ref
-  inhale isSubtype(typeOf(anon), functionType())
+  inhale isSubtype(typeOf(anon), functionType(3))
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -691,12 +691,12 @@ method invoke(par_v_arg_0: Ref, value: Ref, par_v_arg_2: Ref)
 /lambda_values.kt: info: Generated Viper text for optionalCallback:
 method optionalCallback(enabled: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(enabled), boolType())
-  ensures isSubtype(typeOf(v_ret_0), nullable(functionType()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(functionType(0)))
 {
   if (boolFromRef(enabled)) {
     var anon_0: Ref
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), functionType())
+    inhale isSubtype(typeOf(anon_1), functionType(0))
     anon_0 := anon_1
     v_ret_0 := anon_0
   } else {
@@ -724,7 +724,7 @@ function size(this: Ref): Ref
 
 
 method checkOptionalCallback(callback: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(callback), nullable(functionType()))
+  requires isSubtype(typeOf(callback), nullable(functionType(0)))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert !(callback == nullValue())
@@ -746,16 +746,16 @@ method check(value: Ref) returns (ret_2: Ref)
 
 method checkedReader(node: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(node), Node())
-  ensures isSubtype(typeOf(v_ret_0), functionType())
+  ensures isSubtype(typeOf(v_ret_0), functionType(0))
 {
   var before: Ref
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_0), functionType())
+  inhale isSubtype(typeOf(anon_0), functionType(0))
   before := anon_0
   anon_1 := check(boolToRef(isSubtype(typeOf(node), Leaf())))
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   v_ret_0 := anon_2
   goto lbl_ret_0
   label lbl_ret_0
@@ -800,20 +800,20 @@ method invoke() returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
-  inhale isSubtype(typeOf(anon_2), functionType())
+  inhale isSubtype(typeOf(anon_2), functionType(0))
   anon_0 := anon_2
   inhale isSubtype(typeOf(anon_3), Node())
   anon_1 := anon_3
   inhale isSubtype(typeOf(anon_1), Leaf())
   inhale isSubtype(typeOf(anon_4), intType())
-  inhale isSubtype(typeOf(anon_5), functionType())
+  inhale isSubtype(typeOf(anon_5), functionType(0))
   v_ret_0 := takesLambda(anon_5)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method takesLambda(f: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -840,7 +840,7 @@ method invoke() returns (v_ret_0: Ref)
 field x: Ref
 
 method callTwice(f: Ref, counter: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires isSubtype(typeOf(counter), Counter())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -854,7 +854,7 @@ method callTwice(f: Ref, counter: Ref) returns (v_ret_0: Ref)
 field x: Ref
 
 method callTwice(f: Ref, counter: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires isSubtype(typeOf(counter), Counter())
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -865,7 +865,7 @@ method ownedParameters(counter: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(2))
   anon_0 := callTwice(anon_1, counter)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -875,7 +875,7 @@ method ownedParameters(counter: Ref) returns (v_ret_0: Ref)
 field x: Ref
 
 method callTwice(f: Ref, counter: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(f), functionType(2))
   requires isSubtype(typeOf(counter), Counter())
   ensures isSubtype(typeOf(ret_1), unitType())
 
@@ -886,7 +886,7 @@ method ownedReceiver(counter: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_1), functionType())
+  inhale isSubtype(typeOf(anon_1), functionType(2))
   anon_0 := callTwice(anon_1, counter)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

@@ -448,7 +448,7 @@ function start(this: Ref): Ref
 
 method runWithCounter(counter: Ref, block: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(counter), Counter())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   var anon: Ref
@@ -506,7 +506,7 @@ method inlineContextLambda() returns (v_ret_0: Ref)
 
 method runWithCounter(counter: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(counter), Counter())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(1))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

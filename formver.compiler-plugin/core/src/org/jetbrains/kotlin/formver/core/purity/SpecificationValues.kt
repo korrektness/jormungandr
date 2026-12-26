@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Refute
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InlinePrecondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LemmaCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
@@ -25,7 +26,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.IterationSequenceTypeE
 fun ExpEmbedding.checkNoSpecificationValues(source: KtSourceElement, errors: ErrorCollectionContext) {
     val nextSource = (this as? WithPosition)?.source ?: source
     when {
-        this is Assert || this is Refute || this is LemmaCall || this is VariableEmbedding -> {}
+        this is Assert || this is Refute || this is InlinePrecondition || this is LemmaCall || this is VariableEmbedding -> {}
         this is WithPosition && specificationSnapshot -> {}
         this is OwnerMarkQuery -> errors.reportUnsupportedFeature(nextSource, "`${kind.functionName}` outside a specification", UnsupportedReason.OWNER_MARK_QUERY)
         type.pretype == MultisetTypeEmbedding ->

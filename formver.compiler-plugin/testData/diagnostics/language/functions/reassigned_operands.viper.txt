@@ -81,7 +81,7 @@ function value(v_this: Ref): Ref
 
 method valueAfter(v_this_extension: Ref, block: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(v_this_extension), Cell())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -97,7 +97,7 @@ field n: Ref
 method borrowedAfter(counter: Ref, block: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(counter), Counter())
   requires acc(Counter_unique(counter), write)
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures acc(Counter_unique(counter), write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
@@ -242,7 +242,7 @@ method passesEarlierValue(ref: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
 
 method valueAfter(v_this_extension: Ref, block: Ref) returns (ret_8: Ref)
   requires isSubtype(typeOf(v_this_extension), Cell())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_8), intType())
 
 
@@ -489,7 +489,7 @@ method assignedInBlock(a: Ref, b: Ref) returns (v_ret_0: Ref)
 
 method valueAfter(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this_extension), Cell())
-  requires isSubtype(typeOf(block), functionType())
+  requires isSubtype(typeOf(block), functionType(0))
   ensures isSubtype(typeOf(ret_1), intType())
 
 
@@ -500,7 +500,7 @@ method setAfterDefault(counter: Ref, spare: Ref, ignored: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(counter), Counter())
   requires isSubtype(typeOf(spare), intType())
-  requires isSubtype(typeOf(ignored), functionType())
+  requires isSubtype(typeOf(ignored), functionType(0))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -675,5 +675,5 @@ method setAfterDefault(counter: Ref, spare: Ref, ignored: Ref)
   returns (ret_3: Ref)
   requires isSubtype(typeOf(counter), Counter())
   requires isSubtype(typeOf(spare), intType())
-  requires isSubtype(typeOf(ignored), functionType())
+  requires isSubtype(typeOf(ignored), functionType(0))
   ensures isSubtype(typeOf(ret_3), unitType())

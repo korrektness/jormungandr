@@ -94,8 +94,9 @@ private fun StmtConversionContext.withOperands(
 
 /**
  * Converts `x in r` on a range literal `r` (see [rangeLiteral]) with an `Int` or `Long` element to comparisons with
- * its ends, evaluating the ends and then the element. The upper end may stay unevaluated where [RangeTest.mayLeaveOutHigh]
- * says so and the element is below the lower end. `x !in r` is the negation of such a call.
+ * its ends, evaluating the ends and then the element. Outside specifications and pure functions, the upper end may stay
+ * unevaluated where [RangeTest.mayLeaveOutHigh] says so and the element is below the lower end. `x !in r` is the
+ * negation of such a call.
  */
 fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbedding? {
     val (range, element) = call.integerRangeTest(session) ?: return null
@@ -108,7 +109,8 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
     val operands = listOf(range.low.expression, range.high.expression, element.expression)
     val converted = operands.map { convert(it) }
     val (lowValue, highValue, elementValue) = converted
-    if (highValue.isPure() || call.rangeTest(session)?.mayLeaveOutHigh != true) return withOperands(operands, converted) { (low, high, x) ->
+    val mayLeaveOutHigh = allowsOpaqueExpression && !highValue.isPure() && call.rangeTest(session)?.mayLeaveOutHigh == true
+    if (!mayLeaveOutHigh) return withOperands(operands, converted) { (low, high, x) ->
         And(isAboveLow(low, x), isBelowHigh(x, high))
     }
     return withOperands(listOf(range.low.expression, element.expression), listOf(lowValue, elementValue)) { (low, x) ->
