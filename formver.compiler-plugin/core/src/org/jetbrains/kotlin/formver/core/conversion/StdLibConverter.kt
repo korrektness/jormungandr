@@ -374,8 +374,8 @@ private fun NamedFunctionSignature.indexSearchPostconditions(result: VariableEmb
     val sideOfStart = if (!last && needle.type == stringType) Or(side, EqCmp(needleLength, IntLit(0))) else side
     return listOf(ifStringReceiver { length ->
         And(
-            And(GeIntInt(result, IntLit(-1)), LeIntInt(result, SubIntInt(length, needleLength))),
-            Implies(GeIntInt(result, IntLit(0)), sideOfStart),
+            GeIntInt(result, IntLit(-1)),
+            Implies(GeIntInt(result, IntLit(0)), And(LeIntInt(result, SubIntInt(length, needleLength)), sideOfStart)),
         )
     })
 }

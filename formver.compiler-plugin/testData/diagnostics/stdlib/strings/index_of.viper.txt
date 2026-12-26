@@ -56,11 +56,12 @@ method indexOf(v_this_extension: Ref, char: Ref, startIndex: Ref, ignoreCase: Re
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin_neg1 ==
       (minusInts(stringLength(v_this_extension), intToRef(1))) in
       intFromRef(stringLength(v_this_extension)) - intFromRef(intToRef(1))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) >= intFromRef(startIndex))
+    intFromRef(ret_2) >= intFromRef(startIndex))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -128,11 +129,12 @@ method lastIndexOf(v_this_extension: Ref, char: Ref, startIndex: Ref, ignoreCase
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin_neg1 ==
       (minusInts(stringLength(v_this_extension), intToRef(1))) in
       intFromRef(stringLength(v_this_extension)) - intFromRef(intToRef(1))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) <= intFromRef(startIndex))
+    intFromRef(ret_2) <= intFromRef(startIndex))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -155,11 +157,12 @@ method indexOf(v_this_extension: Ref, char: Ref, startIndex: Ref, ignoreCase: Re
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin ==
       (minusInts(stringLength(v_this_extension), intToRef(1))) in
       intFromRef(stringLength(v_this_extension)) - intFromRef(intToRef(1))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) >= intFromRef(startIndex))
+    intFromRef(ret_2) >= intFromRef(startIndex))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -253,11 +256,12 @@ method indexOf(v_this_extension: Ref, char: Ref, startIndex: Ref, ignoreCase: Re
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin_neg1 ==
       (minusInts(stringLength(v_this_extension), intToRef(1))) in
       intFromRef(stringLength(v_this_extension)) - intFromRef(intToRef(1))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) >= intFromRef(startIndex))
+    intFromRef(ret_2) >= intFromRef(startIndex))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -346,11 +350,12 @@ method lastIndexOf(v_this_extension: Ref, char: Ref, startIndex: Ref, ignoreCase
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin ==
       (minusInts(stringLength(v_this_extension), intToRef(1))) in
       intFromRef(stringLength(v_this_extension)) - intFromRef(intToRef(1))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) <= intFromRef(startIndex))
+    intFromRef(ret_2) <= intFromRef(startIndex))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -416,14 +421,14 @@ method indexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: 
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin_neg1 ==
       (minusInts(stringLength(v_this_extension), stringLength(string))) in
       intFromRef(stringLength(v_this_extension)) -
       intFromRef(stringLength(string))) &&
-    (intFromRef(ret_2) >= 0 ==>
-    intFromRef(ret_2) >= intFromRef(startIndex) ||
-    |stringFromRef(string)| == 0)
+    (intFromRef(ret_2) >= intFromRef(startIndex) ||
+    |stringFromRef(string)| == 0))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -464,12 +469,13 @@ method lastIndexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCa
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin_neg1 ==
       (minusInts(stringLength(v_this_extension), stringLength(string))) in
       intFromRef(stringLength(v_this_extension)) -
       intFromRef(stringLength(string))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) <= intFromRef(startIndex))
+    intFromRef(ret_2) <= intFromRef(startIndex))
 
 
 method lastSeparator(s: Ref) returns (v_ret_0: Ref)
@@ -559,14 +565,14 @@ method indexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: 
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin_neg1 ==
       (minusInts(stringLength(v_this_extension), stringLength(string))) in
       intFromRef(stringLength(v_this_extension)) -
       intFromRef(stringLength(string))) &&
-    (intFromRef(ret_2) >= 0 ==>
-    intFromRef(ret_2) >= intFromRef(startIndex) ||
-    |stringFromRef(string)| == 0)
+    (intFromRef(ret_2) >= intFromRef(startIndex) ||
+    |stringFromRef(string)| == 0))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -610,14 +616,14 @@ method indexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: 
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin ==
       (minusInts(stringLength(v_this_extension), stringLength(string))) in
       intFromRef(stringLength(v_this_extension)) -
       intFromRef(stringLength(string))) &&
-    (intFromRef(ret_2) >= 0 ==>
-    intFromRef(ret_2) >= intFromRef(startIndex) ||
-    |stringFromRef(string)| == 0)
+    (intFromRef(ret_2) >= intFromRef(startIndex) ||
+    |stringFromRef(string)| == 0))
 
 
 method length(v_this: Ref) returns (ret_1: Ref)
@@ -660,12 +666,209 @@ method indexOf(v_this_extension: Ref, char: Ref, startIndex: Ref, ignoreCase: Re
   ensures isSubtype(typeOf(ret_2), intType())
   ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
     intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
     intFromRef(ret_2) <=
     (let anon_builtin ==
       (minusInts(stringLength(v_this_extension), intToRef(1))) in
       intFromRef(stringLength(v_this_extension)) - intFromRef(intToRef(1))) &&
-    (intFromRef(ret_2) >= 0 ==> intFromRef(ret_2) >= intFromRef(startIndex))
+    intFromRef(ret_2) >= intFromRef(startIndex))
 
+
+method length(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/index_of.kt: info: Generated Viper text for needleFits:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method indexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  requires isSubtype(typeOf(string), stringType())
+  requires isSubtype(typeOf(startIndex), intType())
+  requires isSubtype(typeOf(ignoreCase), boolType())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
+    intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
+    intFromRef(ret_2) <=
+    (let anon_builtin ==
+      (minusInts(stringLength(v_this_extension), stringLength(string))) in
+      intFromRef(stringLength(v_this_extension)) -
+      intFromRef(stringLength(string))) &&
+    (intFromRef(ret_2) >= intFromRef(startIndex) ||
+    |stringFromRef(string)| == 0))
+
+
+method lastIndexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  requires isSubtype(typeOf(string), stringType())
+  requires isSubtype(typeOf(startIndex), intType())
+  requires isSubtype(typeOf(ignoreCase), boolType())
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
+    intFromRef(ret_3) >= -1 &&
+    (intFromRef(ret_3) >= 0 ==>
+    intFromRef(ret_3) <=
+    (let anon_builtin ==
+      (minusInts(stringLength(v_this_extension), stringLength(string))) in
+      intFromRef(stringLength(v_this_extension)) -
+      intFromRef(stringLength(string))) &&
+    intFromRef(ret_3) <= intFromRef(startIndex))
+
+
+method length(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method needleFits(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(par_t), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var j: Ref
+  var anon_5: Ref
+  var anon_4: Ref
+  var anon_7: Ref
+  var anon_6: Ref
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  inhale isSubtype(typeOf(anon_2), boolType())
+  anon_3 := anon_2
+  inhale isSubtype(typeOf(s), CharSequence())
+  i := indexOf(s, par_t, anon_1, anon_3)
+  if (!(intFromRef(i) == -1)) {
+    assert (let anon_builtin ==
+        (plusInts(i, stringLength(par_t))) in
+        intFromRef(i) + intFromRef(stringLength(par_t))) <=
+      |stringFromRef(s)|
+  }
+  inhale isSubtype(typeOf(anon_4), intType())
+  anon_5 := anon_4
+  inhale isSubtype(typeOf(anon_6), boolType())
+  anon_7 := anon_6
+  inhale isSubtype(typeOf(s), CharSequence())
+  j := lastIndexOf(s, par_t, anon_5, anon_7)
+  if (!(intFromRef(j) == -1)) {
+    assert (let anon_builtin ==
+        (plusInts(j, stringLength(par_t))) in
+        intFromRef(j) + intFromRef(stringLength(par_t))) <=
+      |stringFromRef(s)|
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/index_of.kt: info: Generated Viper text for needleLongerThanString:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method indexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  requires isSubtype(typeOf(string), stringType())
+  requires isSubtype(typeOf(startIndex), intType())
+  requires isSubtype(typeOf(ignoreCase), boolType())
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
+    intFromRef(ret_3) >= -1 &&
+    (intFromRef(ret_3) >= 0 ==>
+    intFromRef(ret_3) <=
+    (let anon_builtin ==
+      (minusInts(stringLength(v_this_extension), stringLength(string))) in
+      intFromRef(stringLength(v_this_extension)) -
+      intFromRef(stringLength(string))) &&
+    (intFromRef(ret_3) >= intFromRef(startIndex) ||
+    |stringFromRef(string)| == 0))
+
+
+method length(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method needleLongerThanString(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(par_t), stringType())
+  requires |stringFromRef(s)| == 0 && |stringFromRef(par_t)| == 2
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  inhale isSubtype(typeOf(anon_2), boolType())
+  anon_3 := anon_2
+  inhale isSubtype(typeOf(s), CharSequence())
+  i := indexOf(s, par_t, anon_1, anon_3)
+  assert intFromRef(i) == -1
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/index_of.kt: info: Generated Viper text for lastNeedleLongerThanString:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lastIndexOf(v_this_extension: Ref, string: Ref, startIndex: Ref, ignoreCase: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  requires isSubtype(typeOf(string), stringType())
+  requires isSubtype(typeOf(startIndex), intType())
+  requires isSubtype(typeOf(ignoreCase), boolType())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures isSubtype(typeOf(v_this_extension), stringType()) ==>
+    intFromRef(ret_2) >= -1 &&
+    (intFromRef(ret_2) >= 0 ==>
+    intFromRef(ret_2) <=
+    (let anon_builtin ==
+      (minusInts(stringLength(v_this_extension), stringLength(string))) in
+      intFromRef(stringLength(v_this_extension)) -
+      intFromRef(stringLength(string))) &&
+    intFromRef(ret_2) <= intFromRef(startIndex))
+
+
+method lastNeedleLongerThanString() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  var anon_4: Ref
+  anon_0 := stringLit_0()
+  inhale isSubtype(typeOf(anon_0), CharSequence())
+  anon_1 := stringLit_1()
+  inhale isSubtype(typeOf(anon_2), intType())
+  anon_3 := anon_2
+  inhale isSubtype(typeOf(anon_4), boolType())
+  anon_5 := anon_4
+  i := lastIndexOf(anon_0, anon_1, anon_3, anon_5)
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
 
 method length(v_this: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(v_this), anyType())

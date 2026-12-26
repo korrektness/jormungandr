@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // WITH_STDLIB
@@ -56,4 +57,23 @@ fun <!VIPER_TEXT!>emptyNeedleBeforeStart<!>(s: String, t: String, start: Int) {
 fun <!VIPER_TEXT!>foundMayBeLast<!>(s: String): Char {
     val i = s.indexOf(',')
     return if (i != -1) <!POSSIBLE_INDEX_OUT_OF_BOUND!>s[i + 1]<!> else ' '
+}
+
+fun <!VIPER_TEXT!>needleFits<!>(s: String, t: String) {
+    val i = s.indexOf(t)
+    if (i != -1) verify(i + t.length <= s.length)
+    val j = s.lastIndexOf(t)
+    if (j != -1) verify(j + t.length <= s.length)
+}
+
+fun <!VIPER_TEXT!>needleLongerThanString<!>(s: String, t: String) {
+    preconditions { s.length == 0 && t.length == 2 }
+    val i = s.indexOf(t)
+    verify(i == -1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>)
+}
+
+fun <!VIPER_TEXT!>lastNeedleLongerThanString<!>() {
+    val i = "a".lastIndexOf("abc")
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>)
 }
