@@ -160,7 +160,8 @@ runner spec when using `test.sh`. The verifier pool matches backends and their
 Z3 processes on verifier configuration, including the cache report destination.
 Changes to server startup inputs start a new JVM; `Client` in
 `formver.test-runner` lists what that covers. `testRunnerEnvironment` in
-`buildSrc` lists the forwarded shell variables. Report destinations apply only
+`buildSrc` lists the forwarded shell variables. They include the agent session's
+identity variables, by which a host can tell whose server is left when the session ends. Report destinations apply only
 to the request.
 
 There is one JVM per runner slot per checkout, and it exits after idling for the

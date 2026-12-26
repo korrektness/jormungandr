@@ -136,7 +136,7 @@ val testRunnerSharedLibraries = listOf(
 fun testRunnerEnvironment(providers: ProviderFactory): Map<String, String> =
     listOf(
         "PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "XDG_CACHE_HOME", "JAVA_TOOL_OPTIONS",
-        "SNAKT_TEST_DUMP_DIR", "SNAKT_VERIFICATION_TIMINGS",
+        "SNAKT_TEST_DUMP_DIR", "SNAKT_VERIFICATION_TIMINGS", "BOTS_WISP", "WISP_TMPDIR",
     ).mapNotNull { name -> providers.environmentVariable(name).orNull?.let { name to it } }.toMap()
 
 /**
