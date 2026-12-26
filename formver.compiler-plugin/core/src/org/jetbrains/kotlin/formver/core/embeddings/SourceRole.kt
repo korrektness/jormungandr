@@ -52,13 +52,6 @@ sealed interface SourceRole {
         val write: Position = Position.NoPosition,
     ) : SourceRole
 
-    data class ListElementAccessCheck(val accessType: AccessCheckType) : SourceRole {
-        enum class AccessCheckType {
-            LESS_THAN_ZERO,
-            GREATER_THAN_LIST_SIZE
-        }
-    }
-
     /** A bound on the index of an array element access; [array] is the variable read as the array, if any. */
     data class ArrayElementAccessCheck(val bound: Bound, val array: FirBasedSymbol<*>?) : SourceRole {
         enum class Bound {
@@ -124,11 +117,6 @@ sealed interface SourceRole {
         SourceRole, Condition, org.jetbrains.kotlin.formver.viper.ast.ResolvableInfo {
         context(resolver: org.jetbrains.kotlin.formver.viper.NameResolver)
         override fun resolveInfo(): Any = copy(modelOrigin = modelOrigin?.resolved())
-    }
-
-    sealed interface SubListCreation : SourceRole {
-        data object CheckInSize : SubListCreation
-        data object CheckNegativeIndices : SubListCreation
     }
 
     sealed interface ReturnsEffect : SourceRole {

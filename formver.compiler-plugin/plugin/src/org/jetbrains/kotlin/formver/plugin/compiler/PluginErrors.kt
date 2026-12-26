@@ -54,7 +54,6 @@ object VerificationErrors : KtDiagnosticsContainer() {
     val VIPER_VERIFICATION_ERROR get() = FailureKind.VIPER_VERIFICATION_ERROR.factory
     val POSSIBLE_INDEX_OUT_OF_BOUND get() = FailureKind.POSSIBLE_INDEX_OUT_OF_BOUND.factory
     val UNEXPECTED_RETURNED_VALUE get() = FailureKind.UNEXPECTED_RETURNED_VALUE.factory
-    val INVALID_SUBLIST_RANGE get() = FailureKind.INVALID_SUBLIST_RANGE.factory
     val OWNERSHIP_NOT_ESTABLISHED get() = FailureKind.OWNERSHIP_NOT_ESTABLISHED.factory
     val OVERRIDE_NOT_REFINING get() = FailureKind.OVERRIDE_NOT_REFINING.factory
 

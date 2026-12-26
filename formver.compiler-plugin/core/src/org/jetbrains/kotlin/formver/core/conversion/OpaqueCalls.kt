@@ -57,8 +57,7 @@ internal fun ProgramConversionContext.isOpaqueLibraryCallable(callee: CallableEm
     val symbol = signature.symbol
     if (symbol != null && (!symbol.isOpaqueCandidate() || ContractDescriptionConversionVisitor(this, signature, symbol)
             .getPostconditions().isNotEmpty())) return false
-    return signature.stdLibPreconditions(typeResolver).isEmpty() &&
-        signature.stdLibPostconditions(signature.returns, typeResolver).isEmpty()
+    return signature.stdLibPostconditions(signature.returns).isEmpty()
 }
 
 /** Whether this library callable may be opaque (SPECIFICATIONS.md, "Verification Control"); SnaKt's own are not. */

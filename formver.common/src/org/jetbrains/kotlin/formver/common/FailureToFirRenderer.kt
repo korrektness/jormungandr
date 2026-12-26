@@ -281,10 +281,6 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             }
             is KotlinCondition.Index -> indexMessage(condition)
             is KotlinCondition.StringIndex -> stringIndexMessage(condition)
-            is KotlinCondition.SubList -> {
-                val bound = if (condition.negative) "has no negative index" else "ends within its size"
-                "Could not establish that the sub-list range of ${collection(KotlinCondition.Collection.LIST, condition.symbol)} $bound."
-            }
             is KotlinCondition.Ownership -> ownershipMessage(condition)
             is KotlinCondition.Override -> overrideMessage(condition)
             is KotlinCondition.Skipped -> skippedMessage(condition)
@@ -309,9 +305,11 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
     private fun indexMessage(condition: KotlinCondition.Index): String {
         val bound = when (condition.bound) {
             KotlinCondition.Bound.NEGATIVE -> "is not negative"
-            KotlinCondition.Bound.NOT_BELOW_SIZE, KotlinCondition.Bound.ABOVE_SIZE -> "is less than its size"
+            KotlinCondition.Bound.NOT_BELOW_SIZE -> "is less than its size"
         }
-        return "Could not establish that the index into ${collection(condition.collection, condition.symbol)} $bound."
+        val array = condition.symbol?.let { "array '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }
+            ?: "the following array sub-expression"
+        return "Could not establish that the index into $array $bound."
     }
 
     private fun stringIndexMessage(condition: KotlinCondition.StringIndex): String {
@@ -649,12 +647,6 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         is KotlinPredicate.Negation -> "!${predicate(value.predicate)}"
         is KotlinPredicate.Conjunction -> "(${predicate(value.left)} && ${predicate(value.right)})"
         is KotlinPredicate.Disjunction -> "(${predicate(value.left)} || ${predicate(value.right)})"
-    }
-
-    private fun collection(kind: KotlinCondition.Collection, symbol: FirBasedSymbol<*>?): String {
-        val name = kind.name.lowercase()
-        return symbol?.let { "$name '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }
-            ?: "the following $name sub-expression"
     }
 }
 

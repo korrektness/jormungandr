@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -16,15 +15,11 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbedd
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Or
 import org.jetbrains.kotlin.formver.core.embeddings.types.IntTypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Not
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.StringLength
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.SubIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.names.NameMatcher
 import org.jetbrains.kotlin.formver.core.names.SpecialPackages
-
-private fun VariableEmbedding.sameSize(): ExpEmbedding =
-    EqCmp(FieldAccess(this, CollectionSizeFieldEmbedding), Old(FieldAccess(this, CollectionSizeFieldEmbedding)))
 
 private val stringType = buildType { string() }
 private val intType = buildType { int() }
@@ -38,42 +33,12 @@ private fun FunctionSignature.ifStringReceiver(property: (ExpEmbedding) -> ExpEm
     return Implies(Is(receiver, stringType), property(StringLength(receiver.withType(stringType))))
 }
 
-private fun VariableEmbedding.increasedSize(amount: Int): ExpEmbedding =
-    EqCmp(
-        FieldAccess(this, CollectionSizeFieldEmbedding),
-        OperatorExpEmbeddings.AddIntInt(Old(FieldAccess(this, CollectionSizeFieldEmbedding)), IntLit(amount)),
-    )
-
 sealed interface StdLibReceiverInterface {
-    fun match(function: NamedFunctionSignature, ctx: TypeResolver): Boolean
-}
-
-sealed interface PresentInterface : StdLibReceiverInterface {
-    val interfaceName: String
-    override fun match(function: NamedFunctionSignature, ctx: TypeResolver): Boolean =
-        function.callableType.dispatchReceiverType?.pretype?.let {
-            ctx.isInheritorOfCollectionTypeNamed(
-                it,
-                interfaceName
-            )
-        }
-            ?: false
-}
-
-data object CollectionInterface : PresentInterface {
-    override val interfaceName = "Collection"
-}
-
-data object ListInterface : PresentInterface {
-    override val interfaceName = "List"
-}
-
-data object MutableListInterface : PresentInterface {
-    override val interfaceName = "MutableList"
+    fun match(function: NamedFunctionSignature): Boolean
 }
 
 data object TextPackage : StdLibReceiverInterface {
-    override fun match(function: NamedFunctionSignature, ctx: TypeResolver): Boolean =
+    override fun match(function: NamedFunctionSignature): Boolean =
         NameMatcher.matchClassScope(function.name) {
             ifPackageName(SpecialPackages.text) {
                 return true
@@ -83,7 +48,7 @@ data object TextPackage : StdLibReceiverInterface {
 }
 
 data object NoInterface : StdLibReceiverInterface {
-    override fun match(function: NamedFunctionSignature, ctx: TypeResolver): Boolean =
+    override fun match(function: NamedFunctionSignature): Boolean =
         NameMatcher.matchClassScope(function.name) {
             ifInCollectionsPkg {
                 ifNoReceiver {
@@ -95,7 +60,7 @@ data object NoInterface : StdLibReceiverInterface {
 }
 
 data object ComparisonsInterface : StdLibReceiverInterface {
-    override fun match(function: NamedFunctionSignature, ctx: TypeResolver): Boolean =
+    override fun match(function: NamedFunctionSignature): Boolean =
         NameMatcher.matchClassScope(function.name) {
             ifInComparisonsPkg {
                 ifNoReceiver {
@@ -120,22 +85,9 @@ sealed interface StdLibCondition {
     }
 }
 
-sealed interface StdLibPrecondition : StdLibCondition {
-    companion object {
-        val all = listOf(GetPrecondition, SubListPrecondition)
-    }
-
-    fun getEmbeddings(function: NamedFunctionSignature): List<ExpEmbedding>
-}
-
 sealed interface StdLibPostcondition : StdLibCondition {
     companion object {
         val all = listOf(
-            EmptyListPostcondition,
-            IsEmptyPostcondition,
-            GetPostcondition,
-            SubListPostcondition,
-            AddPostcondition,
             MinOfPostcondition,
             MaxOfPostcondition,
             CharSequenceIsEmptyPostcondition,
@@ -148,116 +100,6 @@ sealed interface StdLibPostcondition : StdLibCondition {
     }
 
     fun getEmbeddings(returnVariable: VariableEmbedding, function: NamedFunctionSignature): List<ExpEmbedding>
-}
-
-data object GetPrecondition : StdLibPrecondition {
-    override fun getEmbeddings(function: NamedFunctionSignature): List<ExpEmbedding> {
-        val receiver = function.dispatchReceiver!!
-        val indexArg = function.formalArgs[1]
-        return listOf(
-            GeIntInt(
-                indexArg,
-                IntLit(0),
-                SourceRole.ListElementAccessCheck(SourceRole.ListElementAccessCheck.AccessCheckType.LESS_THAN_ZERO)
-            ),
-            GtIntInt(
-                FieldAccess(receiver, CollectionSizeFieldEmbedding),
-                indexArg,
-                SourceRole.ListElementAccessCheck(SourceRole.ListElementAccessCheck.AccessCheckType.GREATER_THAN_LIST_SIZE)
-            ),
-        )
-    }
-
-    override val stdLibInterface = ListInterface
-    override val functionName = "get"
-}
-
-data object SubListPrecondition : StdLibPrecondition {
-    override fun getEmbeddings(function: NamedFunctionSignature): List<ExpEmbedding> {
-        val receiver = function.dispatchReceiver!!
-        val fromIndexArg = function.formalArgs[1]
-        val toIndexArg = function.formalArgs[2]
-        return listOf(
-            LeIntInt(fromIndexArg, toIndexArg, SourceRole.SubListCreation.CheckInSize),
-            GeIntInt(fromIndexArg, IntLit(0), SourceRole.SubListCreation.CheckNegativeIndices),
-            LeIntInt(toIndexArg, FieldAccess(receiver, CollectionSizeFieldEmbedding), SourceRole.SubListCreation.CheckInSize)
-        )
-    }
-
-    override val stdLibInterface = ListInterface
-    override val functionName = "subList"
-}
-
-data object EmptyListPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        return listOf(
-            EqCmp(FieldAccess(returnVariable, CollectionSizeFieldEmbedding), IntLit(0))
-        )
-    }
-
-    override val stdLibInterface = NoInterface
-    override val functionName = "emptyList"
-}
-
-data object IsEmptyPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        val receiver = function.dispatchReceiver!!
-        return listOf(
-            receiver.sameSize(),
-            Implies(returnVariable, EqCmp(FieldAccess(receiver, CollectionSizeFieldEmbedding), IntLit(0))),
-            Implies(Not(returnVariable), GtIntInt(FieldAccess(receiver, CollectionSizeFieldEmbedding), IntLit(0)))
-        )
-    }
-
-    override val stdLibInterface = CollectionInterface
-    override val functionName = "isEmpty"
-}
-
-data object GetPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        return listOf(function.dispatchReceiver!!.sameSize())
-    }
-
-    override val stdLibInterface = ListInterface
-    override val functionName = "get"
-}
-
-data object SubListPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        val fromIndexArg = function.formalArgs[1]
-        val toIndexArg = function.formalArgs[2]
-        return listOf(
-            function.dispatchReceiver!!.sameSize(),
-            EqCmp(FieldAccess(returnVariable, CollectionSizeFieldEmbedding), SubIntInt(toIndexArg, fromIndexArg))
-        )
-    }
-
-    override val stdLibInterface = ListInterface
-    override val functionName = "subList"
-}
-
-data object AddPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        return listOf(function.dispatchReceiver!!.increasedSize(1))
-    }
-
-    override val stdLibInterface = MutableListInterface
-    override val functionName = "add"
 }
 
 /**
@@ -400,30 +242,11 @@ data object CharSequenceLastIndexOfPostcondition : StdLibPostcondition {
     override val functionName = "lastIndexOf"
 }
 
-fun NamedFunctionSignature.stdLibPreconditions(ctx: TypeResolver): List<ExpEmbedding> {
-    StdLibPrecondition.all.groupBy {
-        it.stdLibInterface
-    }.forEach { (stdLibInterface, preconditions) ->
-        if (stdLibInterface.match(this, ctx)) {
-            preconditions.forEach {
-                if (it.match(this)) {
-                    return it.getEmbeddings(this)
-                }
-            }
-        }
-    }
-    return listOf()
-}
-
-
-fun NamedFunctionSignature.stdLibPostconditions(
-    returnVariable: VariableEmbedding,
-    ctx: TypeResolver
-): List<ExpEmbedding> {
+fun NamedFunctionSignature.stdLibPostconditions(returnVariable: VariableEmbedding): List<ExpEmbedding> {
     StdLibPostcondition.all.groupBy {
         it.stdLibInterface
     }.forEach { (stdLibInterface, postconditions) ->
-        if (stdLibInterface.match(this, ctx)) {
+        if (stdLibInterface.match(this)) {
             postconditions.forEach {
                 if (it.match(this)) {
                     return it.getEmbeddings(returnVariable, this)

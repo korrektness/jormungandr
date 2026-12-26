@@ -209,7 +209,7 @@ class ProgramConverter(
     override val executionAudit = ExecutionAudit()
     override val typeResolver: TypeResolver = TypeResolver()
 
-    override val trust = TrustedAssumptionCollector(session, typeResolver, { it == registeredSymbol }, { registeredSymbol }, session.uncheckedInitializers::names)
+    override val trust = TrustedAssumptionCollector(session, { it == registeredSymbol }, { registeredSymbol }, session.uncheckedInitializers::names)
 
     internal val terminationMeasures = TerminationMeasures(typeResolver, checkerContext.scopeSession)
 

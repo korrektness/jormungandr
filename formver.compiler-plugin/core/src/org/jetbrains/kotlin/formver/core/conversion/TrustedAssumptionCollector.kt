@@ -47,7 +47,6 @@ import org.jetbrains.kotlin.text
  */
 class TrustedAssumptionCollector(
     private val session: FirSession,
-    private val typeResolver: TypeResolver,
     private val verifiedHere: (FirCallableSymbol<*>) -> Boolean,
     private val verified: () -> FirCallableSymbol<*>?,
     private val uncheckedInitializerNames: () -> List<String>,
@@ -95,11 +94,6 @@ class TrustedAssumptionCollector(
     /** Records that no two threads race on [symbol], a `var` property the program reads on an object it does not own. */
     fun recordSharedProperty(symbol: FirPropertySymbol) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, symbol.trustName)
-    }
-
-    /** Records that no two threads race on the size of a library collection that the program reads. */
-    fun recordCollectionSizes() {
-        trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "size of library collections")
     }
 
     /** Records that no two threads race on the elements of an array of [arrayClass] that the program does not own and reads. */
@@ -224,8 +218,7 @@ class TrustedAssumptionCollector(
      */
     fun recordLibraryContract(symbol: FirCallableSymbol<*>, signature: NamedFunctionSignature) {
         if (symbol.origin == FirDeclarationOrigin.Source) return
-        if (signature.stdLibPreconditions(typeResolver).isEmpty() &&
-            signature.stdLibPostconditions(signature.returns, typeResolver).isEmpty()) return
+        if (signature.stdLibPostconditions(signature.returns).isEmpty()) return
         trusted += TrustedAssumption(TrustedAssumption.Kind.LIBRARY_CONTRACT, symbol.trustName)
     }
 }

@@ -3,7 +3,6 @@ package org.jetbrains.kotlin.formver.core.embeddings.callables
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.conversion.stdLibPostconditions
-import org.jetbrains.kotlin.formver.core.conversion.stdLibPreconditions
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AccEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
@@ -67,7 +66,6 @@ class FunctionConditionBuilder(
                     uniquePredicateInvariants(PermExp.WildcardPerm())
                 } else if (variable.isUnique && consumes(variable)) uniquePredicateInvariants()
             }
-            stdLib()
         }
     }
 
@@ -126,10 +124,6 @@ class PreconditionScope(
     fun args(block: VariableScope.() -> Unit) {
         for (variable in signature.formalArgs) VariableScope(variable, list, typeResolver, site).apply(block)
     }
-
-    fun stdLib() {
-        list.addAll(signature.stdLibPreconditions(typeResolver))
-    }
 }
 
 
@@ -176,7 +170,7 @@ class PostconditionScope(
     }
 
     fun stdLib() {
-        list.addAll(signature.stdLibPostconditions(signature.returns, typeResolver))
+        list.addAll(signature.stdLibPostconditions(signature.returns))
     }
 }
 

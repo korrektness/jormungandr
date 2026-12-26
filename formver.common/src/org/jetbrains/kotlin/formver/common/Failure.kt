@@ -69,7 +69,6 @@ enum class FailureKind(
     CAST_NOT_ESTABLISHED,
     NULL_ASSERTION_NOT_ESTABLISHED,
     UNEXPECTED_RETURNED_VALUE,
-    INVALID_SUBLIST_RANGE,
     OWNERSHIP_NOT_ESTABLISHED,
     OVERRIDE_NOT_REFINING(declarationName = true),
     TERMINATION_NOT_ESTABLISHED,
@@ -191,10 +190,9 @@ sealed interface KotlinCondition {
     enum class ReturnValue { TRUE, FALSE, NULL, NON_NULL, ANY }
     data class Returns(val effect: ReturnValue) : KotlinCondition
     data class Conditional(val effect: ReturnValue, val predicate: KotlinPredicate) : KotlinCondition
-    enum class Collection { LIST, ARRAY }
-    enum class Bound { NEGATIVE, NOT_BELOW_SIZE, ABOVE_SIZE }
-    data class Index(val collection: Collection, val symbol: FirBasedSymbol<*>?, val bound: Bound) : KotlinCondition
-    data class SubList(val symbol: FirBasedSymbol<*>?, val negative: Boolean) : KotlinCondition
+    enum class Bound { NEGATIVE, NOT_BELOW_SIZE }
+    /** A bound on the index of an array element access; [symbol] is the variable read as the array, if any. */
+    data class Index(val symbol: FirBasedSymbol<*>?, val bound: Bound) : KotlinCondition
     enum class StringBound { NEGATIVE, NOT_BELOW_LENGTH, ABOVE_LENGTH, START_AFTER_END }
     /** A bound on [index], the index parameter of the `String` member [member], that a call must respect. */
     data class StringIndex(val member: String, val index: String, val bound: StringBound) : KotlinCondition

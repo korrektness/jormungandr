@@ -42,14 +42,6 @@ internal sealed class NameMatcher(val name: SymbolicName) {
             this.action()
     }
 
-    inline fun ifIsCollectionInterface(action: NameMatcher.() -> Unit) {
-        ifInCollectionsPkg {
-            ifClassName("Collection") {
-                this.action()
-            }
-        }
-    }
-
 }
 
 internal class ClassScopeNameMatcher(name: SymbolicName) : NameMatcher(name) {
@@ -69,11 +61,6 @@ internal class ClassScopeNameMatcher(name: SymbolicName) : NameMatcher(name) {
     inline fun ifExtensionGetterName(name: String, action: ClassScopeNameMatcher.() -> Unit) {
         val getterName = scopedName?.name as? ExtensionGetterKotlinName
         if (getterName?.name == Name.identifier(name))
-            this.action()
-    }
-
-    inline fun ifBackingFieldName(name: String, action: ClassScopeNameMatcher.() -> Unit) {
-        if (scopedName?.name == BackingFieldKotlinName(Name.identifier(name)))
             this.action()
     }
 }

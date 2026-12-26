@@ -6,7 +6,6 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.viper.ast.Position
-import org.jetbrains.kotlin.formver.viper.ast.info
 import org.jetbrains.kotlin.formver.viper.ast.unwrapOr
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
@@ -52,22 +51,14 @@ private fun VerificationError.conditionFor(role: SourceRole?, source: KtSourceEl
         )
         is SourceRole.ReturnsEffect -> KotlinCondition.Returns(role.toReturnValue())
         is SourceRole.ConditionalEffect -> KotlinCondition.Conditional(role.effect.toReturnValue(), role.condition.toPredicate())
-        is SourceRole.ListElementAccessCheck -> KotlinCondition.Index(
-            KotlinCondition.Collection.LIST, collectionSymbol(),
-            when (role.accessType) {
-                SourceRole.ListElementAccessCheck.AccessCheckType.LESS_THAN_ZERO -> KotlinCondition.Bound.NEGATIVE
-                SourceRole.ListElementAccessCheck.AccessCheckType.GREATER_THAN_LIST_SIZE -> KotlinCondition.Bound.ABOVE_SIZE
-            },
-        )
         is SourceRole.ArrayElementAccessCheck -> KotlinCondition.Index(
-            KotlinCondition.Collection.ARRAY, role.array,
+            role.array,
             when (role.bound) {
                 SourceRole.ArrayElementAccessCheck.Bound.NEGATIVE -> KotlinCondition.Bound.NEGATIVE
                 SourceRole.ArrayElementAccessCheck.Bound.NOT_BELOW_SIZE -> KotlinCondition.Bound.NOT_BELOW_SIZE
             },
         )
         is SourceRole.StringIndexCheck -> role.condition
-        is SourceRole.SubListCreation -> KotlinCondition.SubList(collectionSymbol(), role is SourceRole.SubListCreation.CheckNegativeIndices)
         is SourceRole.Ownership -> role.toCondition()
         is SourceRole.OverrideRefinement -> KotlinCondition.Override(
             role.overridden, when (role.clause) {
@@ -106,7 +97,6 @@ private fun KotlinCondition.failureKind(): FailureKind = when (this) {
     is KotlinCondition.CastFailure -> FailureKind.CAST_NOT_ESTABLISHED
     KotlinCondition.NullAssertion -> FailureKind.NULL_ASSERTION_NOT_ESTABLISHED
     is KotlinCondition.Index, is KotlinCondition.StringIndex -> FailureKind.POSSIBLE_INDEX_OUT_OF_BOUND
-    is KotlinCondition.SubList -> FailureKind.INVALID_SUBLIST_RANGE
     is KotlinCondition.Ownership -> FailureKind.OWNERSHIP_NOT_ESTABLISHED
     is KotlinCondition.Override -> FailureKind.OVERRIDE_NOT_REFINING
     KotlinCondition.Termination, KotlinCondition.LoopTermination -> FailureKind.TERMINATION_NOT_ESTABLISHED
@@ -154,14 +144,11 @@ private fun SourceRole.Ownership.toCondition(): KotlinCondition.Ownership = when
     is SourceRole.Ownership.Site.Postcondition -> KotlinCondition.Ownership(path, KotlinCondition.OwnershipSite.POSTCONDITION, s.function)
 }
 
-private fun VerificationError.collectionSymbol() =
-    locationNode.asCallable().arg(0).info.unwrapOr<SourceRole.FirSymbolHolder> { null }?.firSymbol
-
 private fun VerificationError.lookupSourceRole(): SourceRole? {
     fun applicable(role: SourceRole?): SourceRole? = when (role) {
         is SourceRole.Arithmetic, is SourceRole.CastCheck, is SourceRole.Termination, is SourceRole.Proof, is SourceRole.ReturnsEffect,
-        is SourceRole.ConditionalEffect, is SourceRole.ListElementAccessCheck, is SourceRole.ArrayElementAccessCheck, is SourceRole.StringIndexCheck,
-        is SourceRole.SubListCreation, is SourceRole.Ownership, is SourceRole.OverrideRefinement, is SourceRole.ExceptionEscape -> role
+        is SourceRole.ConditionalEffect, is SourceRole.ArrayElementAccessCheck, is SourceRole.StringIndexCheck,
+        is SourceRole.Ownership, is SourceRole.OverrideRefinement, is SourceRole.ExceptionEscape -> role
         is SourceRole.ObserverAccess -> role.takeIf { result.reason() is reasons.InsufficientPermission }
         is SourceRole.Condition, SourceRole.ThrowsAssumption, null -> null
     }

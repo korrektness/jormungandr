@@ -24,7 +24,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.unmatchedWhenFunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FloatingOperation
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
-import org.jetbrains.kotlin.formver.core.names.NameMatcher
 import org.jetbrains.kotlin.formver.core.names.NameScope
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.StringLiteralName
@@ -544,29 +543,4 @@ class TypeResolver {
             yieldAll(hierarchyPathTo(sup, field))
         }
     }
-
-    /**
-     * Returns true if the [pretypeEmbedding] is a subtype of Collection with [name]
-     */
-    fun isInheritorOfCollectionTypeNamed(pretypeEmbedding: PretypeEmbedding, name: String): Boolean {
-        val classEmbedding = pretypeEmbedding as? ClassTypeEmbedding ?: return false
-        return classEmbedding.isCollectionTypeNamed(name) || lookupSuperTypes(classEmbedding.name).any {
-            isInheritorOfCollectionTypeNamed(it, name)
-        }
-    }
-
-    fun isCollectionInheritor(pretype: PretypeEmbedding) = isInheritorOfCollectionTypeNamed(pretype, "Collection")
-
-    fun PretypeEmbedding.isCollectionTypeNamed(name: String): Boolean {
-        val classEmbedding = this as? ClassTypeEmbedding ?: return false
-        NameMatcher.matchGlobalScope(classEmbedding.name) {
-            ifInCollectionsPkg {
-                ifClassName(name) {
-                    return true
-                }
-            }
-            return false
-        }
-    }
-
 }

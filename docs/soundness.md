@@ -103,9 +103,9 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
 - `no data race`: a `var` property that the program reads on an object the function does not own, the elements of an
-  array class of which it reads such an array, the `size` of library collections, or the `key` or `value` of map entries;
-  see [Shared `var` properties](#shared-var-properties), [Shared array elements](#shared-array-elements),
-  [Reads of collections that are not owned](#reads-of-collections-that-are-not-owned) and [Map entries](#map-entries).
+  array class of which it reads such an array, or the `key` or `value` of map entries;
+  see [Shared `var` properties](#shared-var-properties), [Shared array elements](#shared-array-elements)
+  and [Map entries](#map-entries).
 
 - `library superclass`: an abstract collection class of `kotlin.collections` that a class extends, directly or through
   source classes, whose laws the program assumes of shared objects. Its constructor is assumed not to use `this`; see
@@ -1823,14 +1823,6 @@ class that implements one with a property that has no getter body or has a `@Pur
 from a class of the
 program where it does not override the library's `size`, is an unsupported construct (`propertyCheck` in
 `conversion/MemberObligations.kt`).
-
-Where no model covers the `size` of a library collection type, its value is in a field of `sharedRoot()`, as that of a
-[shared `var` property](#shared-var-properties) is, whether or not the function owns the collection
-(`CollectionSizeFieldEmbedding` in `conversion/SpecialFields.kt`). So it is forgotten wherever those properties are, and two
-parameters may name one collection. [Calls on library objects](#calls-on-library-objects) and calls of a function with a
-[`changes` clause](#frames-of-shared-objects) forget it too, except for what the contract of the call states, because library
-code changes it without running code of the program. A negative value is read as 0. The `size` that a class of the program
-declares is an ordinary property.
 
 Tests: `language/shared_state/shared_library_sizes.kt`, `language/soundness/collection_size_overrides.kt`.
 

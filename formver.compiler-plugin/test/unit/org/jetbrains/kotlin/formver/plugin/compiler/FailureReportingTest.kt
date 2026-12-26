@@ -68,11 +68,11 @@ class FailureReportingTest {
             SourceRole.Arithmetic(KotlinCondition.IntegerOverflow("+", "Int", "-2147483648", "2147483647")),
             SourceRole.Arithmetic(KotlinCondition.DivisionByZero("/")),
         )
-        val problems = roles.map { failure(it).toFailure(null) } + subListFailure().toFailure(null) + failure().toFailure(null)
+        val problems = roles.map { failure(it).toFailure(null) } + failure().toFailure(null)
         assertEquals(setOf(
             FailureKind.UNEXPECTED_RETURNED_VALUE, FailureKind.CONDITIONAL_EFFECT_ERROR,
             FailureKind.POSSIBLE_INDEX_OUT_OF_BOUND, FailureKind.OWNERSHIP_NOT_ESTABLISHED,
-            FailureKind.OVERRIDE_NOT_REFINING, FailureKind.INVALID_SUBLIST_RANGE,
+            FailureKind.OVERRIDE_NOT_REFINING,
             FailureKind.VIPER_VERIFICATION_ERROR, FailureKind.VERIFICATION_CONDITION_NOT_ESTABLISHED,
             FailureKind.INTEGER_OVERFLOW, FailureKind.DIVISION_BY_ZERO,
         ), problems.map { it.kind }.toSet())
@@ -196,17 +196,17 @@ class FailureReportingTest {
         assertSame(source, backend.reportingPosition(diagnosticSource(20)).unwrapOr<KtSourceElement> { null })
     }
 
-    private fun subListFailure(): VerificationError {
-        val metadata = with(SimpleNameResolver()) { SourceRole.SubListCreation.CheckInSize.asInfo.toSilver() }
+    private fun callFailure(): VerificationError {
+        val metadata = with(SimpleNameResolver()) { SourceRole.Arithmetic(KotlinCondition.DivisionByZero("/")).asInfo.toSilver() }
         val condition = FalseLit(pos, info, trafos)
-        val call = FuncApp("subList", seqOf<Exp>(condition), pos, metadata, `Bool$`.`MODULE$`, trafos)
+        val call = FuncApp("callee", seqOf<Exp>(condition), pos, metadata, `Bool$`.`MODULE$`, trafos)
         return VerificationError(errors.PreconditionInAppFalse(call, reasons.AssertionFalse(condition), false))
     }
 
     @Test
     fun `equal clauses at distinct call sites are not deduplicated`() {
-        val first = subListFailure()
-        val second = subListFailure()
+        val first = callFailure()
+        val second = callFailure()
         assertEquals(first.result.offendingNode(), second.result.offendingNode())
         val reports = ReportedVerifierErrors()
         assertTrue(reports.add(first, null))

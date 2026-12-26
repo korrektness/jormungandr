@@ -181,7 +181,7 @@ is the Kotlin diagnostic rendering boundary.
 The registry groups user-visible problems as follows:
 - Proof conditions: assertions, refutations, laws, preconditions, postconditions, `throwsOnlyIf` conditions, loop
   invariants and exhaustive `when` expressions;
-  Kotlin returns effects and conditional effects; collection bounds and sub-list ranges;
+  Kotlin returns effects and conditional effects; array and string index bounds;
   ownership obligations and override refinement. Unclassified backend obligations retain their Silver identifiers.
 - Specification declarations: invalid specification functions, external specification bindings, observer bindings,
   observers and laws.
@@ -1737,9 +1737,7 @@ array, or a list or iterator of a library type with a model, may become shared. 
 write to `field` is a write to the property. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
 primitive values and strings change nothing, and neither does creating a primitive array from its size alone, as in
 `ByteArray(n)`. Reads of the size of an array, a string or an owned collection and of
-`Pair`, `Triple`, `IndexedValue`, enum and progression properties change nothing. Where no model covers it, the `size` of a
-library collection keeps its value until such code runs or a member of any library collection is called, even for a
-collection that the function owns. A loop keeps only what its
+`Pair`, `Triple`, `IndexedValue`, enum and progression properties change nothing. A loop keeps only what its
 invariants state. This assumes that the program has no data race on the property; the trust report lists the
 assumption.
 

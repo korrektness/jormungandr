@@ -9,7 +9,7 @@ enum class AccessPolicy {
     /** var fields **/
     BY_RECEIVER_UNIQUENESS,
 
-    /** Properties of library objects (like the size of a list), whose values are in the shared state whoever owns the object. **/
+    /** Properties of library objects, whose values are in the shared state whoever owns the object. **/
     SHARED_STATE,
 
     /** with @Manual annotated fields **/

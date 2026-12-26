@@ -18,7 +18,7 @@ class TrustLedgerRetentionTest {
     private val session = object : FirSession(Kind.Source) {}
 
     private fun recordCollector(ledger: TrustLedger): WeakReference<TrustedAssumptionCollector> {
-        val collector = TrustedAssumptionCollector(session, TypeResolver(), { false }, { null }, { emptyList() })
+        val collector = TrustedAssumptionCollector(session, { false }, { null }, { emptyList() })
         ledger.record("a.kt", "f", collector.detach())
         return WeakReference(collector)
     }
