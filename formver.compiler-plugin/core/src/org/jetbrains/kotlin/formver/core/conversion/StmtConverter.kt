@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirLabel
@@ -77,8 +79,8 @@ data class StmtConverter(
         when (val exp = expression.ignoringCastsAndMetaNodes()) {
             is Block -> if (exp.placedLabels().isEmpty()) exp.exps.forEach(::rememberContinuationFacts)
             is If -> {
-                if (exp.thenBranch.exitsCreationRegion()) creationPathFacts = creationPathFacts + OperatorExpEmbeddings.Not(exp.condition)
-                if (exp.elseBranch.exitsCreationRegion()) creationPathFacts = creationPathFacts + exp.condition
+                if (exp.thenBranch.ignoringCastsAndMetaNodes().type.isNothing) creationPathFacts = creationPathFacts + OperatorExpEmbeddings.Not(exp.condition)
+                if (exp.elseBranch.ignoringCastsAndMetaNodes().type.isNothing) creationPathFacts = creationPathFacts + exp.condition
             }
             else -> Unit
         }
@@ -187,3 +189,5 @@ data class StmtConverter(
         return result!!
     }
 }
+
+private val TypeEmbedding.isNothing: Boolean get() = pretype == NothingTypeEmbedding && !isNullable

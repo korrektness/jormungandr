@@ -181,3 +181,18 @@ fun <!VIPER_TEXT!>localAfterCaughtThrow<!>(y: Int) {
     fun <!VIPER_TEXT!>localAfterCatch<!>() { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>y >= 0<!>) }
     localAfterCatch()
 }
+
+fun <!VIPER_TEXT!>localAfterFinallyLeavesBlock<!>(y: Int) {
+    if (y < 0) {
+        run {
+            try {
+                mayThrowBeforeReturn()
+                return
+            } finally {
+                return@run
+            }
+        }
+    }
+    fun <!VIPER_TEXT!>localAfterFinally<!>() { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>y >= 0<!>) }
+    localAfterFinally()
+}
