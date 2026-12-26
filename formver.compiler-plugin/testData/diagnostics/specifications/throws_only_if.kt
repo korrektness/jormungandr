@@ -1,4 +1,5 @@
 // FULL_JDK
+// DIAGNOSTIC_KINDS
 
 import org.jetbrains.kotlin.formver.plugin.*
 
@@ -195,3 +196,56 @@ fun <!VIPER_TEXT!>throwThroughFinally<!>(s: String, x: Int): String {
         return s + null
     } finally { verify(true) }<!>
 }
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>inlineChecked<!>(x: Int): Int {
+    throwsOnlyIf { x < 0 }
+    if (x < 0) throw IllegalArgumentException()
+    return x
+}
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>inlineTooOften<!>(x: Int): Int {
+    throwsOnlyIf { x < 0 }
+    if (x < 5) <!THROWS_CONDITION_NOT_ESTABLISHED!>throw <!THROWS_CONDITION_NOT_ESTABLISHED!>IllegalArgumentException()<!><!>
+    return x
+}
+
+inline fun <!VIPER_TEXT!>inlineRunsParameter<!>(f: () -> Unit) {
+    throwsOnlyIf { false }
+    f()
+}
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>inlineRunsStored<!>(noinline f: () -> Unit) {
+    throwsOnlyIf { false }
+    <!THROWS_CONDITION_NOT_ESTABLISHED!>f()<!>
+}
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>inlinedIntoForbidden<!>(x: Int): Int {
+    throwsOnlyIf { x < 0 }
+    if (x < 0) <!THROWS_CONDITION_NOT_ESTABLISHED!>throw <!THROWS_CONDITION_NOT_ESTABLISHED!>IllegalArgumentException()<!><!>
+    return x
+}
+
+fun <!VIPER_TEXT!>callerOfInlineForbidden<!>(x: Int): Int {
+    throwsOnlyIf { false }
+    return inlinedIntoForbidden(x)
+}
+
+fun <!VIPER_TEXT!>callerOfInlineParameter<!>() {
+    throwsOnlyIf { false }
+    inlineRunsParameter { <!THROWS_CONDITION_NOT_ESTABLISHED!>throw <!THROWS_CONDITION_NOT_ESTABLISHED!>IllegalStateException()<!><!> }
+}
+
+<!VIPER_TEXT!>class Meter<!>(val raw: Int) {
+    val claimed: Int
+        <!VERIFICATION_SKIPPED!>get<!>() {
+            throwsOnlyIf { <!UNSUPPORTED_FEATURE!>false<!> }
+            return raw
+        }
+}
+
+fun <!VIPER_TEXT!>stores<!>(f: () -> Int): Int = 0
+
+fun <!VIPER_TEXT!>lambdaWithCondition<!>(): Int = stores <!VERIFICATION_SKIPPED!>{
+    throwsOnlyIf { <!UNSUPPORTED_FEATURE!>false<!> }
+    1
+}<!>

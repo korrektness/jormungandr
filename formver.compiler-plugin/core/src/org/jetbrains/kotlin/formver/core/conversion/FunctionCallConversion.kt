@@ -245,9 +245,7 @@ internal fun convertImplicitInvoke(
     val returnType = data.embedType(implicitInvokeCall.resolvedType)
     val receiverSymbol = receiver.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()!!
     val arguments = implicitInvokeCall.contextAndExplicitArguments.withVarargsHandled(data, implicitInvokeCall, function = null)
-    val isMember = receiverSymbol is FirPropertySymbol && !receiverSymbol.isLocal
-    return when (val exp = if (isMember || data.capturedAccess(receiverSymbol) != null) null
-        else data.embedLocalSymbol(receiverSymbol).ignoringMetaNodes()) {
+    return when (val exp = data.localValue(receiverSymbol)) {
         is LambdaExp -> {
             data.executionAudit.consume(receiver)
             data.executionAudit.evaluate(receiver)
@@ -265,10 +263,17 @@ internal fun convertImplicitInvoke(
                 val written = listOf(receiver) + implicitInvokeCall.contextAndExplicitArguments
                 data.invokeFunctionValue(
                     values.first(), values.drop(1), borrowed, returnType, implicitInvokeCall to written,
+                    checkedInCaller = data.isInlinedParameterOfCheckedFunction(exp),
                 )
             }
         }
     }
+}
+
+/** What the local variable or parameter [symbol] is bound to, or `null` for a member property and for a capture. */
+internal fun StmtConversionContext.localValue(symbol: FirBasedSymbol<*>): ExpEmbedding? {
+    val isMember = symbol is FirPropertySymbol && !symbol.isLocal
+    return if (isMember || capturedAccess(symbol) != null) null else embedLocalSymbol(symbol).ignoringMetaNodes()
 }
 
 internal fun List<FirExpression>.withVarargsHandled(data: StmtConversionContext, call: FirElement, function: CallableEmbedding?) =

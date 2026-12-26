@@ -423,8 +423,10 @@ fun SignatureWithTarget<NamedFunctionSignature>.toInlineSignature(symbol: FirFun
             addPostconditions(postcondition)
         }
 
-        val fullSignature = InlineNamedFunction(
-            current.signature, body, contract.preconditions, contract.postconditions, symbol
+        val throwsOnlyIf = converter.embedThrowsCondition(symbol, current.signature, current.returnTarget)
+        val exceptionFree = throwsOnlyIf == null && converter.exceptionFreeByDefault(symbol, current.signature.isPure)
+        InlineNamedFunction(
+            current.signature, body, contract.preconditions, contract.postconditions, symbol,
+            throwsOnlyIf = throwsOnlyIf ?: BooleanLit(false).takeIf { exceptionFree }, exceptionFree = exceptionFree,
         )
-        fullSignature
     }

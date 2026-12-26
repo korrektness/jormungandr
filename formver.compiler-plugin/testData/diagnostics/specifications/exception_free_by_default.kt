@@ -1,4 +1,5 @@
 // FULL_JDK
+// DIAGNOSTIC_KINDS
 // EXCEPTION_FREE_BY_DEFAULT
 // BUNDLED_SPECS
 
@@ -116,7 +117,7 @@ open <!VIPER_TEXT!>class Base<!> {
 fun <!VIPER_TEXT!>callsThroughBase<!>(b: Base, x: Int): Int = b.get(x)
 
 <!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>checkedInline<!>(x: Int): Int {
-    <!EXCEPTION_FROM_THROW!>require(x >= 0)<!>
+    <!EXCEPTION_FROM_THROW, EXCEPTION_FROM_THROW!>require(x >= 0)<!>
     return x
 }
 
@@ -125,9 +126,92 @@ fun <!VIPER_TEXT!>inlinesChecked<!>(x: Int): Int = checkedInline(x)
 <!VIPER_TEXT!>class Gauge<!>(private val raw: Int) {
     val level: Int
         <!VIPER_TEXT!>get<!>() = raw
+    val checkedLevel: Int
+        <!VIPER_TEXT!>get<!>() {
+            <!EXCEPTION_FROM_THROW!>require(raw >= 0)<!>
+            return raw
+        }
+    var limit: Int = 0
+        <!VIPER_TEXT!>set<!>(value) {
+            <!EXCEPTION_FROM_THROW!>require(value >= 0)<!>
+            field = value
+        }
 }
 
-fun <!VIPER_TEXT!>readsAccessor<!>(g: Gauge): Int = <!EXCEPTION_FROM_UNSPECIFIED_CALL!>g.level<!>
+fun <!VIPER_TEXT!>readsAccessor<!>(g: Gauge): Int = g.level
+
+fun <!VIPER_TEXT!>readsThrowingAccessor<!>(g: Gauge): Int = g.checkedLevel
+
+fun <!VIPER_TEXT!>writesThrowingAccessor<!>(g: Gauge) {
+    g.limit = -1
+}
+
+val Gauge.next: Int <!VIPER_TEXT!>get<!>() = level
+
+val brokenTop: Int <!VIPER_TEXT!>get<!>() = <!EXCEPTION_FROM_THROW!>throw <!EXCEPTION_FROM_THROW!>IllegalStateException()<!><!>
+
+fun <!VIPER_TEXT!>readsExtensionAndTop<!>(g: Gauge): Int = if (g.next > 0) brokenTop else 0
+
+interface Sized {
+    val size: Int
+}
+
+<!VIPER_TEXT!>class Fixed<!>(override val size: Int) : Sized
+
+<!VIPER_TEXT!>class Computed<!> : Sized {
+    override val size: Int <!VIPER_TEXT!>get<!>() = <!EXCEPTION_FROM_THROW!>throw <!EXCEPTION_FROM_THROW!>UnsupportedOperationException()<!><!>
+}
+
+<!UNSUPPORTED_FEATURE!><!VERIFICATION_SKIPPED, VIPER_TEXT!>class Deferred<!> : Sized {
+    override val <!VIPER_TEXT!>size<!>: Int by <!OPAQUE_CALL!>lazy { 1 }<!>
+}<!>
+
+interface Labelled {
+    val label: String
+}
+
+<!UNSUPPORTED_FEATURE!><!VERIFICATION_SKIPPED!>class Unset<!> : Labelled {
+    override lateinit var label: String
+}<!>
+
+fun <!VIPER_TEXT!>readsSized<!>(s: Sized): Int = s.size
+
+<!VERIFICATION_SKIPPED, VIPER_TEXT!>class Cached<!> {
+    val <!VIPER_TEXT!>value<!>: Int by <!OPAQUE_CALL, OPAQUE_CALL!>lazy { 1 }<!>
+}
+
+fun <!VIPER_TEXT!>readsDelegated<!>(c: Cached): Int = <!EXCEPTION_FROM_UNSPECIFIED_CALL!>c.value<!>
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>uncalledInline<!>(x: String?): String = x ?: <!EXCEPTION_FROM_THROW!>throw <!EXCEPTION_FROM_THROW!>IllegalArgumentException()<!><!>
+
+inline fun <!VIPER_TEXT!>runsTwice<!>(f: () -> Unit) {
+    f()
+    f()
+}
+
+inline fun <!VIPER_TEXT!>forwards<!>(f: () -> Unit) {
+    runsTwice(f)
+}
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>runsStored<!>(noinline f: () -> Unit) {
+    <!EXCEPTION_FROM_FUNCTION_OBJECT!>f()<!>
+}
+
+fun <!VIPER_TEXT!>passesQuiet<!>() {
+    runsTwice { }
+}
+
+fun <!VIPER_TEXT!>passesThrowing<!>() {
+    forwards { <!EXCEPTION_FROM_THROW!>throw <!EXCEPTION_FROM_THROW!>IllegalStateException()<!><!> }
+}
+
+fun <!VIPER_TEXT!>keeps<!>(f: () -> Int): Int = 0
+
+fun <!VIPER_TEXT!>keepsQuiet<!>(): Int = keeps { 1 }
+
+fun <!VIPER_TEXT!>keepsThrowing<!>(): Int = keeps { <!EXCEPTION_FROM_THROW!>throw <!EXCEPTION_FROM_THROW!>IllegalStateException()<!><!> }
+
+fun <!VIPER_TEXT!>keepsThrowingFunction<!>(): Int = keeps(fun(): Int { <!EXCEPTION_FROM_THROW!>throw <!EXCEPTION_FROM_THROW!>IllegalStateException()<!><!> })
 
 fun <!VIPER_TEXT!>parses<!>(s: String): Int = <!EXCEPTION_FROM_UNSPECIFIED_CALL!>s.toInt()<!>
 

@@ -1643,24 +1643,33 @@ method get(this: Ref, x: Ref) returns (ret_1: Ref)
 
 
 /exception_free_by_default.kt: info: Generated Viper text for checkedInline:
+function throws_checkedInline(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  false
+}
+
 method checkedInline(x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon: Ref
-  anon := require(geInts(x, intToRef(0)))
+  if (intFromRef(x) >= 0) {
+  } else {
+    assert old(throws_checkedInline(x))
+    inhale false
+  }
   v_ret_0 := x
   goto lbl_ret_0
   label lbl_ret_0
 }
 
-method require(value: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(value), boolType())
-  ensures isSubtype(typeOf(ret_1), unitType())
-  ensures true ==> boolFromRef(value)
-
-
 /exception_free_by_default.kt: info: Generated Viper text for inlinesChecked:
+function throws_checkedInline(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  false
+}
+
 function throws_inlinesChecked(x: Ref): Bool
   requires isSubtype(typeOf(x), intType())
 {
@@ -1696,37 +1705,113 @@ function g_raw(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
 function throws_con(par_raw: Ref): Bool
   requires isSubtype(typeOf(par_raw), intType())
 {
   false
 }
 
-method con(par_raw: Ref) returns (v_ret_1: Ref)
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con(par_raw: Ref) returns (v_ret_4: Ref)
   requires isSubtype(typeOf(par_raw), intType())
-  ensures isSubtype(typeOf(v_ret_1), Gauge())
-  ensures intFromRef(g_raw(v_ret_1)) == intFromRef(par_raw)
-  ensures intFromRef(g_raw(v_ret_1)) == intFromRef(par_raw)
+  ensures isSubtype(typeOf(v_ret_4), Gauge())
+  ensures intFromRef(g_raw(v_ret_4)) == intFromRef(par_raw)
+  ensures intFromRef(g_raw(v_ret_4)) == intFromRef(par_raw)
 {
   var anon: Ref
-  v_ret_1 := new()
-  inhale typeOf(v_ret_1) == Gauge()
+  v_ret_4 := new()
+  inhale typeOf(v_ret_4) == Gauge()
   anon := par_raw
-  inhale intFromRef(g_raw(v_ret_1)) == intFromRef(anon)
-  fold acc(Gauge_unique(v_ret_1), write)
-  label lbl_ret_1
-  unfold acc(Gauge_unique(v_ret_1), write)
+  inhale intFromRef(g_raw(v_ret_4)) == intFromRef(anon)
+  fold acc(Gauge_unique(v_ret_4), write)
+  label lbl_ret_4
+  unfold acc(Gauge_unique(v_ret_4), write)
 }
+
+method g_limit(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
 
 method level(this: Ref) returns (ret_0: Ref)
   requires isSubtype(typeOf(this), anyType())
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
+method s_limit(this: Ref, arg_0: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
 /exception_free_by_default.kt: info: Generated Viper text for level:
 function raw(this: Ref): Ref
   requires isSubtype(typeOf(this), Gauge())
   ensures isSubtype(typeOf(result), intType())
+
+
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method g_limit(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
 method level(this: Ref) returns (v_ret_0: Ref)
@@ -1739,17 +1824,183 @@ method level(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+method s_limit(this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for checkedLevel:
+function raw(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  inhale isSubtype(typeOf(this), Gauge())
+  if (intFromRef(raw(this)) >= 0) {
+  } else {
+    assert old(throws_checkedLevel(this))
+    inhale false
+  }
+  v_ret_0 := raw(this)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method g_limit(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method level(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method s_limit(this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for limit:
+function raw(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method g_limit(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method level(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method s_limit(this: Ref, arg_0: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_1), nullable(anyType()))
+{
+  var value: Ref
+  inhale isSubtype(typeOf(this), Gauge())
+  value := arg_0
+  inhale isSubtype(typeOf(value), intType())
+  if (intFromRef(value) >= 0) {
+  } else {
+    assert old(throws_s_limit(this, arg_0))
+    inhale false
+  }
+  label lbl_ret_1
+}
+
 /exception_free_by_default.kt: info: Generated Viper text for readsAccessor:
 function raw(this: Ref): Ref
   requires isSubtype(typeOf(this), Gauge())
   ensures isSubtype(typeOf(result), intType())
 
 
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
 function throws_readsAccessor(g: Ref): Bool
   requires isSubtype(typeOf(g), Gauge())
 {
   false
 }
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method g_limit(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
 
 method level(this: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), anyType())
@@ -1763,7 +2014,7 @@ method readsAccessor(g: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   if (boolFromRef(anon_1)) {
-    var anon_2: Ref
+    inhale throws_level(g)
     assert old(throws_readsAccessor(g))
     inhale false
   }
@@ -1773,6 +2024,2042 @@ method readsAccessor(g: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+method s_limit(this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for readsThrowingAccessor:
+function raw(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_readsThrowingAccessor(g: Ref): Bool
+  requires isSubtype(typeOf(g), Gauge())
+{
+  false
+}
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method g_limit(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method level(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method readsThrowingAccessor(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    inhale throws_checkedLevel(g)
+    assert old(throws_readsThrowingAccessor(g))
+    inhale false
+  }
+  anon_0 := checkedLevel(g)
+  v_ret_0 := anon_0
+  inhale isSubtype(typeOf(v_ret_0), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method s_limit(this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for writesThrowingAccessor:
+function raw(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_checkedLevel(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_g_limit(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_level(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+function throws_s_limit(this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+function throws_writesThrowingAccessor(g: Ref): Bool
+  requires isSubtype(typeOf(g), Gauge())
+{
+  false
+}
+
+method checkedLevel(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method g_limit(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method level(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method s_limit(this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method writesThrowingAccessor(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    inhale throws_s_limit(g, intToRef(-1))
+    assert old(throws_writesThrowingAccessor(g))
+    inhale false
+  }
+  anon_0 := s_limit(g, intToRef(-1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for next:
+function raw(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_checkedLevel(v_this: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+{
+  false
+}
+
+function throws_g_limit(v_this: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+{
+  false
+}
+
+function throws_level(v_this: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+{
+  false
+}
+
+function throws_next(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+{
+  false
+}
+
+function throws_s_limit(v_this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method checkedLevel(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method g_limit(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method level(v_this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method next(v_this_extension: Ref) returns (v_ret_4: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_4), nullable(anyType()))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(v_this_extension), Gauge())
+  if (boolFromRef(anon_2)) {
+    inhale throws_level(v_this_extension)
+    assert old(throws_next(v_this_extension))
+    inhale false
+  }
+  anon_1 := level(v_this_extension)
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  v_ret_4 := anon_0
+  goto lbl_ret_4
+  label lbl_ret_4
+}
+
+method s_limit(v_this: Ref, arg_0: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for brokenTop:
+function throws_brokenTop(): Bool
+{
+  false
+}
+
+method brokenTop() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_brokenTop())
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_brokenTop())
+  inhale false
+  label lbl_ret_0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for readsExtensionAndTop:
+function raw(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_brokenTop(): Bool
+{
+  false
+}
+
+function throws_checkedLevel(v_this: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+{
+  false
+}
+
+function throws_g_limit(v_this: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+{
+  false
+}
+
+function throws_level(v_this: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+{
+  false
+}
+
+function throws_next(v_this_extension: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+{
+  false
+}
+
+function throws_readsExtensionAndTop(g: Ref): Bool
+  requires isSubtype(typeOf(g), Gauge())
+{
+  false
+}
+
+function throws_s_limit(v_this: Ref, arg_0: Ref): Bool
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+{
+  false
+}
+
+method brokenTop() returns (ret_6: Ref)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method checkedLevel(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method g_limit(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method level(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method next(v_this_extension: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method readsExtensionAndTop(g: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(g), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(anon_2)) {
+    inhale throws_next(g)
+    assert old(throws_readsExtensionAndTop(g))
+    inhale false
+  }
+  anon_1 := next(g)
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  if (intFromRef(anon_0) > 0) {
+    var anon_3: Ref
+    var anon_4: Ref
+    if (boolFromRef(anon_4)) {
+      inhale throws_brokenTop()
+      assert old(throws_readsExtensionAndTop(g))
+      inhale false
+    }
+    anon_3 := brokenTop()
+    v_ret_0 := anon_3
+    inhale isSubtype(typeOf(v_ret_0), intType())
+  } else {
+    v_ret_0 := intToRef(0)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method s_limit(v_this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for Fixed:
+function Fixed_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Fixed())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_con(par_size: Ref): Bool
+  requires isSubtype(typeOf(par_size), intType())
+{
+  false
+}
+
+function throws_public_g_size(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+method con(par_size: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  ensures isSubtype(typeOf(v_ret_1), Fixed())
+  ensures intFromRef(Fixed_g_size(v_ret_1)) == intFromRef(par_size)
+  ensures intFromRef(Fixed_g_size(v_ret_1)) == intFromRef(par_size)
+{
+  var anon: Ref
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == Fixed()
+  anon := par_size
+  inhale intFromRef(Fixed_g_size(v_ret_1)) == intFromRef(anon)
+  fold acc(Fixed_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Fixed_unique(v_ret_1), write)
+}
+
+method public_g_size(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for Computed:
+function throws_con(): Bool
+{
+  false
+}
+
+function throws_size(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), Computed())
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Computed()
+  fold acc(Computed_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Computed_unique(v_ret_2), write)
+}
+
+method size(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for size:
+function throws_size(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method con() returns (ret_5: Ref)
+  ensures isSubtype(typeOf(ret_5), UnsupportedOperationException())
+  ensures isSubtype(typeOf(ret_5), UnsupportedOperationException()) &&
+    (isSubtype(typeOf(ret_5), RuntimeException()) &&
+    (isSubtype(typeOf(ret_5), Exception()) &&
+    isSubtype(typeOf(ret_5), Throwable())))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method size(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(this), Computed())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_size(this))
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == UnsupportedOperationException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(UnsupportedOperationException_unique(anon_0), write)
+  assert old(throws_size(this))
+  inhale false
+  label lbl_ret_0
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for Deferred:
+Deferred.lambda0.invoke:
+function throws_invoke(): Bool
+{
+  false
+}
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for size:
+function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(v_this)) == 0)
+
+
+function CollectionModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(ListModel_g_size(v_this)) == 0)
+
+
+function ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(v_this)) &&
+      equalsRelation(element, get(v_this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(v_this)) &&
+      get(v_this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(v_this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(v_this, intToRef(anon_builtin_2))))
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_37: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_21: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_38: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_41: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method getValue(v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_48: Ref)
+  requires isSubtype(typeOf(v_this_extension), Lazy())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  ensures isSubtype(typeOf(ret_48), nullable(anyType()))
+
+
+method getter(v_this: Ref) returns (ret_47: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_15: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_34: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_40: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_32: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_43: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_13: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_35: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_45: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_42: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_33: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_39: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_14: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_44: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_31: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_16: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_36: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_17: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_22: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_23: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method public_g_size(v_this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  var anon_0: Ref
+  var anon_14: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(v_this), Deferred())
+  inhale isSubtype(typeOf(anon_0), Lazy())
+  anon_13 := anon_0
+  inhale isSubtype(typeOf(anon_1), KProperty1())
+  anon_14 := anon_1
+  anon_12 := getValue(anon_13, v_this, anon_14)
+  anon_11 := anon_12
+  inhale isSubtype(typeOf(anon_11), intType())
+  v_ret_0 := anon_11
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method qualifiedName(v_this: Ref) returns (ret_19: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method returnType(v_this: Ref) returns (ret_10: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_26: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_26), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_18: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_25: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method value(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_12: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for readsSized:
+function throws_readsSized(s: Ref): Bool
+  requires isSubtype(typeOf(s), Sized())
+{
+  false
+}
+
+function throws_size(this: Ref): Bool
+  requires isSubtype(typeOf(this), anyType())
+{
+  false
+}
+
+method readsSized(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), Sized())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    inhale throws_size(s)
+    assert old(throws_readsSized(s))
+    inhale false
+  }
+  anon_0 := size(s)
+  v_ret_0 := anon_0
+  inhale isSubtype(typeOf(v_ret_0), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for Cached:
+Cached.lambda0.invoke:
+function throws_invoke(): Bool
+{
+  false
+}
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for value:
+function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(v_this)) == 0)
+
+
+function CollectionModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(ListModel_g_size(v_this)) == 0)
+
+
+function ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(v_this)) &&
+      equalsRelation(element, get(v_this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(v_this)) &&
+      get(v_this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(v_this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(v_this, intToRef(anon_builtin_2))))
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_36: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_20: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_37: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_40: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method getValue(v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_47: Ref)
+  requires isSubtype(typeOf(v_this_extension), Lazy())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method getter(v_this: Ref) returns (ret_46: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_46), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_14: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_33: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_39: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_31: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_42: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_12: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_34: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_44: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_41: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_32: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_38: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_13: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_43: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_30: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_15: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_35: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_16: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_21: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_22: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_18: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method returnType(v_this: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_25: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_17: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_24: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_10: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method value(v_this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  var anon_0: Ref
+  var anon_14: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(v_this), Cached())
+  inhale isSubtype(typeOf(anon_0), Lazy())
+  anon_13 := anon_0
+  inhale isSubtype(typeOf(anon_1), KProperty1())
+  anon_14 := anon_1
+  anon_12 := getValue(anon_13, v_this, anon_14)
+  anon_11 := anon_12
+  inhale isSubtype(typeOf(anon_11), intType())
+  v_ret_0 := anon_11
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method visibility(v_this: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for readsDelegated:
+function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(v_this)) == 0)
+
+
+function CollectionModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(ListModel_g_size(v_this)) == 0)
+
+
+function ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(v_this)) &&
+      equalsRelation(element, get(v_this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(v_this)) &&
+      get(v_this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(v_this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(v_this, intToRef(anon_builtin_2))))
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_readsDelegated(c: Ref): Bool
+  requires isSubtype(typeOf(c), Cached())
+{
+  false
+}
+
+method annotations(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_36: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_20: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_37: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_40: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method getValue(v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_47: Ref)
+  requires isSubtype(typeOf(v_this_extension), Lazy())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method getter(v_this: Ref) returns (ret_46: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_46), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_14: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_33: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_39: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_31: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_42: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_12: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_34: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_44: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_41: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_32: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_38: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_13: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_43: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_30: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_15: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_35: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_16: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_21: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_22: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_18: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method readsDelegated(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Cached())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_0: Ref
+  var anon_13: Ref
+  var anon_1: Ref
+  var anon_14: Ref
+  inhale isSubtype(typeOf(anon_0), Lazy())
+  anon_12 := anon_0
+  inhale isSubtype(typeOf(anon_1), KProperty1())
+  anon_13 := anon_1
+  if (boolFromRef(anon_14)) {
+    var anon_15: Ref
+    assert old(throws_readsDelegated(c))
+    inhale false
+  }
+  anon_11 := getValue(anon_12, c, anon_13)
+  v_ret_0 := anon_11
+  inhale isSubtype(typeOf(v_ret_0), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method returnType(v_this: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_25: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_17: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_24: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_10: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method value(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for uncalledInline:
+function throws_uncalledInline(x: Ref): Bool
+  requires isSubtype(typeOf(x), nullable(stringType()))
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_3), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable())))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method uncalledInline(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(stringType()))
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  if (x != nullValue()) {
+    v_ret_0 := x
+  } else {
+    var anon_0: Ref
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      assert old(throws_uncalledInline(x))
+      inhale false
+    }
+    anon_1 := con()
+    inhale typeOf(anon_1) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalArgumentException_unique(anon_1), write)
+    assert old(throws_uncalledInline(x))
+    inhale false
+    v_ret_0 := anon_0
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for runsTwice:
+function throws_runsTwice(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method runsTwice(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), unitType())
+  inhale isSubtype(typeOf(anon_1), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for forwards:
+function throws_forwards(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+function throws_runsTwice(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method forwards(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), unitType())
+  inhale isSubtype(typeOf(anon_1), unitType())
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method runsTwice(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/exception_free_by_default.kt: info: Generated Viper text for runsStored:
+function throws_runsStored(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method runsStored(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_runsStored(f))
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_0), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for passesQuiet:
+function throws_passesQuiet(): Bool
+{
+  false
+}
+
+function throws_runsTwice(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method passesQuiet() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  var v_ret_5: Ref
+  goto lbl_ret_4
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  goto lbl_ret_5
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method runsTwice(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/exception_free_by_default.kt: info: Generated Viper text for passesThrowing:
+function throws_forwards(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+function throws_passesThrowing(): Bool
+{
+  false
+}
+
+function throws_runsTwice(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method con() returns (ret_9: Ref)
+  ensures isSubtype(typeOf(ret_9), IllegalStateException())
+  ensures isSubtype(typeOf(ret_9), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_9), RuntimeException()) &&
+    (isSubtype(typeOf(ret_9), Exception()) &&
+    isSubtype(typeOf(ret_9), Throwable())))
+
+
+method forwards(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method message(this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method passesThrowing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var v_ret_5: Ref
+  var v_ret_6: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_10: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_passesThrowing())
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_passesThrowing())
+  inhale false
+  label lbl_ret_6
+  inhale isSubtype(typeOf(v_ret_6), unitType())
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    assert old(throws_passesThrowing())
+    inhale false
+  }
+  anon_3 := con()
+  inhale typeOf(anon_3) == IllegalStateException()
+  fold acc(Throwable_unique(anon_3), write)
+  fold acc(Exception_unique(anon_3), write)
+  fold acc(RuntimeException_unique(anon_3), write)
+  fold acc(IllegalStateException_unique(anon_3), write)
+  assert old(throws_passesThrowing())
+  inhale false
+  label lbl_ret_10
+  inhale isSubtype(typeOf(v_ret_10), unitType())
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method runsTwice(f: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+/exception_free_by_default.kt: info: Generated Viper text for keeps:
+function throws_keeps(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method keeps(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for keepsQuiet:
+function throws_keeps(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+function throws_keepsQuiet(): Bool
+{
+  false
+}
+
+method keeps(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method keepsQuiet() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), functionType(0))
+  if (boolFromRef(anon_1)) {
+    inhale throws_keeps(anon_0)
+    assert old(throws_keepsQuiet())
+    inhale false
+  }
+  v_ret_0 := keeps(anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+keepsQuiet.lambda0.invoke:
+function throws_invoke(): Bool
+{
+  false
+}
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exception_free_by_default.kt: info: Generated Viper text for keepsThrowing:
+function throws_keeps(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+function throws_keepsThrowing(): Bool
+{
+  false
+}
+
+method keeps(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method keepsThrowing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), functionType(0))
+  if (boolFromRef(anon_1)) {
+    inhale throws_keeps(anon_0)
+    assert old(throws_keepsThrowing())
+    inhale false
+  }
+  v_ret_0 := keeps(anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+keepsThrowing.lambda0.invoke:
+function throws_invoke(): Bool
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), IllegalStateException())
+  ensures isSubtype(typeOf(ret_3), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable())))
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_invoke())
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_invoke())
+  inhale false
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/exception_free_by_default.kt: info: Generated Viper text for keepsThrowingFunction:
+function throws_keeps(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+function throws_keepsThrowingFunction(): Bool
+{
+  false
+}
+
+method keeps(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method keepsThrowingFunction() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), functionType(0))
+  if (boolFromRef(anon_1)) {
+    inhale throws_keeps(anon_0)
+    assert old(throws_keepsThrowingFunction())
+    inhale false
+  }
+  v_ret_0 := keeps(anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+keepsThrowingFunction.lambda0.invoke:
+function throws_invoke(): Bool
+{
+  false
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), IllegalStateException())
+  ensures isSubtype(typeOf(ret_3), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable())))
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_invoke())
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_invoke())
+  inhale false
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
 
 /exception_free_by_default.kt: info: Generated Viper text for parses:
 function throws_parses(s: Ref): Bool

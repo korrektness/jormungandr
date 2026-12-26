@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.references.toResolvedSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedValueParameterSymbol
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -501,7 +503,10 @@ private fun StmtConversionContext.scopeCallback(
     val operand = operandOf(call, callback)
     val saved = if (evaluatedFirst) savedOperand(operand) else null
     val function = saved?.variable ?: evaluateNext(operand)
-    return ScopeCallback(saved) { args -> invokeFunctionValue(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof)) }
+    val checkedInCaller = isInlinedParameterOfCheckedFunction(callback.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()?.let { localValue(it) })
+    return ScopeCallback(saved) { args ->
+        invokeFunctionValue(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof), checkedInCaller = checkedInCaller)
+    }
 }
 
 /**

@@ -6,12 +6,24 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
+import org.jetbrains.kotlin.fir.declarations.utils.isInline
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -19,7 +31,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSi
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ThrowsConditionCheck
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toConjunction
@@ -49,9 +60,7 @@ internal fun ProgramConverter.throwsConditionOf(
 
 /** The check that an exception may leave [symbol], whose signature this is; `null` when nothing is checked. */
 internal fun CompleteFunctionSignature.exceptionEscape(symbol: FirFunctionSymbol<*>): ThrowsConditionCheck? =
-    (this as? NonInlineFunctionSignature)?.let { signature ->
-        signature.throwsCondition?.let { ThrowsConditionCheck(it, formalArgs, symbol, exceptionFree = signature.exceptionFree) }
-    }
+    bodyThrowsCondition?.let { ThrowsConditionCheck(it, formalArgs, symbol, exceptionFree = exceptionFree) }
 
 /**
  * Whether [symbol], which has no `throwsOnlyIf` condition, is exception-free by default: it is a `@Lemma` function of
@@ -69,6 +78,69 @@ internal fun ProgramConversionContext.exceptionFreeByDefault(symbol: FirFunction
 internal fun FirFunctionSymbol<*>.isExceptionFreeByDefault(config: PluginConfiguration, session: FirSession, pure: Boolean): Boolean =
     !pure && (config.exceptionFreeByDefault || isLemma(session)) && origin == FirDeclarationOrigin.Source &&
         session.externalSpecifications?.isModel(this) != true
+
+/**
+ * Whether [value] is a function parameter that Kotlin inlines, one that is neither `noinline` nor of a nullable type, of
+ * the inline function whose own program this is. What a
+ * call of such a parameter raises is checked in each caller, where the body is inlined with the lambda that the caller
+ * passes.
+ */
+internal fun StmtConversionContext.isInlinedParameterOfCheckedFunction(value: ExpEmbedding?): Boolean {
+    val escape = exceptionEscape ?: return false
+    val function = escape.declaration as? FirNamedFunctionSymbol ?: return false
+    val variable = value?.ignoringMetaNodes() as? VariableEmbedding ?: return false
+    if (!function.isInline) return false
+    val parameters = function.signatureParameterSymbols
+    return escape.args.takeLast(parameters.size).zip(parameters).any { (formal, parameter) ->
+        formal.name == variable.name && !parameter.isNoinline && !parameter.resolvedReturnType.isMarkedNullable
+    }
+}
+
+/**
+ * [signature], which the body of the lambda or anonymous function [function] proves, with the default condition of a
+ * function that is exception-free by default. A `throwsOnlyIf` block in such a body is an unsupported construct.
+ */
+internal fun ProgramConversionContext.withLambdaThrowsCondition(
+    function: FirAnonymousFunction, signature: NonInlineFunctionSignature,
+): NonInlineFunctionSignature {
+    function.ownSpecification()?.throwsOnlyIf?.let { throw UnsupportedFeatureException(it.source, "`throwsOnlyIf` on a lambda") }
+    return if (!exceptionFreeByDefault(function.symbol, signature.isPure)) signature
+    else signature.copy(throwsOnlyIf = BooleanLit(false), exceptionFree = true)
+}
+
+/**
+ * Whether the accessors of this property are exception-free by default: its functions are, and its accessors are those
+ * that the sources write or that Kotlin generates for a backing field. A delegated property runs the accessors of its
+ * delegate, and the getter of a `lateinit` property throws while the property is unassigned.
+ */
+internal fun FirPropertySymbol.hasExceptionFreeAccessors(config: PluginConfiguration, session: FirSession): Boolean =
+    config.exceptionFreeByDefault && unwrapFakeOverrides().let { declared ->
+        declared.origin == FirDeclarationOrigin.Source && !declared.hasDelegate && !declared.isLateInit &&
+            !declared.isPure(session) && session.externalSpecifications?.isModel(declared) != true
+    }
+
+/**
+ * [header], the signature that callers of an accessor of [property] use, with the default condition of an accessor
+ * that is exception-free by default.
+ */
+internal fun ProgramConversionContext.withAccessorThrowsCondition(
+    property: FirPropertySymbol, header: NonInlineFunctionSignature,
+): NonInlineFunctionSignature =
+    if (header.isPure || header.throwsOnlyIf != null || !property.hasExceptionFreeAccessors(config, session)) header
+    else header.copy(throwsOnlyIf = BooleanLit(false), exceptionFree = true)
+
+/**
+ * The result of [action], which converts the body of the accessor [declaration], with the exits of that body checked
+ * against the condition of [header]. A `throwsOnlyIf` block on an accessor is an unsupported construct.
+ */
+internal fun <R> StmtConversionContext.withAccessorEscape(
+    declaration: FirPropertyAccessor, header: CompleteFunctionSignature, action: StmtConversionContext.() -> R,
+): R {
+    declaration.ownSpecification()?.throwsOnlyIf?.let {
+        throw UnsupportedFeatureException(it.source, "`throwsOnlyIf` on a property accessor")
+    }
+    return withExceptionEscape(header.exceptionEscape(declaration.symbol), action)
+}
 
 /**
  * The conditions of the `throwsOnlyIf` block of [specification] over the parameters of [signature], read in the entry

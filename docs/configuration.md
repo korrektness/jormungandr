@@ -162,8 +162,8 @@ The repository test driver's cache is configured separately; see
 
 ## Exception freedom
 
-`exception_free_by_default` defaults to `false`. When set, every source function without a `throwsOnlyIf` condition
-must throw no exception, and its callers assume it throws none. The covered declarations and the errors, which name
+`exception_free_by_default` defaults to `false`. When set, every source function, property accessor and lambda without
+a `throwsOnlyIf` condition must throw no exception, and a call that names it assumes it throws none. The covered declarations and the errors, which name
 what raises each escaping exception, are defined in
 [Exception freedom](../SPECIFICATIONS.md#exception-freedom). In a [declaration report](#declaration-reports), the
 `verification_detail` of a failed program lists these error kinds, so a declaration that verifies apart from
