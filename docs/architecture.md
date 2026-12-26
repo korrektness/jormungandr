@@ -77,7 +77,7 @@ inserts a call that the program writes names its operands with `withCallSite`. I
 operand without a recorded mode is an internal error.
 
 The same table gives the paths of the program that each operand may denote, and `conversion/OperandPaths.kt` translates them
-for the encoding. `objectsOf` in `linearization/LinearizationVisitor.kt` adds what only the encoding knows: the variable that an
+for the encoding. `objectsOf` in `linearization/DenotedObjects.kt` adds what only the encoding knows: the variable that an
 evaluated operand was stored in, and the temporaries that hold new objects. `denotedObjects` there answers for an expression
 that the checker gives no answer about, such as an operand that the program does not write, an operand with a path whose root
 has no variable in the converted code, or the value of a `return`.

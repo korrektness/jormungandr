@@ -660,8 +660,8 @@ documented stdlib bulk-operation contracts, including that a copy shares no stor
 
 Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 "Primitive arrays", "Array<T>" and "Exceptions". The encodings live in
-`embeddings/types/PrimitiveArrayEmbedding.kt`, `embeddings/types/GenericArrayEmbedding.kt`
-and `linearization/LinearizationVisitor.kt`.
+`embeddings/types/PrimitiveArrayEmbedding.kt`, `embeddings/types/GenericArrayEmbedding.kt`,
+`linearization/LinearizationVisitor.kt` and `linearization/ArrayAccess.kt`.
 
 Pure shared-element results follow SPECIFICATIONS.md, "Pure functions and specifications".
 Their SSA reads assume no result invariants. Contract reads can use the typed
@@ -932,7 +932,7 @@ and takes the other `var` properties it compares as arbitrary values.
 
 An `==` reads its operands as shared objects, unless `equals` is value or identity equality. The shared fields say nothing about an
 operand that the function owns, so the program forgets them for it before the comparison
-(`linearization/LinearizationVisitor.kt::shareYieldedOwned`), which also proves its class laws. Where `equals` may run code of the
+(`linearization/OwnershipChecks.kt::shareYieldedOwned`), which also proves its class laws. Where `equals` may run code of the
 program (`implicitlyKeptOperands` in `locality`), that code may keep the operands: the function gives up those that it owns, and the
 comparison is rejected when a later operand moved one to another owner. A generated, `@Pure` or lawful `equals` that runs no such code
 keeps nothing, so the function goes on owning the operand.
@@ -1003,7 +1003,7 @@ exceptional exit leave the version unknown.
 
 Where the result of a constructor call is stored as a shared object, returned as one or passed to a parameter that does not own it, the program
 assumes that these fields hold the properties that the constructor's postcondition gives
-(`linearization/LinearizationVisitor.kt::shareNewObject`). This needs the constructor to give its caller the only path to the object: no code can
+(`linearization/OwnershipChecks.kt::shareNewObject`). This needs the constructor to give its caller the only path to the object: no code can
 have named the object before, so nothing is known of its entries. An object whose construction lets `this` escape gets no such facts, and neither
 does one that the function has owned under a name. A write that stores the new object in a property also assumes that the receiver, which
 is evaluated before the call, is another object.
