@@ -171,9 +171,26 @@ class OwnershipFrame private constructor(
         return below.all { facts.declaredUniqueness(it) == Uniqueness.Unique }
     }
 
+    /** This frame and the frames that run it, the innermost first. */
+    private val running: Sequence<OwnershipFrame>
+        get() = generateSequence(this) { it.parent }
+
+    /**
+     * Each of the [running] frames with its state at the point that [point] gives in this frame's body, which in a frame
+     * that runs another is inside the call that runs it. The state is `null` where the frame has no facts.
+     */
+    private fun statesAt(point: (FunctionUniquenessAnalysis) -> UniquenessState): List<Pair<OwnershipFrame, UniquenessState?>> =
+        generateSequence(this to analysis?.let(point)) { (frame, _) ->
+            frame.parent?.let { parent -> parent to parent.analysis?.let(frame.stateInParent) }
+        }.toList()
+
+    /** The symbol that the analyses root the paths of [variable] at, when no frame binds it. */
+    private fun rootOf(variable: VariableEmbedding): FirBasedSymbol<*>? = (variable as? FirVariableEmbedding)?.symbol
+        ?: running.last().receivers.firstOrNull { it.first.name == variable.name }?.second
+
     /** The bindings of this frame and of the frames that run it: those of the inlined calls in progress. */
     val activeBindings: Sequence<RootBinding>
-        get() = generateSequence(this) { it.parent }.flatMap { it.bindings }
+        get() = running.flatMap { it.bindings }
 
     /** Whether some root is `Unique` somewhere in the body's function. */
     val ownsAnyPath: Boolean
@@ -184,13 +201,15 @@ class OwnershipFrame private constructor(
      * body that runs this one.
      */
     val ownedRootsOfRunningBodies: Set<FirBasedSymbol<*>>
-        get() = generateSequence(this) { it.parent }.flatMapTo(mutableSetOf()) { it.analysis?.ownedRoots.orEmpty() }
+        get() = running.flatMapTo(mutableSetOf()) { it.analysis?.ownedRoots.orEmpty() }
 
     /** Whether [path] is rooted at a borrowed parameter whose argument the caller owns, which the body owns too. */
     private fun ownedView(path: Path): Boolean {
-        val binding = activeBindings.firstOrNull { it.root == path.first() } ?: return false
-        return binding.mode == BindingMode.Borrowed && !binding.formal.isUnique
+        return activeBindings.firstOrNull { it.root == path.first() }?.isOwnedView == true
     }
+
+    private val RootBinding.isOwnedView: Boolean
+        get() = mode == BindingMode.Borrowed && !formal.isUnique
 
     /**
      * The paths below [variable] that hold nothing at the point [point] gives in this frame's body, when [variable]
@@ -200,20 +219,15 @@ class OwnershipFrame private constructor(
      * state at the point has it as a root. In an ancestor frame the point is inside the call that runs the next frame.
      */
     fun movedBelowOwned(variable: VariableEmbedding, point: (FunctionUniquenessAnalysis) -> UniquenessState): List<Path>? {
-        val chain = generateSequence(this to analysis?.let(point)) { (frame, _) ->
-            frame.parent?.let { parent -> parent to parent.analysis?.let(frame.stateInParent) }
-        }.toList()
+        val chain = statesAt(point)
         for ((frame, state) in chain) {
             val binding = frame.bindings.firstOrNull { it.variable.name == variable.name } ?: continue
             val root = binding.root ?: return null
             val analysis = frame.analysis ?: return null
             if (state == null || binding.mode == BindingMode.Released) return null
-            val ownedView = binding.mode == BindingMode.Borrowed && !binding.formal.isUnique
-            return if (analysis.owns(state, listOf(root), ownedView)) analysis.movedBelow(state, root) else null
+            return if (analysis.owns(state, listOf(root), binding.isOwnedView)) analysis.movedBelow(state, root) else null
         }
-        val symbol = (variable as? FirVariableEmbedding)?.symbol
-            ?: chain.last().first.receivers.firstOrNull { it.first.name == variable.name }?.second
-            ?: return null
+        val symbol = rootOf(variable) ?: return null
         for ((frame, state) in chain) {
             val analysis = frame.analysis ?: continue
             if (state == null || !analysis.hasRoot(state, symbol)) continue
@@ -228,27 +242,18 @@ class OwnershipFrame private constructor(
      * ownership depends on the program point.
      */
     fun declaresOwned(variable: VariableEmbedding): Boolean? {
-        val frames = generateSequence(this) { it.parent }.toList()
-        frames.firstNotNullOfOrNull { frame -> frame.bindings.firstOrNull { it.variable.name == variable.name }?.let { frame to it } }
+        running.firstNotNullOfOrNull { frame -> frame.bindings.firstOrNull { it.variable.name == variable.name }?.let { frame to it } }
             ?.let { (frame, binding) -> return binding.root != null && frame.analysis != null && binding.mode != BindingMode.Released }
-        val symbol = (variable as? FirVariableEmbedding)?.symbol
-            ?: frames.last().receivers.firstOrNull { it.first.name == variable.name }?.second
-            ?: return false
+        val symbol = rootOf(variable) ?: return false
         if (symbol.hasInferredUniqueness) return null
-        return frames.firstNotNullOfOrNull { it.analysis }?.declaredUniqueness(symbol) == Uniqueness.Unique
+        return running.firstNotNullOfOrNull { it.analysis }?.declaredUniqueness(symbol) == Uniqueness.Unique
     }
 
-    fun storageShapes(point: (FunctionUniquenessAnalysis) -> UniquenessState): List<OwnedShape> = buildList {
-        var frame: OwnershipFrame? = this@OwnershipFrame
-        var state = analysis?.let(point)
-        while (frame != null) {
+    fun storageShapes(point: (FunctionUniquenessAnalysis) -> UniquenessState): List<OwnedShape> =
+        statesAt(point).mapNotNull { (frame, state) ->
             val facts = frame.analysis
-            val currentState = state
-            if (facts != null && currentState != null) frame.storageShape?.let { add(it(facts, currentState)) }
-            state = frame.parent?.analysis?.let(frame.stateInParent)
-            frame = frame.parent
+            if (facts != null && state != null) frame.storageShape?.invoke(facts, state) else null
         }
-    }
 
     companion object {
         /** The frame of a function's own body, whose [receivers] are paired with the symbols they are rooted at. */

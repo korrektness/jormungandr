@@ -1,6 +1,5 @@
 package org.jetbrains.kotlin.formver.core.linearization
 
-import org.jetbrains.kotlin.formver.core.conversion.givesUp
 import org.jetbrains.kotlin.formver.common.FoldOwnershipCondition
 import org.jetbrains.kotlin.formver.common.FoldOwnershipRule
 import org.jetbrains.kotlin.formver.core.asPosition

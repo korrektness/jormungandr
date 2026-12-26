@@ -185,11 +185,3 @@ internal val unreadReceiverMode: OperandMode = OperandMode.Read
 
 /** The rule for an operand of an `==` without a checker's answer: it may be kept when a call that the comparison makes may keep one. */
 internal fun unshownComparisonMode(mayKeep: Boolean): OperandMode = if (mayKeep) OperandMode.MayKeep else OperandMode.Read
-
-/** Whether the callee owns the object, for a time or for good. */
-internal val OperandMode.takesOwnership: Boolean
-    get() = this == OperandMode.Give || this == OperandMode.LendOwned
-
-/** Whether the caller does not have the object back after the call. */
-internal val OperandMode.givesUp: Boolean
-    get() = this == OperandMode.Give || this == OperandMode.MayKeep

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
-import org.jetbrains.kotlin.formver.core.conversion.takesOwnership
 import org.jetbrains.kotlin.formver.core.conversion.Evidence
 import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.sharesConstructed

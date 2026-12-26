@@ -56,7 +56,16 @@ enum class OperandMode {
     Give,
 
     /** The callee owns the object until it returns. */
-    LendOwned,
+    LendOwned;
+
+    /** Whether the callee owns the object, for a time or for good. */
+    val takesOwnership: Boolean get() = this == Give || this == LendOwned
+
+    /** Whether the caller does not have the object back after the call. */
+    val givesUp: Boolean get() = this == Give || this == MayKeep
+
+    /** Whether the caller has the operand back after the call. */
+    val returnsOperand: Boolean get() = this == Lend || this == LendOwned
 }
 
 /** What a call does with one operand: its [mode], and the [paths] that the operand may denote, those of a shared `this` included. */
@@ -233,10 +242,3 @@ private fun FirQualifiedAccessExpression.ownedOperands(arguments: List<Pair<FirE
     }
     return owned
 }
-
-private val OperandMode.takesOwnership: Boolean
-    get() = this == OperandMode.Give || this == OperandMode.LendOwned
-
-/** Whether the caller has the operand back after the call. */
-internal val OperandMode.returnsOperand: Boolean
-    get() = this == OperandMode.Lend || this == OperandMode.LendOwned
