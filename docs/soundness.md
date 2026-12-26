@@ -1818,7 +1818,8 @@ A read of `size` on a Collection or a Map that is not owned is the unchecked lib
 The JVM's `size` counts elements and gives `Int.MAX_VALUE` for a larger
 collection, so this assumes that code outside the sources follows the library's contract. A class of the program that
 implements `Collection.size` or `Map.size` proves it: the body of its getter is checked to return at least 0, and a
-class that implements one with a property that has no getter body, or with a property inherited from a class of the
+class that implements one with a property that has no getter body or has a `@Pure` getter, or with a property inherited
+from a class of the
 program where it does not override the library's `size`, is an unsupported construct (`propertyCheck` in
 `conversion/MemberObligations.kt`).
 

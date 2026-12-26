@@ -1116,6 +1116,272 @@ method values(this: Ref) returns (ret_4: Ref)
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
 
 
+/collection_size_overrides.kt: info: Generated Viper text for size:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function PureSizeCollection_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(-1)
+}
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+method PureSizeCollection_f_isEmpty(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(ret), boolType())
+
+
+/collection_size_overrides.kt: info: Generated Viper text for isEmpty:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function PureSizeCollection_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(-1)
+}
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+method PureSizeCollection_f_isEmpty(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/collection_size_overrides.kt: info: Generated Viper text for contains:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function PureSizeCollection_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(-1)
+}
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+method PureSizeCollection_f_isEmpty(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method contains(this: Ref, element: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  requires isSubtype(typeOf(element), intType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/collection_size_overrides.kt: info: Generated Viper text for containsAll:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function PureSizeCollection_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(-1)
+}
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+method PureSizeCollection_f_isEmpty(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method containsAll(this: Ref, elements: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  requires isSubtype(typeOf(elements), CollectionModel())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/collection_size_overrides.kt: info: Generated Viper text for iterator:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function PureSizeCollection_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(-1)
+}
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function hasNext(this: Ref): Ref
+  requires isSubtype(typeOf(this), IteratorModel())
+  requires acc(IteratorModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    |iterationSequenceFromRef(remaining(this))| > 0
+
+
+function remaining(this: Ref): Ref
+  requires isSubtype(typeOf(this), IteratorModel())
+  requires acc(IteratorModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+method PureSizeCollection_f_isEmpty(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(ret_4), boolType())
+
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), IllegalStateException())
+  ensures isSubtype(typeOf(ret_3), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable())))
+
+
+method iterator(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PureSizeCollection())
+  ensures isSubtype(typeOf(v_ret_0), IteratorModel())
+{
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == IllegalStateException()
+  fold acc(Throwable_unique(anon), write)
+  fold acc(Exception_unique(anon), write)
+  fold acc(RuntimeException_unique(anon), write)
+  fold acc(IllegalStateException_unique(anon), write)
+  inhale false
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
 /collection_size_overrides.kt: info: Generated Viper text for Sized:
 method con() returns (v_ret_1: Ref)
   ensures isSubtype(typeOf(v_ret_1), Sized())

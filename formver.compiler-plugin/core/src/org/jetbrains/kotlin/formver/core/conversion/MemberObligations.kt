@@ -125,8 +125,8 @@ fun MemberPair.contractCheck(config: PluginConfiguration, ownerReinterprets: Boo
  * that a read or write throws nothing, so an implementation whose accessors are not checked for that is refused: code
  * outside the sources, a delegated property and a `lateinit` property. Callers of a promise that [isLibrarySizePromise]
  * assume that its value is at least 0, which a getter body proves in the class that declares it as an override of the
- * promise, so a property that the class declares without a getter body, or inherits from a class of the sources where it
- * does not override the promise, is refused.
+ * promise unless it is `@Pure`, so a property that the class declares without a getter body or with a `@Pure` getter, or
+ * inherits from a class of the sources where it does not override the promise, is refused.
  */
 context(checkerContext: CheckerContext)
 @OptIn(SymbolInternals::class)
@@ -140,12 +140,13 @@ private fun MemberPair.propertyCheck(config: PluginConfiguration): ContractCheck
         "the property '${member.name}', whose accessors are not checked to throw nothing, which implements the exception-free '${promise.callableId}'"
     )
     val unproved = described != null && promise.isLibrarySizePromise() && when (implementation) {
-        is Implementation.Written -> !described.isAbstract && described.fir.getter?.body == null
+        is Implementation.Written -> !described.isAbstract &&
+            (described.fir.getter?.body == null || described.getterSymbol?.isPure(session) == true)
         is Implementation.Inherited -> !isOverriddenWhereDeclared
         else -> false
     }
     return if (!unproved) ContractCheck.Trivial(ContractCheck.Reason.PROPERTY) else ContractCheck.Refused(
-        "the property '${member.name}', which no getter body proves to be at least 0, which implements '${promise.callableId}'"
+        "the property '${member.name}', which no getter body that is not `@Pure` proves to be at least 0, which implements '${promise.callableId}'"
     )
 }
 

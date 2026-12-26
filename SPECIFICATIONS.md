@@ -866,7 +866,8 @@ owned result whose contents are unknown. Unless the model is `@Pure`, such a cal
 arguments that it borrows, so what is known of the contents of those that the function owns is forgotten. Such a call is
 reported as `UNCHECKED_LIBRARY_CALL`, and a specification cannot contain one. A class of the compiled sources that
 implements the `size` of Collection or Map proves that its getter returns at least 0; a class that implements it with
-a stored property, or with a property inherited from a class where it does not override that `size`, is an
+a stored property, with a property whose getter is `@Pure`, or with a property inherited from a class where it does
+not override that `size`, is an
 unsupported construct, reported on the class. A parameter declared
 `@Unique @Borrowed` gives the function's calls the model's contract. A member declared in source that owns its receiver
 accepts only a unique one.

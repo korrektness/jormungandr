@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.formver.plugin.verify
 }
 
 <!VIPER_TEXT!>class Names<!>(private val first: String) : Collection<String> {
-    @Pure override val size: Int
+    override val size: Int
         <!VIPER_TEXT!>get<!>() = 1
 
     override fun <!VIPER_TEXT!>isEmpty<!>(): Boolean {

@@ -152,13 +152,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -170,26 +163,31 @@ function g_first(this: Ref): Ref
   ensures isSubtype(typeOf(result), stringType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret_2: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret_2), boolType())
-  ensures boolFromRef(ret_2)
+  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures boolFromRef(ret_3)
 
 
-method con(par_first: Ref) returns (v_ret_0: Ref)
+method con(par_first: Ref) returns (v_ret_1: Ref)
   requires isSubtype(typeOf(par_first), stringType())
-  ensures isSubtype(typeOf(v_ret_0), Names())
-  ensures stringFromRef(g_first(v_ret_0)) == stringFromRef(par_first)
-  ensures stringFromRef(g_first(v_ret_0)) == stringFromRef(par_first)
+  ensures isSubtype(typeOf(v_ret_1), Names())
+  ensures stringFromRef(g_first(v_ret_1)) == stringFromRef(par_first)
+  ensures stringFromRef(g_first(v_ret_1)) == stringFromRef(par_first)
 {
   var anon: Ref
-  v_ret_0 := new()
-  inhale typeOf(v_ret_0) == Names()
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == Names()
   anon := par_first
-  inhale stringFromRef(g_first(v_ret_0)) == stringFromRef(anon)
-  fold acc(Names_unique(v_ret_0), write)
-  label lbl_ret_0
+  inhale stringFromRef(g_first(v_ret_1)) == stringFromRef(anon)
+  fold acc(Names_unique(v_ret_1), write)
+  label lbl_ret_1
 }
+
+method public_g_size(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
 
 /source_implementation.kt: info: Generated Viper text for size:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
@@ -212,13 +210,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -230,11 +221,22 @@ function first(this: Ref): Ref
   ensures isSubtype(typeOf(result), stringType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret), boolType())
-  ensures boolFromRef(ret)
+  ensures isSubtype(typeOf(ret_2), boolType())
+  ensures boolFromRef(ret_2)
 
+
+method public_g_size(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  inhale isSubtype(typeOf(this), Names())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert isSubtype(typeOf(v_ret_0), intType()) && intFromRef(v_ret_0) >= 0
+}
 
 /source_implementation.kt: info: Generated Viper text for isEmpty:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
@@ -257,13 +259,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -284,6 +279,11 @@ method Names_f_isEmpty(this: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
 
 /source_implementation.kt: info: Generated Viper text for contains:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
@@ -306,13 +306,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -324,10 +317,10 @@ function first(this: Ref): Ref
   ensures isSubtype(typeOf(result), stringType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret_1: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret_1), boolType())
-  ensures boolFromRef(ret_1)
+  ensures isSubtype(typeOf(ret_2), boolType())
+  ensures boolFromRef(ret_2)
 
 
 method contains(this: Ref, element: Ref) returns (v_ret_0: Ref)
@@ -339,6 +332,11 @@ method contains(this: Ref, element: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
 
 /source_implementation.kt: info: Generated Viper text for containsAll:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
@@ -361,13 +359,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -379,10 +370,10 @@ function first(this: Ref): Ref
   ensures isSubtype(typeOf(result), stringType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret_1: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret_1), boolType())
-  ensures boolFromRef(ret_1)
+  ensures isSubtype(typeOf(ret_2), boolType())
+  ensures boolFromRef(ret_2)
 
 
 method containsAll(this: Ref, elements: Ref) returns (v_ret_0: Ref)
@@ -394,6 +385,11 @@ method containsAll(this: Ref, elements: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
 
 /source_implementation.kt: info: Generated Viper text for iterator:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
@@ -415,13 +411,6 @@ function CollectionModel_g_size(this: Ref): Ref
   requires acc(CollectionModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
-
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
 
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
@@ -448,23 +437,23 @@ function remaining(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret_4: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret_4), boolType())
-  ensures boolFromRef(ret_4)
+  ensures isSubtype(typeOf(ret_5), boolType())
+  ensures boolFromRef(ret_5)
 
 
-method cause(this: Ref) returns (ret_2: Ref)
+method cause(this: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
-method con() returns (ret_3: Ref)
-  ensures isSubtype(typeOf(ret_3), NoSuchElementException())
-  ensures isSubtype(typeOf(ret_3), NoSuchElementException()) &&
-    (isSubtype(typeOf(ret_3), RuntimeException()) &&
-    (isSubtype(typeOf(ret_3), Exception()) &&
-    isSubtype(typeOf(ret_3), Throwable())))
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), NoSuchElementException())
+  ensures isSubtype(typeOf(ret_4), NoSuchElementException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
 
 
 method iterator(this: Ref) returns (v_ret_0: Ref)
@@ -482,7 +471,12 @@ method iterator(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-method message(this: Ref) returns (ret_1: Ref)
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), anyType())
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
@@ -513,13 +507,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -531,10 +518,10 @@ function g_first(this: Ref): Ref
   ensures isSubtype(typeOf(result), stringType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret_3: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret_3), boolType())
-  ensures boolFromRef(ret_3)
+  ensures isSubtype(typeOf(ret_4), boolType())
+  ensures boolFromRef(ret_4)
 
 
 method _own@20@override@20@is@20@called@20@with@20@its@20@own@20@contract()
@@ -551,11 +538,16 @@ method _own@20@override@20@is@20@called@20@with@20@its@20@own@20@contract()
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-method con(par_first: Ref) returns (ret_1: Ref)
+method con(par_first: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(par_first), stringType())
-  ensures isSubtype(typeOf(ret_1), Names())
-  ensures stringFromRef(g_first(ret_1)) == stringFromRef(par_first)
-  ensures stringFromRef(g_first(ret_1)) == stringFromRef(par_first)
+  ensures isSubtype(typeOf(ret_2), Names())
+  ensures stringFromRef(g_first(ret_2)) == stringFromRef(par_first)
+  ensures stringFromRef(g_first(ret_2)) == stringFromRef(par_first)
+
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 /source_implementation.kt: info: Generated Viper text for model member on the object is the unchecked library call:
@@ -584,13 +576,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function Names_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(result), intType())
-{
-  intToRef(1)
-}
-
 function c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -602,10 +587,10 @@ function g_first(this: Ref): Ref
   ensures isSubtype(typeOf(result), stringType())
 
 
-method Names_f_isEmpty(this: Ref) returns (ret_3: Ref)
+method Names_f_isEmpty(this: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(this), Names())
-  ensures isSubtype(typeOf(ret_3), boolType())
-  ensures boolFromRef(ret_3)
+  ensures isSubtype(typeOf(ret_4), boolType())
+  ensures boolFromRef(ret_4)
 
 
 method _model@20@member@20@on@20@the@20@object@20@is@20@the@20@unchecked@20@library@20@call()
@@ -633,11 +618,16 @@ method _model@20@member@20@on@20@the@20@object@20@is@20@the@20@unchecked@20@libr
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-method con(par_first: Ref) returns (ret_1: Ref)
+method con(par_first: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(par_first), stringType())
-  ensures isSubtype(typeOf(ret_1), Names())
-  ensures stringFromRef(g_first(ret_1)) == stringFromRef(par_first)
-  ensures stringFromRef(g_first(ret_1)) == stringFromRef(par_first)
+  ensures isSubtype(typeOf(ret_2), Names())
+  ensures stringFromRef(g_first(ret_2)) == stringFromRef(par_first)
+  ensures stringFromRef(g_first(ret_2)) == stringFromRef(par_first)
+
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 /source_implementation.kt: info: Generated Viper text for entry implementation may change its key:
