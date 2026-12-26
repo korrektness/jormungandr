@@ -38,5 +38,4 @@ class ReportedVerifierErrors {
 }
 
 private fun VerificationError.atThrowsAssumption(): Boolean =
-    locationNode.getInfoOrNull<SourceRole>() == SourceRole.ThrowsAssumption ||
-        unverifiableProposition.getInfoOrNull<SourceRole>() == SourceRole.ThrowsAssumption
+    locationNode.getInfoOrNull<SourceRole>() == SourceRole.ThrowsAssumption
