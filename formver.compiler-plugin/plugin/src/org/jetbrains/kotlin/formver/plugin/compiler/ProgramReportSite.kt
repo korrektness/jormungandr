@@ -16,6 +16,17 @@ import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.formver.common.DeclarationReport
+import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
+import org.jetbrains.kotlin.formver.common.ErrorStyle
+import org.jetbrains.kotlin.formver.common.Failure
+import org.jetbrains.kotlin.formver.common.FailureKind
+import org.jetbrains.kotlin.formver.common.FailureToFirRenderer
+import org.jetbrains.kotlin.formver.common.FoldOwnershipCondition
+import org.jetbrains.kotlin.formver.common.PurityCondition
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.common.TerminationCondition
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.common.source.ProofSourceIndex
 import org.jetbrains.kotlin.formver.common.source.RegionKind
@@ -61,8 +72,59 @@ internal class ProgramReportSite(
         ))
     }
 
+    /** Records that [error] stopped the conversion of the program. */
+    fun recordStop(error: UnsupportedFeatureException) =
+        record { stoppedBy(FailureKind.UNSUPPORTED_FEATURE.name, error.reason.name, error.message) }
+
+    /** Records that [error] stopped the conversion of the program. */
+    fun recordStop(error: SnaktInternalException) =
+        record { stoppedBy(FailureKind.INTERNAL_ERROR.name, error.reason.name, error.message) }
+
+    /** Records that [failure], a conversion error, stopped the conversion of the program. */
+    fun recordStop(failure: Failure) =
+        record { stoppedBy(failure.kind.name, failure.reasonCode, failure.detail) }
+
+    private fun DeclarationReport.Row.stoppedBy(kind: String, reason: String, detail: String) =
+        copy(conversion = "stopped", conversionKind = kind, conversionReason = reason, conversionDetail = detail)
+
+    private val Failure.reasonCode: String
+        get() = when (val condition = condition) {
+            is KotlinCondition.Translation -> condition.reason
+            is KotlinCondition.Tool -> condition.reason
+            is KotlinCondition.SpecOf -> condition.rule.name
+            is KotlinCondition.Exposes -> condition.rule.name
+            is KotlinCondition.ExternalSpec -> condition.rule.name
+            is KotlinCondition.Law -> condition.rule.name
+            is KotlinCondition.Lemma -> condition.rule.name
+            is KotlinCondition.OwnerMark -> condition.rule.name
+            is KotlinCondition.Observer -> condition.rule.name
+            is KotlinCondition.Skipped -> condition.reason.name
+            is KotlinCondition.OpaqueCall -> condition.reason.name
+            is PurityCondition -> condition.rule.name
+            is TerminationCondition -> condition.rule.name
+            is FoldOwnershipCondition -> condition.rule.name
+            is ConversionOwnershipCondition.MissingFacts -> condition.rule.name
+            is ConversionOwnershipCondition.Read -> condition.reason.name
+            else -> condition::class.java.simpleName
+        }
+
+    private val Failure.detail: String
+        get() = when (val condition = condition) {
+            is KotlinCondition.Translation -> condition.detail
+            is KotlinCondition.Tool -> condition.detail
+            else -> FailureToFirRenderer.message(this, ErrorStyle.USER_FRIENDLY)
+        }
+
     fun recordTimed(elapsedNanos: () -> Long, outcome: DeclarationReport.Row.() -> DeclarationReport.Row) {
         record { outcome().copy(seconds = elapsedNanos() / NANOS_PER_SECOND) }
+    }
+
+    /**
+     * Records that the program was converted and is not verified. [skip] is the reason that conversion gives for skipping
+     * its verification; without one, the build verifies no program or the declaration opts out.
+     */
+    fun recordUnverified(skip: KotlinCondition.SkipReason?) = record {
+        if (skip == null) copy(verification = "not_selected") else copy(verification = "skipped", verificationDetail = skip.name)
     }
 
     fun record(outcome: DeclarationReport.Row.() -> DeclarationReport.Row) {

@@ -11,22 +11,33 @@ import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import java.nio.file.Path
 
-/** A complete independent program and the backend options needed to verify it. */
-internal data class VerificationRequest(
-    val program: viper.silver.ast.Program,
+/** The options that a Silicon backend is built with. Requests with equal options can share one backend. */
+internal data class BackendOptions(
     val z3Exe: String,
     val timeoutSeconds: Int,
     val cacheDirectory: Path?,
     val pluginOptions: List<String>,
     val counterexamples: Boolean,
     val cacheReportDirectory: Path? = null,
-)
+) {
+    /** A new backend with these options, which the caller closes. */
+    fun frontend(): SiliconFrontend = SiliconFrontend(
+        z3Exe, timeoutSeconds = timeoutSeconds, cacheDirectory = cacheDirectory, pluginOptions = pluginOptions,
+        counterexamples = counterexamples, cacheReportDirectory = cacheReportDirectory,
+    )
+}
+
+/** A complete independent program and the options of the backend that verifies it. */
+internal data class VerificationRequest(val program: viper.silver.ast.Program, val backend: BackendOptions)
 
 internal fun PluginConfiguration.verificationRequest(
     program: viper.silver.ast.Program, z3Exe: String, counterexamples: Boolean = this.counterexamples,
 ) = VerificationRequest(
-    program, z3Exe, verificationTimeoutSeconds, verificationCacheDirectory?.let { Path.of(it) },
-    verificationCacheOptions.toList(), counterexamples, verificationCacheReportDirectory?.let { Path.of(it) },
+    program,
+    BackendOptions(
+        z3Exe, verificationTimeoutSeconds, verificationCacheDirectory?.let { Path.of(it) },
+        verificationCacheOptions.toList(), counterexamples, verificationCacheReportDirectory?.let { Path.of(it) },
+    ),
 )
 
 /** The outcome of one request: the [verdict] the backend reached, the [failure] that ended the attempt, or both. */
@@ -62,11 +73,7 @@ internal object ImmediateVerificationSink : VerificationSink {
     }
 
     private fun verifyAttempt(request: VerificationRequest, onVerdict: (Verdict) -> Unit): Exception? = try {
-        SiliconFrontend(
-            request.z3Exe, timeoutSeconds = request.timeoutSeconds, cacheDirectory = request.cacheDirectory,
-            pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
-            cacheReportDirectory = request.cacheReportDirectory,
-        ).use { onVerdict(it.verify(request.program)) }
+        request.backend.frontend().use { onVerdict(it.verify(request.program)) }
         null
     } catch (error: Exception) {
         error

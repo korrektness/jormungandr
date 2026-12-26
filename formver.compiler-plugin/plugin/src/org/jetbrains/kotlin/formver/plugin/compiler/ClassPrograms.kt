@@ -81,14 +81,18 @@ data class ClassProgram(
 internal fun PluginConfiguration.schedulesInitializerCallbacks(declaration: FirDeclaration): Boolean =
     converts && !declaration.symbol.neverConvert(declaration.moduleData.session)
 
+/**
+ * Whether the checkers convert nothing in the file at [path]: it is a specification file, the file selection leaves it out,
+ * or a specification binding of [session] is in error.
+ */
+internal fun PluginConfiguration.skipsFile(session: FirSession, path: String?): Boolean =
+    session.externalSpecifications?.errors?.isNotEmpty() == true || externalSpecs.isExternalSpec(path) || !selects(path)
+
 /** Converts the Viper program that checks a class. */
 class ClassPrograms(private val session: FirSession, private val config: PluginConfiguration) {
     /** Whether [declaration], in the file at [path], is not checked at all. */
     fun isSkipped(declaration: FirRegularClass, path: String?): Boolean =
-        session.externalSpecifications?.errors?.isNotEmpty() == true ||
-            config.externalSpecs.isExternalSpec(path) ||
-            !config.selects(path) ||
-            declaration.origin != FirDeclarationOrigin.Source
+        config.skipsFile(session, path) || declaration.origin != FirDeclarationOrigin.Source
 
     /**
      * What a class that is not an interface must prove, or null when it has nothing to prove, its laws cannot be constructed, or it is

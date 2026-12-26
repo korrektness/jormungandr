@@ -17,12 +17,11 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
-import org.jetbrains.kotlin.formver.common.reportTranslation
+import org.jetbrains.kotlin.formver.common.reportUnsupportedFeature
 import org.jetbrains.kotlin.formver.core.conversion.ContractCheck
 import org.jetbrains.kotlin.formver.core.conversion.contractCheck
 import org.jetbrains.kotlin.formver.core.conversion.reinterpretsContracts
 import org.jetbrains.kotlin.formver.core.conversion.returnsUncheckedNull
-import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.locality.plugin.Implementation
 import org.jetbrains.kotlin.formver.locality.plugin.matchedExpectClass
 import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
@@ -46,8 +45,7 @@ class ActualMemberContractChecker(private val config: PluginConfiguration) : Fir
         val refused = supplied.memberPairs(expect).filter { it.isExpect }.firstNotNullOfOrNull {
             (it.contractCheck(config, ownerReinterprets = false) as? ContractCheck.Refused)?.shape
         } ?: return
-        val error = UnsupportedFeatureException(declaration.source, refused)
-        reporter.reportTranslation(declaration.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
+        reporter.reportUnsupportedFeature(declaration.source, UnsupportedFeatureException(declaration.source, refused))
     }
 }
 
@@ -76,7 +74,6 @@ class ObjectLiteralMemberChecker(private val config: PluginConfiguration) : FirA
                     "platform-typed result of the member '${pair.member.name}' of an object literal, which overrides a declaration that excludes null"
             }
         } ?: return
-        val error = UnsupportedFeatureException(declaration.source, refused)
-        reporter.reportTranslation(declaration.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
+        reporter.reportUnsupportedFeature(declaration.source, UnsupportedFeatureException(declaration.source, refused))
     }
 }

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.plugin.compiler
 
-import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.Verdict
 
 /**
@@ -144,9 +143,7 @@ internal interface FileVerificationBackend : AutoCloseable {
 }
 
 private fun siliconBackend(request: VerificationRequest): FileVerificationBackend {
-    val frontend = SiliconFrontend(request.z3Exe, timeoutSeconds = request.timeoutSeconds,
-        cacheDirectory = request.cacheDirectory, pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
-        cacheReportDirectory = request.cacheReportDirectory)
+    val frontend = request.backend.frontend()
     return object : FileVerificationBackend {
         override fun verify(program: viper.silver.ast.Program) = frontend.verify(program)
         override fun close() = frontend.close()
@@ -157,15 +154,10 @@ private class WorkerBackends(
     private val factory: (VerificationRequest) -> FileVerificationBackend,
     private val nanoTime: () -> Long,
 ) : AutoCloseable {
-    private data class Options(
-        val z3: String, val timeout: Int, val cache: java.nio.file.Path?,
-        val plugins: List<String>, val counterexamples: Boolean, val cacheReport: java.nio.file.Path?,
-    )
-    private var current: Pair<Options, FileVerificationBackend>? = null
+    private var current: Pair<BackendOptions, FileVerificationBackend>? = null
 
     fun verify(request: VerificationRequest): VerificationResult {
-        val key = Options(request.z3Exe, request.timeoutSeconds, request.cacheDirectory, request.pluginOptions,
-            request.counterexamples, request.cacheReportDirectory)
+        val key = request.backend
         var verdict: Verdict? = null
         val started = nanoTime()
         if (current != null && current?.first != key) close()
@@ -176,7 +168,7 @@ private class WorkerBackends(
         return VerificationResult(verdict, outcome, elapsedNanoseconds(started, nanoTime()))
     }
 
-    private fun verifyAttempt(key: Options, request: VerificationRequest, onVerdict: (Verdict) -> Unit): Throwable? = try {
+    private fun verifyAttempt(key: BackendOptions, request: VerificationRequest, onVerdict: (Verdict) -> Unit): Throwable? = try {
         if (current == null) current = key to factory(request)
         onVerdict(checkNotNull(current).second.verify(request.program))
         null

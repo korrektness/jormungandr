@@ -22,7 +22,6 @@ import org.jetbrains.kotlin.formver.core.conversion.constructionVerdicts
 import org.jetbrains.kotlin.formver.core.conversion.hasSuperclassLaws
 import org.jetbrains.kotlin.formver.core.conversion.ownClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.verificationSkipReason
-import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.core.shouldVerify
 import org.jetbrains.kotlin.formver.core.trust
@@ -82,9 +81,8 @@ internal class ViperPoweredClassChecker(
                 programs.convert(declaration, obligations, dumps, converter,
                     trackBodies = site?.tracksBodies == true, trackConstruction = site?.tracksConstruction == true)
             } catch (error: UnsupportedFeatureException) {
-                reporter.reportTranslation(checker.reportingSource(error.source, declaration), ConversionErrors.UNSUPPORTED_FEATURE,
-                    error.message, error.reason.name)
-                checker.recordTranslationStop(site, error)
+                reporter.reportUnsupportedFeature(checker.reportingSource(error.source, declaration), error)
+                site?.recordStop(error)
                 return@decide false
             } catch (error: Exception) {
                 reportInternalConversionError(declaration, error, site)
@@ -95,11 +93,12 @@ internal class ViperPoweredClassChecker(
             } catch (error: Throwable) {
                 if (config.declarationReport == null) throw error
                 error.rethrowAfterRecording {
-                    checker.recordInternalStop(site, error.asInternalErrorAt(declaration.source))
+                    site?.recordStop(error.asInternalErrorAt(declaration.source))
                 }
             }
             if (program == null) {
-                checker.recordConversionStop(site, checkNotNull(converter.firstConversionError))
+                val failure = checkNotNull(converter.firstConversionError)
+                site?.recordStop(failure)
                 return@decide false
             }
             if (useVerificationFacade) {
@@ -113,10 +112,7 @@ internal class ViperPoweredClassChecker(
                         return@decide false
                     }
                 } else {
-                    val skip = converter.verificationSkipReason
-                    emittedSite?.record {
-                        if (skip == null) copy(verification = "not_selected") else copy(verification = "skipped", verificationDetail = skip.name)
-                    }
+                    emittedSite?.recordUnverified(converter.verificationSkipReason)
                 }
             }
             program.verifiesConstruction
@@ -129,7 +125,7 @@ internal class ViperPoweredClassChecker(
         val internal = (error as? SnaktInternalException) ?: error.asInternalErrorAt(declaration.source)
         reporter.reportInternalFailure(declaration.source, internal)
         config.messageCollector.report(CompilerMessageSeverity.LOGGING, error.stackTraceToString())
-        checker.recordInternalStop(site, internal)
+        site?.recordStop(internal)
     }
 }
 

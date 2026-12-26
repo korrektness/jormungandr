@@ -32,12 +32,11 @@ import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.reportFailure
 import org.jetbrains.kotlin.formver.common.reportInternalFailure
 import org.jetbrains.kotlin.formver.common.reportTool
-import org.jetbrains.kotlin.formver.common.reportTranslation
+import org.jetbrains.kotlin.formver.common.reportUnsupportedFeature
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.registerVacuityProbes
 import org.jetbrains.kotlin.formver.core.conversion.SpecVacuityPart
 import org.jetbrains.kotlin.formver.core.conversion.SpecVacuityProbe
-import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.shouldVerify
 import org.jetbrains.kotlin.formver.core.viperProgram
 import org.jetbrains.kotlin.formver.viper.Verdict
@@ -88,7 +87,7 @@ internal class SpecVacuityChecker(
         converter.validateAll()
         if (converter.hadConversionError) null else converter.emitProgram().silver
     } catch (e: UnsupportedFeatureException) {
-        reporter.reportTranslation(e.source ?: file.source, ConversionErrors.UNSUPPORTED_FEATURE, e.message, e.reason.name)
+        reporter.reportUnsupportedFeature(e.source ?: file.source, e)
         null
     } catch (e: SnaktInternalException) {
         reporter.reportInternalFailure(e.source ?: file.source, e)

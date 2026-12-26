@@ -2,6 +2,7 @@
 
 package org.jetbrains.kotlin.formver.viper
 
+import org.jetbrains.kotlin.formver.plugin.compiler.BackendOptions
 import org.jetbrains.kotlin.formver.plugin.compiler.FileVerificationBackend
 import org.jetbrains.kotlin.formver.plugin.compiler.FileVerificationSink
 import org.jetbrains.kotlin.formver.plugin.compiler.VerificationRequest
@@ -34,7 +35,7 @@ class FileBatchProtocolTest {
         val threads = ConcurrentLinkedQueue<Thread>()
         val closed = AtomicInteger()
         val sink = FileVerificationSink(2) { request ->
-            val frontend = SiliconFrontend(request.z3Exe)
+            val frontend = SiliconFrontend(request.backend.z3Exe)
             object : FileVerificationBackend {
                 private var first = true
                 override fun verify(program: Program): Verdict {
@@ -56,7 +57,7 @@ class FileBatchProtocolTest {
         val z3 = SiliconFrontend.locateZ3()
         val outcomes = listOf(false, true, false, true)
         outcomes.forEach { succeeds ->
-            sink.submit(VerificationRequest(assertion(succeeds), z3, 0, null, emptyList(), false)) {
+            sink.submit(VerificationRequest(assertion(succeeds), BackendOptions(z3, 0, null, emptyList(), false))) {
                 assertEquals(2, closed.get())
                 results += it()
             }

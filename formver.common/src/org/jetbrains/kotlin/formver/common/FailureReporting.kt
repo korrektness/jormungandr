@@ -42,6 +42,12 @@ fun DiagnosticReporter.reportInternalFailure(source: KtSourceElement?, exception
         listOfNotNull(exception.source?.takeUnless { it == source }?.let { RelatedLocation("failure origin", it) }))
 }
 
+/** Reports [exception] as `UNSUPPORTED_FEATURE` at [source]. */
+context(context: CheckerContext)
+fun DiagnosticReporter.reportUnsupportedFeature(source: KtSourceElement?, exception: UnsupportedFeatureException) {
+    reportTranslation(source, FailureKind.UNSUPPORTED_FEATURE, exception.message, exception.reason.name)
+}
+
 context(context: CheckerContext)
 fun DiagnosticReporter.reportTranslation(
     source: KtSourceElement?,

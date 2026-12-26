@@ -41,18 +41,10 @@ import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.DeclarationReport
-import org.jetbrains.kotlin.formver.common.ErrorStyle
 import org.jetbrains.kotlin.formver.common.Failure
-import org.jetbrains.kotlin.formver.common.FailureKind
-import org.jetbrains.kotlin.formver.common.FailureToFirRenderer
-import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
-import org.jetbrains.kotlin.formver.common.FoldOwnershipCondition
-import org.jetbrains.kotlin.formver.common.PurityCondition
-import org.jetbrains.kotlin.formver.common.TerminationCondition
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.toFailure
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
-import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.asInternalErrorAt
@@ -65,8 +57,7 @@ import org.jetbrains.kotlin.formver.core.conversion.record
 import org.jetbrains.kotlin.formver.core.conversion.specOfId
 import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
 import org.jetbrains.kotlin.formver.core.conversion.verificationSkipReason
-import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
-import org.jetbrains.kotlin.formver.common.reportTranslation
+import org.jetbrains.kotlin.formver.common.reportUnsupportedFeature
 import org.jetbrains.kotlin.formver.common.reportTool
 import org.jetbrains.kotlin.formver.common.reportInternalFailure
 import org.jetbrains.kotlin.formver.common.reportFailure
@@ -106,10 +97,7 @@ internal class ViperPoweredDeclarationChecker(
     private val progress = VerificationProgress(config.messageCollector)
 
     context(context: CheckerContext)
-    private fun shouldSkip(): Boolean =
-        session.externalSpecifications?.errors?.isNotEmpty() == true ||
-            config.externalSpecs.isExternalSpec(context.containingFilePath) ||
-            !config.selects(context.containingFilePath)
+    private fun shouldSkip(): Boolean = config.skipsFile(session, context.containingFilePath)
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
@@ -314,7 +302,7 @@ internal class ViperPoweredDeclarationChecker(
             }
         }
         programConversionContext.firstConversionError?.let { failure ->
-            recordConversionStop(site, failure)
+            site?.recordStop(failure)
             return
         }
         val (program, viperProgram) = programConversionContext.emitProgram(config.logLevel) { text ->
@@ -340,10 +328,7 @@ internal class ViperPoweredDeclarationChecker(
             if (shouldVerify) {
                 verifyProgram(declaration, programConversionContext, isRoot = part == null, viperProgram, name, emittedSite)
             } else {
-                val skip = programConversionContext.verificationSkipReason
-                emittedSite?.record {
-                    if (skip == null) copy(verification = "not_selected") else copy(verification = "skipped", verificationDetail = skip.name)
-                }
+                emittedSite?.recordUnverified(programConversionContext.verificationSkipReason)
             }
         }
     }
@@ -372,7 +357,7 @@ internal class ViperPoweredDeclarationChecker(
             }
             when (error) {
                 is UnsupportedFeatureException -> {
-                    reporter.reportTranslation(declaration.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
+                    reporter.reportUnsupportedFeature(declaration.source, error)
                     recordError("${error.reason.name}: ${error.message}")
                 }
                 is Exception, is NotImplementedError -> {
@@ -459,7 +444,7 @@ internal class ViperPoweredDeclarationChecker(
             when {
                 e is UnsupportedFeatureException -> {
                     val source = if (classProgram) declaration.source else reportingSource(e.source, declaration)
-                    reporter.reportTranslation(source, ConversionErrors.UNSUPPORTED_FEATURE, e.message, e.reason.name)
+                    reporter.reportUnsupportedFeature(source, e)
                     if (!classProgram) {
                         conversion.skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.CONVERSION_ERRORS)
                     }
@@ -498,55 +483,22 @@ internal class ViperPoweredDeclarationChecker(
         } catch (e: ReportAppendException) {
             throw e
         } catch (e: UnsupportedFeatureException) {
-            reporter.reportTranslation(reportingSource(e.source, declaration), ConversionErrors.UNSUPPORTED_FEATURE, e.message, e.reason.name)
+            reporter.reportUnsupportedFeature(reportingSource(e.source, declaration), e)
             converter.skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.CONVERSION_ERRORS)
-            recordTranslationStop(site, e)
+            site?.recordStop(e)
         } catch (e: SnaktInternalException) {
             reportInternalError(e, declaration, converter.skips)
-            recordInternalStop(site, e)
+            site?.recordStop(e)
         } catch (e: Exception) {
             val internal = e.asInternalErrorAt(declaration.source)
             reportInternalError(internal, declaration, converter.skips)
-            recordInternalStop(site, internal)
+            site?.recordStop(internal)
         } catch (e: NotImplementedError) {
             val internal = e.asInternalErrorAt(declaration.source)
             reportInternalError(internal, declaration, converter.skips)
-            recordInternalStop(site, internal)
+            site?.recordStop(internal)
         }
     }
-
-    fun recordTranslationStop(site: ProgramReportSite?, e: UnsupportedFeatureException) =
-        site?.record { stoppedBy(FailureKind.UNSUPPORTED_FEATURE.name, e.reason.name, e.message) }
-
-    fun recordInternalStop(site: ProgramReportSite?, e: SnaktInternalException) =
-        site?.record { stoppedBy(FailureKind.INTERNAL_ERROR.name, e.reason.name, e.message) }
-
-    fun recordConversionStop(site: ProgramReportSite?, failure: Failure) =
-        site?.record { stoppedBy(failure.kind.name, failure.reasonCode, failure.detail) }
-
-    private fun DeclarationReport.Row.stoppedBy(kind: String, reason: String, detail: String) =
-        copy(conversion = "stopped", conversionKind = kind, conversionReason = reason, conversionDetail = detail)
-
-    private val Failure.reasonCode: String
-        get() = when (val condition = condition) {
-            is KotlinCondition.Translation -> condition.reason
-            is KotlinCondition.Tool -> condition.reason
-            is KotlinCondition.SpecOf -> condition.rule.name
-            is KotlinCondition.Exposes -> condition.rule.name
-            is KotlinCondition.ExternalSpec -> condition.rule.name
-            is KotlinCondition.Law -> condition.rule.name
-            is KotlinCondition.Lemma -> condition.rule.name
-            is KotlinCondition.OwnerMark -> condition.rule.name
-            is KotlinCondition.Observer -> condition.rule.name
-            is KotlinCondition.Skipped -> condition.reason.name
-            is KotlinCondition.OpaqueCall -> condition.reason.name
-            is PurityCondition -> condition.rule.name
-            is TerminationCondition -> condition.rule.name
-            is FoldOwnershipCondition -> condition.rule.name
-            is ConversionOwnershipCondition.MissingFacts -> condition.rule.name
-            is ConversionOwnershipCondition.Read -> condition.reason.name
-            else -> condition::class.java.simpleName
-        }
 
     /**
      * The `exception_callees` entry of this failure, `KIND:origin:callee`, when it is an escaping exception that a call
@@ -556,13 +508,6 @@ internal class ViperPoweredDeclarationChecker(
         get() {
             val escape = condition as? KotlinCondition.ExceptionEscape ?: return null
             return "${kind.name}:${escape.calleeOrigin ?: return null}:${escape.calleeName}"
-        }
-
-    private val Failure.detail: String
-        get() = when (val condition = condition) {
-            is KotlinCondition.Translation -> condition.detail
-            is KotlinCondition.Tool -> condition.detail
-            else -> FailureToFirRenderer.message(this, ErrorStyle.USER_FRIENDLY)
         }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
