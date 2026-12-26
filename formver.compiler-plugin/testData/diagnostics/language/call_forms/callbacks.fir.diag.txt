@@ -18,7 +18,7 @@
 
 /callbacks.kt: warning: VERIFICATION_SKIPPED
 
-/callbacks.kt: error: UNSUPPORTED_OWNERSHIP
+/callbacks.kt: warning: UNSUPPORTED_FEATURE
 
 /callbacks.kt: warning: OPAQUE_CALL
 

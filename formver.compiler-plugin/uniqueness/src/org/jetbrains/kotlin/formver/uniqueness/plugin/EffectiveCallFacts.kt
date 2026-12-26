@@ -121,6 +121,36 @@ data class UniquenessFlowFacts(
     }
 }
 
+/**
+ * Whether the receiver [this] is owned by declaration: it denotes at most one path, which is not a field of a shared
+ * object, and every value it may produce is declared `@Unique`. A path is `@Unique` when each of its parts is declared
+ * so, and the result of a receiver-gated access is `@Unique` as its model declares when the receiver of that access
+ * is owned by declaration in turn. [inferred] gives the uniqueness of a path rooted at a local of inferred uniqueness.
+ */
+context(context: CheckerContext)
+fun FirExpression.isOwnedReceiverByDeclaration(inferred: (Path) -> Uniqueness): Boolean {
+    val denoted = unwrapResolvedExpression().removeCast()
+    val symbol = (denoted as? FirPropertyAccessExpression)?.calleeReference?.symbol
+    if (symbol?.borrowedViewSource() != null) return false
+    val paths = denoted.resolveAccessState().enumeratePaths().take(2).toList()
+    if (paths.size > 1) return false
+    val root = paths.singleOrNull()?.first()
+    if (root is FirPropertySymbol && !root.isLocal && !denoted.isOwnedConstructionRootOnEveryPath(root)) return false
+    return resultProducers(denoted).all { it.declaredTerminalUniqueness(inferred) == Uniqueness.Unique }
+}
+
+context(context: CheckerContext)
+private fun FirExpression.declaredTerminalUniqueness(inferred: (Path) -> Uniqueness): Uniqueness {
+    val callee = (this as? FirQualifiedAccessExpression)?.toResolvedCallableSymbol()
+    val gate = callee?.let { receiverRequiringModelOwnership(it) }
+    if (gate != null) {
+        return if (gate.isOwnedReceiverByDeclaration(inferred)) resolveTerminalUniqueness() else uncheckedModelResultUniqueness(callee)
+    }
+    return resolveAccessState().enumeratePaths().fold(resolveTerminalUniqueness()) { result, path ->
+        result.join(if (path.first().hasInferredUniqueness) inferred(path) else path.resolveDeclaredUniqueness())
+    }
+}
+
 context(context: CheckerContext)
 private fun FirExpression.isOwnedConstructionRootOnEveryPath(root: FirPropertySymbol): Boolean {
     val origins = constructionRootOwnership(root).toList()

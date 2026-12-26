@@ -430,18 +430,20 @@ fun StmtConversionContext.ownershipBefore(element: FirElement, expression: FirEx
 }
 
 /**
- * Whether operand evaluation has supplied an owned [receiver] at [element] in this frame.
+ * Whether [receiver] is owned at [element] in this frame. At a call or a property access of the analysed graph it is
+ * owned by declaration ([FunctionUniquenessAnalysis.declaresOwnedReceiverAt]); at any other element, as [ownershipBefore]
+ * says. A receiver that reads a shared capture or a released binding is not owned.
  */
 fun StmtConversionContext.ownsReceiverBefore(element: FirElement, receiver: FirExpression): Boolean {
     if (!context(checkerContext) { ownershipFrame.canUseReceiverFacts(receiver) }) return false
     val analysis = ownershipFrame.analysis ?: return false
-    if (analysis.accessInput(element) != null) return analysis.ownsReceiverAt(element, receiver)
+    if (analysis.accessInput(element) != null) return analysis.declaresOwnedReceiverAt(element, receiver)
     return ownershipBefore(element, receiver) == Ownership.Owned
 }
 
 /**
- * Converts [access] on the unchecked path if its external model requires a receiver not owned on entry to [element];
- * returns `null` for any other access. The result has the ownership given by [uncheckedModelResultUniqueness], and
+ * Converts [access] on the unchecked path if its external model requires a receiver that [ownsReceiverBefore] does not
+ * find owned at [element]; returns `null` for any other access. The result has the ownership given by [uncheckedModelResultUniqueness], and
  * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned. The operands
  * are used as [operandUses] says, with the modes of [unshownCalleeModes] where the checker gives none.
  */
@@ -452,11 +454,11 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val callee = access.toResolvedCallableSymbol() ?: return null
     val receiver = context(checkerContext) { access.receiverRequiringModelOwnership(callee) } ?: return null
     convertImmutableMember(access, callee, receiver)?.let { return it }
-    val fact = ownershipFrame.analysis?.modelAccess(access)
+    val checked = ownershipFrame.analysis?.takeIf { it.accessInput(access) != null }?.declaresOwnedReceiverAt(access, receiver)
     val uncheckedResult = context(checkerContext) { access.uncheckedModelResultUniqueness(callee) }
-    val readWithoutAccessNode = fact == null && (callee.isPure(session) || element !== access) &&
+    val readWithoutAccessNode = checked == null && (callee.isPure(session) || element !== access) &&
             context(checkerContext) { access.resolveTerminalUniqueness() == uncheckedResult }
-    if (fact?.checked == true || (readWithoutAccessNode && ownsReceiverBefore(element, receiver))) {
+    if (checked == true || (readWithoutAccessNode && ownsReceiverBefore(element, receiver))) {
         if (!ownsReceiverBefore(element, receiver)) {
             throw UnsupportedFeatureException(access.source, "external model receiver ownership in this body")
         }
@@ -484,11 +486,10 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
                 .takeIf { mayThrowHere },
         )
         val type = embedType(access.resolvedType)
-        val resultUniqueness = fact?.result ?: uncheckedResult
         blockOf(
             invocation,
             when {
-                resultUniqueness == Uniqueness.Unique -> unconstrainedOwnedValue(type)
+                uncheckedResult == Uniqueness.Unique -> unconstrainedOwnedValue(type)
                 callee.name == SIZE && callee is FirPropertySymbol && isIntSized(receiver) -> nonNegativeValue(type)
                 else -> unconstrainedValue(type)
             },

@@ -859,7 +859,9 @@ model declarations are compilation errors.
 
 A member whose model owns its dispatch receiver (`@Unique`, or `@get:Unique` for a property) accepts any receiver,
 and so does an extension whose model's extension receiver is `@Unique`. A
-call whose receiver is unique just before it gets the model's contract, observers and laws. A call on any other
+call whose receiver is owned gets the model's contract, observers and laws. A receiver is owned when it denotes at most
+one path, which is not a field of a shared object, and every value it may produce is declared `@Unique`; a path rooted
+at a local of inferred uniqueness counts when it is unique just before the call. A call on any other
 receiver is the opaque library call: it may throw, and its result is known only through its type, except that the
 `size` of a Collection or a Map is at least 0, and that an extension whose model returns a `@Unique` result and
 consumes no parameter (every `@Unique` parameter and receiver is `@Borrowed`), such as `map` or `filter`, gives an

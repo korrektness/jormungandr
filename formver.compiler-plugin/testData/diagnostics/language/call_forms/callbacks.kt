@@ -24,7 +24,7 @@ fun <!VIPER_TEXT!>write<!>(cell: Cell, value: Int) { postconditions<Unit> { cell
     fun <!VIPER_TEXT!>verifies<!>(a: Cell) { val f = ::write; f.invoke(a, 1); verify(a.n == 1) }
     fun <!VIPER_TEXT!>conditional<!>(c: Boolean, a: Cell, b: Cell) { val f = ::write; a.n = 4; f.invoke(if (c) a else b, 1); verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.n == 4<!>) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowed<!>(a: @Borrowed Cell) <!EXIT_UNIQUENESS_INCONSISTENCY!>{ val f = ::write; f.invoke(<!LOCALITY_MISMATCH!>a<!>, 1) }<!>
-    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>moved<!>(a: @Unique Cell, h: @Unique Holder) { preconditions { a.n == 4 }; val f = ::write; <!UNSUPPORTED_OWNERSHIP!>f.invoke(a, run { h.cell = a; 1 })<!>; verify(h.cell.n == 4) }
+    fun <!VERIFICATION_SKIPPED!>moved<!>(a: @Unique Cell, h: @Unique Holder) { preconditions { a.n == 4 }; val f = ::write; <!UNSUPPORTED_FEATURE!>f.invoke(a, run { h.cell = a; 1 })<!>; verify(h.cell.n == 4) }
     fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Cell>) { val f = ::write; val x = <!OPAQUE_CALL!>ref.get()<!>; var thrown = false; try { f.invoke(x, 1) } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
     fun <!VERIFICATION_SKIPPED!>kept<!>(a: @Unique Cell) { preconditions { a.n == 4 }; val f = ::write; <!UNSUPPORTED_FEATURE!>f.invoke(a, 1)<!>; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
 }

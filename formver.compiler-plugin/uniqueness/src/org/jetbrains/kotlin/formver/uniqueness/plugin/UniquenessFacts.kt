@@ -75,10 +75,18 @@ class FunctionUniquenessAnalysis internal constructor(
     /** The recorded operand transfer for [call], if any. A transfer can have no operands. */
     fun callTransfer(call: FirElement): CallTransfer? = accesses[call]?.transfer
 
-    fun modelAccess(access: FirQualifiedAccessExpression): ModelAccessFact? = accesses[access]?.model
+    /**
+     * Whether [receiver] is owned by declaration ([isOwnedReceiverByDeclaration]) at [site], a call or a property access
+     * of the graph. A path rooted at a local of inferred uniqueness has the uniqueness that the flow analysis finds
+     * after the operands of [site] are evaluated.
+     */
+    fun declaresOwnedReceiverAt(site: FirElement, receiver: FirExpression): Boolean = context(context) {
+        val paths = accessInput(site)?.paths ?: return false
+        receiver.isOwnedReceiverByDeclaration { path ->
+            if (path.first() in paths.children) paths.uniquenessAlong(path) else Uniqueness.Shared
+        }
+    }
 
-    fun ownsReceiverAt(site: FirElement, receiver: FirExpression): Boolean =
-        context(context) { accessInput(site)?.ownsReceiver(receiver) == true }
     /**
      * The state on entry to [element]: the join of the states its first CFG node's predecessors produce.
      */
@@ -342,7 +350,6 @@ private fun FirDeclaration.defaultLambdaGraphs(): List<ControlFlowGraph> =
 internal data class AnalysisAccessFacts(
     val insideCall: UniquenessState?,
     val input: UniquenessFlowFacts?,
-    val model: ModelAccessFact?,
     val transfer: CallTransfer?,
 )
 
@@ -350,17 +357,15 @@ context(context: CheckerContext)
 private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>, readOnly: ReadOnlyContext): AnalysisAccessFacts? {
     var insideCall: UniquenessState? = null
     var input: UniquenessFlowFacts? = null
-    var model: ModelAccessFact? = null
     var transfer: CallTransfer? = null
     for (node in nodes) {
         transfer = transferAt(node, readOnly) ?: transfer
         if (node is FunctionCallEnterNode && node.firAsFunctionCallOrNull != null) insideCall = readOutputUniquenessStateOf(node)
         else if (node !is QualifiedAccessNode) continue
         input = readInputFactsOf(node) ?: input
-        model = modelAt(node) ?: model
     }
-    if (listOfNotNull(insideCall, input, model, transfer).isEmpty()) return null
-    return AnalysisAccessFacts(insideCall, input, model, transfer)
+    if (listOfNotNull(insideCall, input, transfer).isEmpty()) return null
+    return AnalysisAccessFacts(insideCall, input, transfer)
 }
 
 /** The choice of a model that the analysis made at [node], which enters a call or reads a property. */
