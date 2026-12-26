@@ -25,16 +25,19 @@ internal fun StmtConversionContext.pathsDenotedBy(expression: FirExpression): Li
     operandPaths(expression, it.denotedPathsOf(expression))
 }
 
-/** The [paths] of the uniqueness checker that [expression] may denote, as those of the encoding. A value such as a number denotes none. */
-internal fun StmtConversionContext.operandPaths(expression: FirExpression, paths: List<Path>): List<OwnedPath> =
-    if (context(checkerContext) { expression.resolvedType.carriesObject() }) paths.mapNotNull(::ownedPathOf) else emptyList()
-
 /**
- * The path of the encoding that stands for [path] of the uniqueness checker in the code being converted, or `null` when it is no
- * path of owned objects: its root has no variable here, or a property on it is not `@Unique`.
+ * The [paths] of the uniqueness checker that [expression] may denote, as those of the encoding. A value such as a number denotes
+ * none. The result is `null`, as where the checker gives no answer, when the root of one of them has no variable in the code being
+ * converted.
  */
-internal fun StmtConversionContext.ownedPathOf(path: Path): OwnedPath? =
-    path.drop(1).fold(rootValue(path.first())?.ownedPath() ?: return null) { parent, step ->
+internal fun StmtConversionContext.operandPaths(expression: FirExpression, paths: List<Path>): List<OwnedPath>? {
+    if (!context(checkerContext) { expression.resolvedType.carriesObject() }) return emptyList()
+    return paths.mapNotNull { path -> ownedPathFrom(rootValue(path.first()) ?: return null, path.drop(1)) }
+}
+
+/** The path of the encoding that [steps] lead to from [root], or `null` when it is no path of owned objects. */
+private fun StmtConversionContext.ownedPathFrom(root: ExpEmbedding, steps: List<FirBasedSymbol<*>>): OwnedPath? =
+    steps.fold(root.ownedPath() ?: return null) { parent, step ->
         parent + ((step as? FirPropertySymbol)?.let { embedProperty(it) }?.ownedStep ?: return null)
     }
 

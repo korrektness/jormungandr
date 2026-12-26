@@ -61,7 +61,9 @@ private fun StmtConversionContext.transferAt(site: FirElement): CallTransfer? {
 
 /** The mode that the uniqueness checker gives [operand] at [site], or `null` where it gives no answer. */
 internal fun StmtConversionContext.checkedMode(site: FirElement, operand: FirExpression): OperandMode? =
-    transferAt(site)?.let { it[operand]?.mode }
+    transferAt(site)?.let {
+        it[operand]?.mode ?: throw SnaktInternalException(operand.source, "No mode recorded for operand ${operand.render()} of ${site.render()}.")
+    }
 
 /** The use of [element], an argument for a vararg parameter of [call], which the callee may keep where the checker gives no answer. */
 internal fun StmtConversionContext.elementUse(call: FirElement, element: FirExpression): OperandUse =
