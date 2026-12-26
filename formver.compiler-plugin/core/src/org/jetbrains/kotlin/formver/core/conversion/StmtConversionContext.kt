@@ -608,20 +608,24 @@ private fun FirExpression.readsConstructedLocal(): Boolean {
 }
 
 /**
- * Whether the function being converted may hold a permission beyond a single expression: its signature carries
- * `@Unique` or `@Borrowed`, or the uniqueness checker finds a path that is not `Shared` somewhere in it. Paths below a
- * local declared in [exempt] do not count.
+ * Whether the code being converted may run while a permission is held beyond a single expression. This holds when the
+ * signature of its body carries `@Unique` or `@Borrowed`, when the uniqueness checker finds a path that is not `Shared`
+ * somewhere in the body's function, and when either holds of a body that this one is inlined into. Paths below a local
+ * declared in [exempt] do not count.
  */
 fun StmtConversionContext.holdsOwnership(exempt: FirElement? = null): Boolean {
-    val annotatedSignature = signature.formalArgs.any { it.isUnique || it.isBorrowed } ||
-            signature.callableType.returnsUnique
-    if (annotatedSignature) return true
-    val owned = ownershipFrame.analysis?.ownedRoots.orEmpty()
+    if (signatureHoldsOwnership) return true
+    val owned = ownershipFrame.ownedRootsOfRunningBodies
     if (exempt == null || owned.isEmpty()) return owned.isNotEmpty()
     val collector = DeclarationCollector()
     exempt.accept(collector)
     return !collector.declared.containsAll(owned)
 }
+
+/** Whether the signature of the body being converted, or of a body that it is inlined into, carries `@Unique` or `@Borrowed`. */
+internal val StmtConversionContext.signatureHoldsOwnership: Boolean
+    get() = ownershipFrame.runUnderOwningSignature || signature.formalArgs.any { it.isUnique || it.isBorrowed } ||
+        signature.callableType.returnsUnique
 
 private class DeclarationCollector : FirVisitorVoid() {
     val declared = mutableSetOf<FirBasedSymbol<*>>()
@@ -740,7 +744,9 @@ fun StmtConversionContext.insertInlineFunctionCall(
         usage
     }
     val subs = paramNames.zip(callArgs).toMap()
-    val frame = ownershipFrame.inlined(analysis, call, bindings, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()), sharedRoots)
+    val frame = ownershipFrame.inlined(
+        analysis, call, bindings, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()), signatureHoldsOwnership, sharedRoots,
+    )
     val methodCtxFactory = MethodContextFactory(
         calleeSignature,
         InlineParameterResolver(subs, returnTargetName, returnTarget),

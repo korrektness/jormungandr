@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.formver.core.conversion.capturedLocals
 import org.jetbrains.kotlin.formver.core.conversion.capturedReceivers
 import org.jetbrains.kotlin.formver.core.conversion.OldState
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
+import org.jetbrains.kotlin.formver.core.conversion.signatureHoldsOwnership
 import org.jetbrains.kotlin.formver.core.description
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
@@ -103,7 +104,7 @@ class LambdaExp(
     ): List<ExpEmbedding> {
         val analysis = parentCtx.ownershipFrame.analysis?.takeIf { it.hasState(block) }
         val scope = ctx.ownershipFrame.scopeWith(ctx.retrievePropertiesAndParameters().toList())
-        val frame = ctx.ownershipFrame.inlined(analysis, call, emptyList(), scope)
+        val frame = ctx.ownershipFrame.inlined(analysis, call, emptyList(), scope, ctx.signatureHoldsOwnership)
         val factory = MethodContextFactory(signature, parameters, frame, parentCtx)
         return ctx.withNoScope { withMethodCtx(factory) { withOldState(oldState) { collectInvariants(block) } } }
     }

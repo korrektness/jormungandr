@@ -3373,7 +3373,9 @@ Each of these is a compile error:
   signature with `@Unique` or `@Borrowed`, or an owned local declared anywhere
   but inside the `try` body, including in its `catch` or `finally`. An owned
   local declared inside the `try` body is allowed, as is passing a fresh
-  object straight to a call, as in `try { consume(Node(1, null)) }`.
+  object straight to a call, as in `try { consume(Node(1, null)) }`. A `try` in the body of an
+  `inline` function or of a lambda that Kotlin inlines counts as a `try` in each function that the body is inlined into:
+  the error is at the `try`, and each such function that owns anything outside it is not verified.
 - A write through a unique path whose right-hand side assigns the path or a part of it:
   `c.n = run { c = other; 5 }`.
 - Using a unique path after an accessor call on it, or after a call to a

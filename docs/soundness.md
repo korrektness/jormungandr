@@ -527,7 +527,9 @@ SPECIFICATIONS.md, "Exceptions", lists them, including an `==` that calls an
 jumps to each enclosing `catch` before the site's effects apply; a call's
 `catch` sees the state before the call. That is sound because the only owned
 state a `try` body may hold belongs to locals declared in it, and the function
-owns nothing else (SPECIFICATIONS.md, "Rejected constructs"). A `catch`,
+owns nothing else (SPECIFICATIONS.md, "Rejected constructs"). The check runs where the `try` is converted
+(`conversion/StmtConversionContext.kt::holdsOwnership`), so for a `try` in an inlined body it covers every function that
+the body is inlined into. A `catch`,
 `finally` or later code cannot name those locals, so the permissions an
 exceptional exit carries for them go unused; they cover objects no other owned
 path reaches. An exceptional exit of a call forgets the shared state, which the callee may have written, except as [Frames of shared objects](#frames-of-shared-objects) says.
@@ -541,7 +543,7 @@ Tests: `language/control_flow/exception_sites.kt::midTry,castCatch,sharedGetCatc
 `language/soundness/implicit_throws.kt`,
 `language/soundness/array_store_exceptions.kt`,
 `language/soundness/equality.kt::equalsCatch`,
-`language/classes/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch`.
+`language/classes/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch,inlinedTryWithUniqueParameter,inlinedTryWithUniqueLocalBeforeCall,tryWithUniqueLocalInLambda`.
 
 ### Conditions for throwing
 

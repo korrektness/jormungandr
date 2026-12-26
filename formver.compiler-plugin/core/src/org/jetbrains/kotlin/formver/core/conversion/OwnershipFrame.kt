@@ -64,22 +64,35 @@ class OwnershipFrame private constructor(
     private val sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
     /** The primary constructor whose entry state this frame describes, for its preconditions. */
     private val enteredConstructor: FirConstructorSymbol? = null,
+    /** Whether the signature of a body that runs this one, through one inlined call or several, carries `@Unique` or `@Borrowed`. */
+    val runUnderOwningSignature: Boolean = false,
 ) {
     /**
      * A frame for a body inlined at [callSite], which runs while the call holds its arguments. [outerScope] are the
-     * variables in scope at the call. The body holds no ownership below [sharedRoots].
+     * variables in scope at the call. The body holds no ownership below [sharedRoots]. [callerSignatureOwns] says whether the
+     * signature of the body containing the call, or of one that runs that body, carries `@Unique` or `@Borrowed`.
      */
     fun inlined(
         analysis: FunctionUniquenessAnalysis?,
         callSite: FirElement,
         bindings: List<RootBinding>,
         outerScope: List<VariableEmbedding>,
+        callerSignatureOwns: Boolean,
         sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
-    ) = OwnershipFrame(analysis, this, { it.stateInsideCall(callSite) }, bindings, outerScope, emptyList(), sharedRoots = sharedRoots)
+    ) = OwnershipFrame(
+        analysis, this, { it.stateInsideCall(callSite) }, bindings, outerScope, emptyList(), sharedRoots = sharedRoots,
+        runUnderOwningSignature = callerSignatureOwns,
+    )
 
-    /** A frame for a default argument of the function called at [callSite], evaluated before the call takes anything. */
-    fun forDefault(analysis: FunctionUniquenessAnalysis?, callSite: FirElement, outerScope: List<VariableEmbedding>) =
-        OwnershipFrame(analysis, this, { it.stateBefore(callSite) }, emptyList(), outerScope, emptyList())
+    /**
+     * A frame for a default argument of the function called at [callSite], evaluated before the call takes anything.
+     * [callerSignatureOwns] is as for [inlined].
+     */
+    fun forDefault(
+        analysis: FunctionUniquenessAnalysis?, callSite: FirElement, outerScope: List<VariableEmbedding>, callerSignatureOwns: Boolean,
+    ) = OwnershipFrame(
+        analysis, this, { it.stateBefore(callSite) }, emptyList(), outerScope, emptyList(), runUnderOwningSignature = callerSignatureOwns,
+    )
 
     /**
      * The variables in scope at the calls that run this body, besides [ownScope], the variables of the body itself,
@@ -154,6 +167,13 @@ class OwnershipFrame private constructor(
     /** Whether some root is `Unique` somewhere in the body's function. */
     val ownsAnyPath: Boolean
         get() = analysis?.ownsAnyPath == true
+
+    /**
+     * The roots with a path below them that is not `Shared` somewhere in this body's function or in the function of a
+     * body that runs this one.
+     */
+    val ownedRootsOfRunningBodies: Set<FirBasedSymbol<*>>
+        get() = generateSequence(this) { it.parent }.flatMapTo(mutableSetOf()) { it.analysis?.ownedRoots.orEmpty() }
 
     /** Whether [path] is rooted at a borrowed parameter whose argument the caller owns, which the body owns too. */
     private fun ownedView(path: Path): Boolean =
