@@ -3,3 +3,7 @@
 /constructor_preconditions.kt: warning: Unsupported construct: `postconditions` on a constructor [KOTLIN_CONSTRUCT]
 
 /constructor_preconditions.kt: warning: Unsupported construct: `postconditions` on a constructor [KOTLIN_CONSTRUCT]
+
+/constructor_preconditions.kt: warning: Unsupported construct: specification block in an `init` block of a class without a primary constructor [KOTLIN_CONSTRUCT]
+
+/constructor_preconditions.kt: warning: Unsupported construct: specification block in an `init` block of a class without a primary constructor [KOTLIN_CONSTRUCT]

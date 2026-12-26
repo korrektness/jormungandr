@@ -89,10 +89,18 @@ internal fun ProgramConversionContext.specificationAnalysis(specification: UserS
 /**
  * Parameter-only entry requirements of a constructor: the leading `preconditions` block of a secondary constructor's body, or
  * of the first `init` block of the class for its primary constructor. In the latter, a read of a property that the primary
- * constructor declares stands for the parameter. A `postconditions` or `throwsOnlyIf` block after it is unsupported.
+ * constructor declares stands for the parameter. A `postconditions` or `throwsOnlyIf` block after it is unsupported, and so is
+ * a specification block that leads the first `init` block of a class without a primary constructor.
  */
+@OptIn(DirectDeclarationsAccess::class)
 fun FirConstructor.constructorSpecification(session: FirSession): UserSpecification? {
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(session) ?: return null
+    if (owner.declarationSymbols.none { it is FirConstructorSymbol && it.isPrimary }) {
+        val stray = leadingSpecificationBlocks(owner.firstInitializer()?.body?.statements.orEmpty())
+        (stray.pre ?: stray.post ?: stray.throwsOnlyIf)?.let { block ->
+            throw UnsupportedFeatureException(block.source, "specification block in an `init` block of a class without a primary constructor")
+        }
+    }
     val initializer = if (isPrimary) owner.firstInitializer() ?: return null else null
     val blocks = leadingSpecificationBlocks((initializer?.body ?: body)?.statements.orEmpty())
     blocks.post?.let { block -> throw UnsupportedFeatureException(block.source, "`postconditions` on a constructor") }
