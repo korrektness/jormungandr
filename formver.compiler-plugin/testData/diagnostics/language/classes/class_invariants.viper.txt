@@ -510,6 +510,10 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), NestedObservation())
   requires acc(NestedObservation_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(NestedObservation_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(value(this), intToRef(0)))))
 {
   value(this)
 }
@@ -531,6 +535,10 @@ function nested(this: Ref): Ref
   requires isSubtype(typeOf(this), NestedObservation())
   requires acc(NestedObservation_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(NestedObservation_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(value(this), intToRef(0)))))
 {
   observed(this)
 }
@@ -539,6 +547,10 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), NestedObservation())
   requires acc(NestedObservation_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(NestedObservation_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(value(this), intToRef(0)))))
 {
   value(this)
 }
@@ -736,6 +748,891 @@ method createSwapped() returns (v_ret_0: Ref)
   } else {
     anon := boolToRef(false)}
   assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/class_invariants.kt: info: Generated Viper text for Floor:
+field low: Ref
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_0_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_0_0))))
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Floor())
+  ensures isSubtype(typeOf(v_ret_0), Floor()) && acc(v_ret_0.low, write) &&
+    isSubtype(typeOf(v_ret_0.low), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.low) in
+        leInts(intToRef(0), anon_0_0))))
+  ensures intFromRef(v_ret_0.low) == 0
+{
+  v_ret_0 := new(low)
+  inhale typeOf(v_ret_0) == Floor()
+  v_ret_0.low := intToRef(0)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_0_0 ==
+        (this.low) in
+        leInts(intToRef(0), anon_0_0))))
+  fold acc(Floor_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Floor_unique(v_ret_0), write)
+}
+
+/class_invariants.kt: info: Generated Viper text for Counted:
+field count: Ref
+
+field low: Ref
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Counted())
+  ensures isSubtype(typeOf(v_ret_0), Counted()) &&
+    acc(v_ret_0.count, write) &&
+    isSubtype(typeOf(v_ret_0.count), intType()) &&
+    (isSubtype(typeOf(v_ret_0), Floor()) && acc(v_ret_0.low, write) &&
+    isSubtype(typeOf(v_ret_0.low), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_1_0 ==
+        (this.low) in
+        leInts(intToRef(0), anon_1_0))))) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0))))
+  ensures intFromRef(v_ret_0.low) == 0
+  ensures intFromRef(v_ret_0.count) == 0
+{
+  v_ret_0 := new(low, count)
+  inhale typeOf(v_ret_0) == Counted()
+  v_ret_0.low := intToRef(0)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_1_0 ==
+        (this.low) in
+        leInts(intToRef(0), anon_1_0))))
+  fold acc(Floor_unique(v_ret_0), write)
+  v_ret_0.count := intToRef(0)
+  assert (let this ==
+      (v_ret_0) in
+      (unfolding acc(Floor_unique(this), write) in
+        boolFromRef((let anon_0_0 ==
+          (this.count) in
+          leInts(intToRef(0), anon_0_0)))))
+  fold acc(Counted_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counted_unique(v_ret_0), write)
+  unfold acc(Floor_unique(v_ret_0), write)
+}
+
+/class_invariants.kt: info: Generated Viper text for size:
+field count: Ref
+
+field low: Ref
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+/class_invariants.kt: info: Generated Viper text for lowest:
+field count: Ref
+
+field low: Ref
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+/class_invariants.kt: info: Generated Viper text for knowsLaw:
+field count: Ref
+
+field low: Ref
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Counted_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+predicate BooleanArray_unique(this: Ref) {
+  isSubtype(typeOf(this), BooleanArray())
+}
+
+predicate Cloneable_footprint(this: Ref)
+
+predicate Cloneable_unique(this: Ref) {
+  acc(Cloneable_footprint(this), write) &&
+  isSubtype(typeOf(this), Cloneable())
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+predicate Serializable_footprint(this: Ref)
+
+predicate Serializable_unique(this: Ref) {
+  acc(Serializable_footprint(this), write) &&
+  isSubtype(typeOf(this), Serializable())
+}
+
+method knowsLaw(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  anon_4 := Counted_g_size(this)
+  assert intFromRef(anon_4) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/class_invariants.kt: info: Generated Viper text for knowsNoMore:
+field count: Ref
+
+field low: Ref
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Counted_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+predicate BooleanArray_unique(this: Ref) {
+  isSubtype(typeOf(this), BooleanArray())
+}
+
+predicate Cloneable_footprint(this: Ref)
+
+predicate Cloneable_unique(this: Ref) {
+  acc(Cloneable_footprint(this), write) &&
+  isSubtype(typeOf(this), Cloneable())
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+predicate Serializable_footprint(this: Ref)
+
+predicate Serializable_unique(this: Ref) {
+  acc(Serializable_footprint(this), write) &&
+  isSubtype(typeOf(this), Serializable())
+}
+
+method knowsNoMore(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  anon_4 := Counted_g_size(this)
+  assert intFromRef(anon_4) >= 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/class_invariants.kt: info: Generated Viper text for knowsSuperclassLaw:
+field count: Ref
+
+field low: Ref
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Counted_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+predicate BooleanArray_unique(this: Ref) {
+  isSubtype(typeOf(this), BooleanArray())
+}
+
+predicate Cloneable_footprint(this: Ref)
+
+predicate Cloneable_unique(this: Ref) {
+  acc(Cloneable_footprint(this), write) &&
+  isSubtype(typeOf(this), Cloneable())
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+predicate Serializable_footprint(this: Ref)
+
+predicate Serializable_unique(this: Ref) {
+  acc(Serializable_footprint(this), write) &&
+  isSubtype(typeOf(this), Serializable())
+}
+
+method knowsSuperclassLaw(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  anon_4 := lowest(this)
+  assert intFromRef(anon_4) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/class_invariants.kt: info: Generated Viper text for sizeOrZero:
+field count: Ref
+
+field low: Ref
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+function sizeOrZero(c: Ref): Ref
+  requires isSubtype(typeOf(c), nullable(Counted()))
+  requires c != nullValue() ==> acc(Counted_unique(c), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures c == nullValue() ==> result == intToRef(0)
+  ensures c != nullValue() ==>
+    (unfolding acc(Counted_unique(c), write) in
+      (let this ==
+        (c) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(c), write) in
+        (let this ==
+          (c) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (c == nullValue() ? intToRef(0) : size(c))
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+/class_invariants.kt: info: Generated Viper text for knowsLawOfNullable:
+field count: Ref
+
+field low: Ref
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Counted_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in this.count)
+}
+
+function lowest(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counted())
+  requires acc(Counted_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(Counted_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(this), write) in
+        (let this ==
+          (this) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (unfolding acc(Counted_unique(this), write) in
+    (unfolding acc(Floor_unique(this), write) in this.low))
+}
+
+function sizeOrZero(c: Ref): Ref
+  requires isSubtype(typeOf(c), nullable(Counted()))
+  requires c != nullValue() ==> acc(Counted_unique(c), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures c == nullValue() ==> result == intToRef(0)
+  ensures c != nullValue() ==>
+    (unfolding acc(Counted_unique(c), write) in
+      (let this ==
+        (c) in
+        (unfolding acc(Floor_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.count) in
+            leInts(intToRef(0), anon_0_0))))) &&
+      (unfolding acc(Floor_unique(c), write) in
+        (let this ==
+          (c) in
+          true &&
+          boolFromRef((let anon_1_0 ==
+            (this.low) in
+            leInts(intToRef(0), anon_1_0))))))
+{
+  (c == nullValue() ? intToRef(0) : Counted_g_size(c))
+}
+
+predicate BooleanArray_unique(this: Ref) {
+  isSubtype(typeOf(this), BooleanArray())
+}
+
+predicate Cloneable_footprint(this: Ref)
+
+predicate Cloneable_unique(this: Ref) {
+  acc(Cloneable_footprint(this), write) &&
+  isSubtype(typeOf(this), Cloneable())
+}
+
+predicate Counted_unique(this: Ref) {
+  isSubtype(typeOf(this), Counted()) && acc(this.count, write) &&
+  isSubtype(typeOf(this.count), intType()) &&
+  acc(Floor_unique(this), write) &&
+  (let this ==
+    (this) in
+    (unfolding acc(Floor_unique(this), write) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.count) in
+        leInts(intToRef(0), anon_0_0)))))
+}
+
+predicate Floor_unique(this: Ref) {
+  isSubtype(typeOf(this), Floor()) && acc(this.low, write) &&
+  isSubtype(typeOf(this.low), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.low) in
+      leInts(intToRef(0), anon_1_0))))
+}
+
+predicate Serializable_footprint(this: Ref)
+
+predicate Serializable_unique(this: Ref) {
+  acc(Serializable_footprint(this), write) &&
+  isSubtype(typeOf(this), Serializable())
+}
+
+method knowsLawOfNullable(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), nullable(Counted()))
+  requires c != nullValue() ==> acc(Counted_unique(c), write)
+  ensures c != nullValue() ==> acc(Counted_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_7: Ref
+  anon_7 := sizeOrZero(c)
+  assert intFromRef(anon_7) >= 0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

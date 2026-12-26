@@ -1181,7 +1181,9 @@ bindings substituted. They check arbitrary legal representation states; a failur
 ### Class laws
 
 A class may declare `@Law @Pure` Boolean members with the signature and expression rules of interface laws.
-Its unique predicate conjoins these representation invariants with its field permissions. Observer calls in class
+Its unique predicate conjoins these representation invariants with its field permissions. A function that owns an
+object knows the object's laws, and those of its superclasses, where it reads a field of the object and where it calls a
+`@Pure` function that has a body and takes the object as `@Unique`. Observer calls in class
 laws use the declaring class's implementation, including inherited bodies, expanded recursively to field reads.
 Field reads and `@Pure` non-member calls retain their ordinary encoding. An observer without a visible body or a
 recursive expansion is rejected with `INVALID_LAW` and a reason.

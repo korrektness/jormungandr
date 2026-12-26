@@ -32,6 +32,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.bf_n)
 }
@@ -104,6 +108,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -143,6 +151,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -217,6 +229,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -271,6 +287,15 @@ function LawDerived_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), LawDerived())
   requires acc(LawDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(LawDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(c_LawBase_unique(this), write) in
+          true && boolFromRef(geInts(this.bf_m, intToRef(0))))) &&
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.bf_n, intToRef(0))))))
 {
   (unfolding acc(LawDerived_unique(this), write) in this.bf_m)
 }
@@ -293,6 +318,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.bf_n)
 }
@@ -493,6 +522,15 @@ function LawDerived_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), LawDerived())
   requires acc(LawDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(LawDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(c_LawBase_unique(this), write) in
+          true && boolFromRef(geInts(this.m, intToRef(0))))) &&
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.n, intToRef(0))))))
 {
   (unfolding acc(LawDerived_unique(this), write) in this.m)
 }
@@ -515,6 +553,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -552,6 +594,15 @@ function LawDerived_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), LawDerived())
   requires acc(LawDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(LawDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(c_LawBase_unique(this), write) in
+          true && boolFromRef(geInts(this.m, intToRef(0))))) &&
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.n, intToRef(0))))))
 {
   (unfolding acc(LawDerived_unique(this), write) in this.m)
 }
@@ -574,6 +625,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -640,6 +695,15 @@ function LawDerived_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), LawDerived())
   requires acc(LawDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(LawDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(c_LawBase_unique(this), write) in
+          true && boolFromRef(geInts(this.m, intToRef(0))))) &&
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.n, intToRef(0))))))
 {
   (unfolding acc(LawDerived_unique(this), write) in this.m)
 }
@@ -662,6 +726,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -721,6 +789,15 @@ function LawDerived_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), LawDerived())
   requires acc(LawDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(LawDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(c_LawBase_unique(this), write) in
+          true && boolFromRef(geInts(this.m, intToRef(0))))) &&
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.n, intToRef(0))))))
 {
   (unfolding acc(LawDerived_unique(this), write) in this.m)
 }
@@ -743,6 +820,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -839,6 +920,11 @@ function NegativeDispatch_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), NegativeDispatch())
   requires acc(NegativeDispatch_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(NegativeDispatch_unique(this), write) in
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.bf_n, intToRef(0))))))
 {
   intToRef(-1)
 }
@@ -861,6 +947,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.bf_n)
 }
@@ -1025,6 +1115,11 @@ function NegativeDispatch_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), NegativeDispatch())
   requires acc(NegativeDispatch_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(NegativeDispatch_unique(this), write) in
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.n, intToRef(0))))))
 {
   intToRef(-1)
 }
@@ -1047,6 +1142,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.n)
 }
@@ -1654,6 +1753,10 @@ function c_StableLawBase_f_read_args_c_StableLawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_StableLawBase())
   requires acc(c_StableLawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_StableLawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_StableLawBase_unique(this), write) in this.bf_n)
 }
@@ -1726,6 +1829,10 @@ function c_StableLawBase_f_read_args_c_StableLawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_StableLawBase())
   requires acc(c_StableLawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_StableLawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_StableLawBase_unique(this), write) in this.n)
 }
@@ -1757,6 +1864,11 @@ function StableOverride_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), StableOverride())
   requires acc(StableOverride_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(StableOverride_unique(this), write) in
+      (unfolding acc(c_StableLawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.bf_n, intToRef(0))))))
 {
   intToRef(-1)
 }
@@ -1773,6 +1885,10 @@ function c_StableLawBase_f_read_args_c_StableLawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_StableLawBase())
   requires acc(c_StableLawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_StableLawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_StableLawBase_unique(this), write) in this.bf_n)
 }
@@ -1847,6 +1963,11 @@ function StableOverride_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), StableOverride())
   requires acc(StableOverride_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(StableOverride_unique(this), write) in
+      (unfolding acc(c_StableLawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.n, intToRef(0))))))
 {
   intToRef(-1)
 }
@@ -1863,6 +1984,10 @@ function c_StableLawBase_f_read_args_c_StableLawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_StableLawBase())
   requires acc(c_StableLawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_StableLawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(c_StableLawBase_unique(this), write) in this.n)
 }
@@ -1899,6 +2024,11 @@ function StableOverride_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), StableOverride())
   requires acc(StableOverride_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(StableOverride_unique(this), write) in
+      (unfolding acc(c_StableLawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.bf_n, intToRef(0))))))
 {
   intToRef(-1)
 }
@@ -1915,6 +2045,10 @@ function c_StableLawBase_f_read_args_c_StableLawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_StableLawBase())
   requires acc(c_StableLawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_StableLawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_StableLawBase_unique(this), write) in this.bf_n)
 }
@@ -2145,6 +2279,15 @@ function LawDerived_f_read(this: Ref): Ref
   requires isSubtype(typeOf(this), LawDerived())
   requires acc(LawDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(LawDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(c_LawBase_unique(this), write) in
+          true && boolFromRef(geInts(this.bf_m, intToRef(0))))) &&
+      (unfolding acc(c_LawBase_unique(this), write) in
+        (let this ==
+          (this) in
+          true && boolFromRef(geInts(this.bf_n, intToRef(0))))))
 {
   (unfolding acc(LawDerived_unique(this), write) in this.bf_m)
 }
@@ -2167,6 +2310,10 @@ function c_LawBase_f_read_args_c_LawBase_ret_Int(this: Ref): Ref
   requires isSubtype(typeOf(this), c_LawBase())
   requires acc(c_LawBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(c_LawBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(c_LawBase_unique(this), write) in this.bf_n)
 }

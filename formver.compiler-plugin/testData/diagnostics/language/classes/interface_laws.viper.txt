@@ -536,6 +536,10 @@ function InvariantSizedLaw_f_size(this: Ref): Ref
   requires isSubtype(typeOf(this), InvariantSizedLaw())
   requires acc(InvariantSizedLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(InvariantSizedLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_count, intToRef(0)))))
 {
   (unfolding acc(InvariantSizedLaw_unique(this), write) in this.bf_count)
 }
@@ -609,6 +613,10 @@ function InvariantSizedLaw_f_size(this: Ref): Ref
   requires isSubtype(typeOf(this), InvariantSizedLaw())
   requires acc(InvariantSizedLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(InvariantSizedLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.count, intToRef(0)))))
 {
   (unfolding acc(InvariantSizedLaw_unique(this), write) in this.count)
 }
@@ -641,6 +649,10 @@ function InvariantSizedLaw_f_size(this: Ref): Ref
   requires isSubtype(typeOf(this), InvariantSizedLaw())
   requires acc(InvariantSizedLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(InvariantSizedLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.count, intToRef(0)))))
 {
   (unfolding acc(InvariantSizedLaw_unique(this), write) in this.count)
 }
@@ -721,6 +733,10 @@ function InvariantSizedLaw_f_size(this: Ref): Ref
   requires isSubtype(typeOf(this), InvariantSizedLaw())
   requires acc(InvariantSizedLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(InvariantSizedLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_count, intToRef(0)))))
 {
   (unfolding acc(InvariantSizedLaw_unique(this), write) in this.bf_count)
 }

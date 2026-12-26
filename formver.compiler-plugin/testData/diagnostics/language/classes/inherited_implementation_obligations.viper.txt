@@ -1156,6 +1156,15 @@ function ConcreteTally_f_count(this: Ref): Ref
   requires isSubtype(typeOf(this), ConcreteTally())
   requires acc(ConcreteTally_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ConcreteTally_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(AbstractMiddle_unique(this), write) in
+          (unfolding acc(AbstractTally_unique(this), write) in
+            true &&
+            boolFromRef((let anon_0_0 ==
+              (this.bf_n) in
+              geInts(anon_0_0, intToRef(0))))))))
 {
   (unfolding acc(ConcreteTally_unique(this), write) in this.bf_n)
 }
@@ -1283,6 +1292,15 @@ function ConcreteTally_f_count(this: Ref): Ref
   requires isSubtype(typeOf(this), ConcreteTally())
   requires acc(ConcreteTally_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ConcreteTally_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(AbstractMiddle_unique(this), write) in
+          (unfolding acc(AbstractTally_unique(this), write) in
+            true &&
+            boolFromRef((let anon_0_0 ==
+              (this.n) in
+              geInts(anon_0_0, intToRef(0))))))))
 {
   (unfolding acc(ConcreteTally_unique(this), write) in this.n)
 }
@@ -1356,6 +1374,15 @@ function ConcreteTally_f_count(this: Ref): Ref
   requires isSubtype(typeOf(this), ConcreteTally())
   requires acc(ConcreteTally_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ConcreteTally_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(AbstractMiddle_unique(this), write) in
+          (unfolding acc(AbstractTally_unique(this), write) in
+            true &&
+            boolFromRef((let anon_1_0 ==
+              (this.n) in
+              geInts(anon_1_0, intToRef(0))))))))
 {
   (unfolding acc(ConcreteTally_unique(this), write) in this.n)
 }

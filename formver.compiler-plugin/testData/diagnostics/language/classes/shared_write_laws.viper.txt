@@ -251,6 +251,10 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), ChildLaw())
   requires acc(ChildLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ChildLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.value, intToRef(0)))))
 {
   (unfolding acc(ChildLaw_unique(this), write) in this.value)
 }
@@ -270,6 +274,10 @@ function indirect(this: Ref): Ref
   requires isSubtype(typeOf(this), ChildLaw())
   requires acc(ChildLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ChildLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.value, intToRef(0)))))
 {
   observed(this)
 }
@@ -278,6 +286,10 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), ChildLaw())
   requires acc(ChildLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ChildLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.value, intToRef(0)))))
 {
   (unfolding acc(ChildLaw_unique(this), write) in this.value)
 }
@@ -602,6 +614,15 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), UnprotectedDerived())
   requires acc(UnprotectedDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(UnprotectedDerived_unique(this), write) in
+      (let this ==
+        (this) in
+        (unfolding acc(UnprotectedBase_unique(this), write) in
+          true &&
+          boolFromRef((let anon_0_0 ==
+            (this.value) in
+            gtInts(anon_0_0, intToRef(0)))) &&
+          boolFromRef(gtInts(this.value, intToRef(0))))))
 {
   (unfolding acc(UnprotectedDerived_unique(this), write) in
     (unfolding acc(UnprotectedBase_unique(this), write) in this.value))
@@ -701,6 +722,10 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), ImplicitBase())
   requires acc(ImplicitBase_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(ImplicitBase_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.value, intToRef(0)))))
 {
   (unfolding acc(ImplicitBase_unique(this), write) in this.value)
 }
@@ -1567,6 +1592,10 @@ function observation(this: Ref): Ref
   requires isSubtype(typeOf(this), PropertyLaw())
   requires acc(PropertyLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(PropertyLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.bf_value, intToRef(0)))))
 {
   (unfolding acc(PropertyLaw_unique(this), write) in this.bf_value)
 }
@@ -1619,6 +1648,10 @@ function observation(this: Ref): Ref
   requires isSubtype(typeOf(this), PropertyLaw())
   requires acc(PropertyLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(PropertyLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.value, intToRef(0)))))
 {
   (unfolding acc(PropertyLaw_unique(this), write) in this.value)
 }
@@ -1642,6 +1675,10 @@ function observation(this: Ref): Ref
   requires isSubtype(typeOf(this), PropertyLaw())
   requires acc(PropertyLaw_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(PropertyLaw_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(gtInts(this.value, intToRef(0)))))
 {
   (unfolding acc(PropertyLaw_unique(this), write) in this.value)
 }

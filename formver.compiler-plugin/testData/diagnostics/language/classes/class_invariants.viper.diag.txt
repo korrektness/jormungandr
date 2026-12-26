@@ -1,3 +1,5 @@
 /class_invariants.kt: error: Could not establish class law 'Positive.invariant' for `this`.
 
 /class_invariants.kt: error: Could not establish class law 'Positive.invariant' for `this`.
+
+/class_invariants.kt: error: Could not establish the assertion.

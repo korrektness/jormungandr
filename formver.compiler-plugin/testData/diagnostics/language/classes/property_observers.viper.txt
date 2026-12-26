@@ -161,6 +161,10 @@ function MutableSize_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), MutableSize())
   requires acc(MutableSize_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(MutableSize_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.bf_n, intToRef(0)))))
 {
   (unfolding acc(MutableSize_unique(this), write) in this.bf_n)
 }
@@ -225,6 +229,10 @@ function MutableSize_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), MutableSize())
   requires acc(MutableSize_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(MutableSize_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(MutableSize_unique(this), write) in this.n)
 }
@@ -242,6 +250,10 @@ function MutableSize_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), MutableSize())
   requires acc(MutableSize_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(MutableSize_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(MutableSize_unique(this), write) in this.n)
 }
@@ -417,6 +429,10 @@ function MutableSize_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), MutableSize())
   requires acc(MutableSize_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(MutableSize_unique(this), write) in
+      (let this ==
+        (this) in
+        true && boolFromRef(geInts(this.n, intToRef(0)))))
 {
   (unfolding acc(MutableSize_unique(this), write) in this.n)
 }
@@ -550,6 +566,13 @@ function WrongGrow_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), WrongGrow())
   requires acc(WrongGrow_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(WrongGrow_unique(this), write) in
+      (let this ==
+        (this) in
+        true &&
+        boolFromRef((let anon_0_0 ==
+          (this.bf_n) in
+          geInts(anon_0_0, intToRef(0))))))
 {
   (unfolding acc(WrongGrow_unique(this), write) in this.bf_n)
 }
@@ -619,6 +642,13 @@ function WrongGrow_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), WrongGrow())
   requires acc(WrongGrow_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(WrongGrow_unique(this), write) in
+      (let this ==
+        (this) in
+        true &&
+        boolFromRef((let anon_0_0 ==
+          (this.n) in
+          geInts(anon_0_0, intToRef(0))))))
 {
   (unfolding acc(WrongGrow_unique(this), write) in this.n)
 }
@@ -636,6 +666,13 @@ function WrongGrow_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), WrongGrow())
   requires acc(WrongGrow_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
+  ensures (unfolding acc(WrongGrow_unique(this), write) in
+      (let this ==
+        (this) in
+        true &&
+        boolFromRef((let anon_0_0 ==
+          (this.n) in
+          geInts(anon_0_0, intToRef(0))))))
 {
   (unfolding acc(WrongGrow_unique(this), write) in this.n)
 }

@@ -1314,6 +1314,13 @@ function borrowedChildValue(child: Ref): Ref
       intFromRef(child.value) >= 0)
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= 0
+  ensures (unfolding acc(LawfulConstructionChild_unique(child), write) in
+      (let this ==
+        (child) in
+        true &&
+        boolFromRef((let anon_0_0 ==
+          (this.value) in
+          geInts(anon_0_0, intToRef(0))))))
 {
   (unfolding acc(LawfulConstructionChild_unique(child), write) in
     child.value)
@@ -1341,6 +1348,13 @@ function borrowedChildValue(par_child: Ref): Ref
       intFromRef(par_child.value) >= 0)
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= 0
+  ensures (unfolding acc(LawfulConstructionChild_unique(par_child), write) in
+      (let this ==
+        (par_child) in
+        true &&
+        boolFromRef((let anon_2_0 ==
+          (this.value) in
+          geInts(anon_2_0, intToRef(0))))))
 {
   (unfolding acc(LawfulConstructionChild_unique(par_child), write) in
     par_child.value)

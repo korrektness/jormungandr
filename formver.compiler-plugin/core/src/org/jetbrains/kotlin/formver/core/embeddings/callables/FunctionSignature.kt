@@ -246,7 +246,11 @@ fun NonInlineFunctionSignature.throwsConditionFunction(ctx: TypeResolver): UserF
     )
 }
 
-/** [extraPostconditions] are added to the postconditions of the signature. */
+/**
+ * [extraPostconditions] are added to the postconditions of the signature. A function with a [body] also ensures the class laws of
+ * each argument whose unique predicate it requires, which the body proves by unfolding the predicate. A caller that holds the
+ * predicate folded knows the laws from the application.
+ */
 fun CompleteFunctionSignature.toViperFunction(
     ctx: TypeResolver,
     body: Exp?,
@@ -258,22 +262,41 @@ fun CompleteFunctionSignature.toViperFunction(
     val view = (dispatchReceiver?.type?.pretype as? ClassTypeEmbedding)?.takeIf(ctx::isInterface)
     val observerReceiver = view?.let { it to dispatchReceiver!!.toLocalVarUse() }
     val pictures = ctx.pictures.variablesOf(this)
+    val requires = ctx.sharedStateAccess(this) + ctx.pictures.rootConditions(this) + ctx.pictures.lawConditions(this, ctx.sharedColumns::holdsForAll) + preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
+        if (pre is Exp.PredicateAccess && pre.predicateName == view?.uniquePredicateName)
+            pre.copy(predicateName = view!!.footprintPredicateName)
+        else pre
+    }
+    val heldLaws = if (body == null) emptyList() else requires.mapNotNull { heldClassLaws(it, ctx) }
     return UserFunction(
         name,
         formalArgs.map { it.toLocalVarDecl() } + pictures.values.map { Declaration.LocalVarDecl(it.name, it.type) },
         // TODO: Be explicit about the return types of functions instead of boxing them into a Ref
         Type.Ref,
-        ctx.sharedStateAccess(this) + ctx.pictures.rootConditions(this) + ctx.pictures.lawConditions(this, ctx.sharedColumns::holdsForAll) + preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
-            if (pre is Exp.PredicateAccess && pre.predicateName == view?.uniquePredicateName)
-                pre.copy(predicateName = view!!.footprintPredicateName)
-            else pre
-        },
-        postconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures) + extraPostconditions,
+        requires,
+        postconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures) + extraPostconditions + heldLaws,
         body,
         declarationSource.asPosition
     )
 }
 
+private fun CompleteFunctionSignature.heldClassLaws(precondition: Exp, ctx: TypeResolver): Exp? = when (precondition) {
+    is Exp.Implies -> heldClassLaws(precondition.right, ctx)?.let { precondition.copy(right = it) }
+    is Exp.PredicateAccess -> formalArgs.firstNotNullOfOrNull { formal ->
+        val cls = formal.type.pretype as? ClassTypeEmbedding
+        val holdsFormal = (precondition.formalArgs.singleOrNull() as? Exp.LocalVar)?.name == formal.name
+        if (cls == null || !holdsFormal || precondition.predicateName != cls.uniquePredicateName) null
+        else ctx.lawsUnder(precondition, cls, formal.toLocalVarUse())
+    }
+    else -> null
+}
+
+private fun TypeResolver.lawsUnder(held: Exp.PredicateAccess, cls: ClassTypeEmbedding, subject: Exp): Exp? {
+    val own = classLawAssertion(cls, subject).takeIf { classLawAssertions(cls, subject).isNotEmpty() }
+    val inherited = superClass(cls)?.let { lawsUnder(held.copy(predicateName = it.uniquePredicateName), it, subject) }
+    val laws = listOfNotNull(own, inherited).reduceOrNull<Exp, Exp> { all, law -> Exp.And(all, law) } ?: return null
+    return Exp.Unfolding(held, laws)
+}
 
 data class InlineNamedFunction(
     val signature: NamedFunctionSignature,

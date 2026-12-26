@@ -78,3 +78,36 @@ fun <!VIPER_TEXT!>createSwapped<!>() {
     val good: @Unique Swapped = Swapped(1, 2)
     verify(good.first == 2 && good.second == 1)
 }
+
+open <!VIPER_TEXT!>class Floor<!> {
+    protected var low: Int = 0
+    @Law @Pure @Unique fun floorLaw(): Boolean = 0 <= low
+}
+
+<!VIPER_TEXT!>class Counted<!> : Floor() {
+    private var count: Int = 0
+    @Law @Pure @Unique fun countLaw(): Boolean = 0 <= count
+    @Pure @get:Unique val size: Int <!VIPER_TEXT!>get<!>() = count
+    @Pure @get:Unique val lowest: Int <!VIPER_TEXT!>get<!>() = low
+
+    @Unique @Borrowed
+    fun <!VIPER_TEXT!>knowsLaw<!>() {
+        verify(size >= 0)
+    }
+
+    @Unique @Borrowed
+    fun <!VIPER_TEXT!>knowsNoMore<!>() {
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>size >= 1<!>)
+    }
+
+    @Unique @Borrowed
+    fun <!VIPER_TEXT!>knowsSuperclassLaw<!>() {
+        verify(lowest >= 0)
+    }
+}
+
+@Pure fun <!VIPER_TEXT!>sizeOrZero<!>(c: @Unique @Borrowed Counted?): Int = if (c == null) 0 else c.size
+
+fun <!VIPER_TEXT!>knowsLawOfNullable<!>(c: @Unique @Borrowed Counted?) {
+    verify(sizeOrZero(c) >= 0)
+}
