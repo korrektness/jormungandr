@@ -1,3 +1,28 @@
+/anonymous_construction.kt: info: Generated Viper text for Checked:
+function sum(this: Ref): Ref
+  requires isSubtype(typeOf(this), Checked())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(first: Ref, second: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(second), intType())
+  requires intFromRef(first) == 1
+  requires intFromRef(second) == 2
+  ensures isSubtype(typeOf(v_ret_0), Checked())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Checked())
+  anon := boundedplusIntInt(first, second)
+  inhale intFromRef(sum(v_ret_0)) == intFromRef(anon)
+  label lbl_ret_2
+  fold acc(Checked_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Checked_unique(v_ret_0), write)
+}
+
 /anonymous_construction.kt: info: Generated Viper text for makeChecked:
 function sum(this: Ref): Ref
   requires isSubtype(typeOf(this), Checked())
@@ -276,6 +301,18 @@ method member(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/anonymous_construction.kt: info: Generated Viper text for Reader:
+method con(seed: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(seed), intType())
+  ensures isSubtype(typeOf(v_ret_0), Reader())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Reader())
+  fold acc(Reader_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Reader_unique(v_ret_0), write)
+}
+
 /anonymous_construction.kt: info: Generated Viper text for read:
 method read(this: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), Reader())
@@ -519,6 +556,38 @@ method useUnsupportedOwned() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/anonymous_construction.kt: info: Generated Viper text for OwnedReader:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_data(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnedReader())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con(par_data: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_data), IntArray())
+  requires acc(IntArray_unique(par_data), write)
+  ensures isSubtype(typeOf(v_ret_0), OwnedReader())
+  ensures isSubtype(typeOf(v_ret_0), OwnedReader()) &&
+    acc(IntArray_unique(g_data(v_ret_0)), write)
+  ensures g_data(v_ret_0) == par_data
+  ensures g_data(v_ret_0) == par_data
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), OwnedReader())
+  anon := par_data
+  inhale g_data(v_ret_0) == anon
+  fold acc(OwnedReader_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnedReader_unique(v_ret_0), write)
+}
+
 /anonymous_construction.kt: info: Generated Viper text for read:
 field contents: Seq[Int]
 
@@ -745,6 +814,52 @@ method get(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/anonymous_construction.kt: info: Generated Viper text for AbstractResult:
+method AbstractResult_c_PositiveResult_f_get_inherited_contract_c_PositiveResult_f_get(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), AbstractResult())
+  requires typeOf(this) == AbstractResult()
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > 0
+
+
+method AbstractResult_c_ZeroResult_f_get_inherited_body_c_PositiveResult_f_get(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), AbstractResult())
+  requires typeOf(this) == AbstractResult()
+  ensures isSubtype(typeOf(v_ret_3), intType())
+  ensures intFromRef(v_ret_3) > 0
+{
+  v_ret_3 := intToRef(0)
+  goto lbl_ret_3
+  label lbl_ret_3
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractResult())
+  ensures isSubtype(typeOf(v_ret_0), AbstractResult()) &&
+    isSubtype(typeOf(v_ret_0), c_ZeroResult())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractResult())
+  fold acc(c_ZeroResult_unique(v_ret_0), write)
+  fold acc(AbstractResult_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractResult_unique(v_ret_0), write)
+  unfold acc(c_ZeroResult_unique(v_ret_0), write)
+}
+
+method refines_AbstractResult_c_PositiveResult_f_get_inherited_contract_c_PositiveResult_f_get(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), AbstractResult())
+  requires typeOf(this) == AbstractResult()
+  requires isSubtype(typeOf(this), AbstractResult())
+{
+  ret_4 := AbstractResult_c_ZeroResult_f_get_inherited_body_c_PositiveResult_f_get(this)
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > 0
+}
+
 /anonymous_construction.kt: info: Generated Viper text for NamedResult:
 method NamedResult_c_PositiveResult_f_get_inherited_contract_c_PositiveResult_f_get(this: Ref)
   returns (ret_5: Ref)
@@ -795,6 +910,26 @@ method refines_NamedResult_c_PositiveResult_f_get_inherited_contract_c_PositiveR
 }
 
 /anonymous_construction.kt: info: Generated Viper text for AbstractFunctionBase:
+function action(this: Ref): Ref
+  requires isSubtype(typeOf(this), AbstractFunctionBase())
+  ensures isSubtype(typeOf(result), functionType(0))
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractFunctionBase())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractFunctionBase())
+  inhale isSubtype(typeOf(anon_1), functionType(0))
+  anon_0 := anon_1
+  inhale action(v_ret_0) == anon_0
+  fold acc(AbstractFunctionBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractFunctionBase_unique(v_ret_0), write)
+}
+
 AbstractFunctionBase.lambda0.invoke:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -826,6 +961,28 @@ method useAbstractFunctionInitializer() returns (v_ret_0: Ref)
   v_ret_0 := abstractFunctionInitializer()
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/anonymous_construction.kt: info: Generated Viper text for CallbackFreeBase:
+function initialized(this: Ref): Ref
+  requires isSubtype(typeOf(this), CallbackFreeBase())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), CallbackFreeBase())
+  ensures intFromRef(initialized(v_ret_0)) ==
+    boundedInt(intFromRef(value) + 1)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), CallbackFreeBase())
+  anon := boundedplusIntInt(value, intToRef(1))
+  inhale intFromRef(initialized(v_ret_0)) == intFromRef(anon)
+  fold acc(CallbackFreeBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(CallbackFreeBase_unique(v_ret_0), write)
 }
 
 /anonymous_construction.kt: info: Generated Viper text for callbackFreeInitializer:

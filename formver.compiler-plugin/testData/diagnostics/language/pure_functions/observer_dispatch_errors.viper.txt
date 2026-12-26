@@ -1875,6 +1875,43 @@ method propertyBinding(s: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/observer_dispatch_errors.kt: info: Generated Viper text for AbstractSize:
+function PropertyMeter_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), PropertyMeter())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_AbstractSize_c_AbstractSize_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_AbstractSize())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_AbstractSize_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_AbstractSize())
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate PropertyMeter_unique(this: Ref) {
+  acc(footprint(this), write) && isSubtype(typeOf(this), PropertyMeter())
+}
+
+predicate c_AbstractSize_unique(this: Ref) {
+  isSubtype(typeOf(this), c_AbstractSize())
+}
+
+predicate footprint(this: Ref)
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), c_AbstractSize())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), c_AbstractSize())
+  fold acc(c_AbstractSize_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(c_AbstractSize_unique(v_ret_0), write)
+}
+
 /observer_dispatch_errors.kt: info: Generated Viper text for ConcreteSize:
 function ConcreteSize_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), ConcreteSize())

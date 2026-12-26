@@ -1,3 +1,14 @@
+/override_spec_of.kt: info: Generated Viper text for Counter:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Counter())
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
 /override_spec_of.kt: info: Generated Viper text for step:
 method step(this: Ref, n: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), Counter())

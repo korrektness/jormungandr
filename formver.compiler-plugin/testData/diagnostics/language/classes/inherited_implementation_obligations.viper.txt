@@ -1026,6 +1026,117 @@ predicate c_BoundBase_unique(this: Ref) {
 
 predicate footprint(this: Ref)
 
+/inherited_implementation_obligations.kt: info: Generated Viper text for AbstractTally:
+function AbstractTally_c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(AbstractTally_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function NonnegativeTally_c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(NonnegativeTally_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(c_RuntimeTally_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate AbstractTally_unique(this: Ref) {
+  isSubtype(typeOf(this), AbstractTally())
+}
+
+predicate NonnegativeTally_footprint(this: Ref)
+
+predicate NonnegativeTally_unique(this: Ref) {
+  acc(NonnegativeTally_footprint(this), write) &&
+  isSubtype(typeOf(this), NonnegativeTally()) &&
+  boolFromRef(geInts(NonnegativeTally_c_RuntimeTally_f_count(this), intToRef(0)))
+}
+
+predicate c_RuntimeTally_footprint(this: Ref)
+
+predicate c_RuntimeTally_unique(this: Ref) {
+  acc(c_RuntimeTally_footprint(this), write) &&
+  isSubtype(typeOf(this), c_RuntimeTally())
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractTally())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractTally())
+  fold acc(AbstractTally_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractTally_unique(v_ret_0), write)
+}
+
+/inherited_implementation_obligations.kt: info: Generated Viper text for AbstractMiddle:
+function AbstractMiddle_c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(AbstractMiddle_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function AbstractTally_c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(AbstractTally_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function NonnegativeTally_c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(NonnegativeTally_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(c_RuntimeTally_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate AbstractMiddle_unique(this: Ref) {
+  isSubtype(typeOf(this), AbstractMiddle()) &&
+  acc(AbstractTally_unique(this), write)
+}
+
+predicate AbstractTally_unique(this: Ref) {
+  isSubtype(typeOf(this), AbstractTally())
+}
+
+predicate NonnegativeTally_footprint(this: Ref)
+
+predicate NonnegativeTally_unique(this: Ref) {
+  acc(NonnegativeTally_footprint(this), write) &&
+  isSubtype(typeOf(this), NonnegativeTally()) &&
+  boolFromRef(geInts(NonnegativeTally_c_RuntimeTally_f_count(this), intToRef(0)))
+}
+
+predicate c_RuntimeTally_footprint(this: Ref)
+
+predicate c_RuntimeTally_unique(this: Ref) {
+  acc(c_RuntimeTally_footprint(this), write) &&
+  isSubtype(typeOf(this), c_RuntimeTally())
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractMiddle())
+  ensures isSubtype(typeOf(v_ret_0), AbstractMiddle()) &&
+    isSubtype(typeOf(v_ret_0), AbstractTally())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractMiddle())
+  fold acc(AbstractTally_unique(v_ret_0), write)
+  fold acc(AbstractMiddle_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractMiddle_unique(v_ret_0), write)
+  unfold acc(AbstractTally_unique(v_ret_0), write)
+}
+
 /inherited_implementation_obligations.kt: info: Generated Viper text for ConcreteTally:
 field bf_n: Ref
 
@@ -1762,6 +1873,136 @@ method refines_ContractLeaf_c_ContractBase_f_add_inherited_contract_c_ContractBa
     (unfolding acc(ContractLeaf_unique(this), write) in
       (unfolding acc(c_ContractBase_unique(this), write) in
         intFromRef(ret_6) == intFromRef(this.n)))
+}
+
+/inherited_implementation_obligations.kt: info: Generated Viper text for AbstractCounting:
+field n: Ref
+
+function c_CountingBase_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_CountingBase())
+  requires acc(c_CountingBase_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(c_CountingBase_unique(this), write) in this.n)
+}
+
+function c_RuntimeTally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_RuntimeTally())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate AbstractCounting_unique(this: Ref) {
+  isSubtype(typeOf(this), AbstractCounting()) &&
+  acc(c_CountingBase_unique(this), write)
+}
+
+predicate c_CountingBase_unique(this: Ref) {
+  isSubtype(typeOf(this), c_CountingBase()) && acc(this.n, write) &&
+  isSubtype(typeOf(this.n), intType())
+}
+
+predicate c_RuntimeTally_unique(this: Ref) {
+  acc(footprint(this), write) && isSubtype(typeOf(this), c_RuntimeTally())
+}
+
+predicate footprint(this: Ref)
+
+method AbstractCounting_c_CountingBase_f_inc_inherited_body_c_RuntimeTally_f_inc(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), AbstractCounting())
+  requires acc(AbstractCounting_unique(this), write)
+  requires (unfolding acc(AbstractCounting_unique(this), wildcard) in
+      intFromRef(c_CountingBase_f_count(this)) < 2147483647)
+  requires typeOf(this) == AbstractCounting()
+  ensures acc(AbstractCounting_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_3), unitType())
+  ensures (unfolding acc(AbstractCounting_unique(this), wildcard) in
+      intFromRef(c_CountingBase_f_count(this))) ==
+    (let anon_builtin ==
+      (plusInts(old((unfolding acc(AbstractCounting_unique(this), wildcard) in
+        c_CountingBase_f_count(this))), intToRef(1))) in
+      intFromRef(old((unfolding acc(AbstractCounting_unique(this), wildcard) in
+        c_CountingBase_f_count(this)))) +
+      intFromRef(intToRef(1)))
+{
+  var anon_3: Ref
+  unfold acc(AbstractCounting_unique(this), write)
+  unfold acc(c_CountingBase_unique(this), write)
+  anon_3 := this.n
+  fold acc(c_CountingBase_unique(this), write)
+  fold acc(AbstractCounting_unique(this), write)
+  if (intFromRef(anon_3) < 2147483647) {
+    var anon_1: Ref
+    unfold acc(AbstractCounting_unique(this), write)
+    unfold acc(c_CountingBase_unique(this), write)
+    anon_1 := this.n
+    this.n := boundedplusIntInt(anon_1, intToRef(1))
+    fold acc(c_CountingBase_unique(this), write)
+    fold acc(AbstractCounting_unique(this), write)
+  }
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+}
+
+method AbstractCounting_c_RuntimeTally_f_inc_inherited_contract_c_RuntimeTally_f_inc(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), AbstractCounting())
+  requires acc(AbstractCounting_unique(this), write)
+  requires (unfolding acc(AbstractCounting_unique(this), wildcard) in
+      intFromRef(c_CountingBase_f_count(this)) < 2147483647)
+  requires typeOf(this) == AbstractCounting()
+  ensures acc(AbstractCounting_unique(this), write)
+  ensures isSubtype(typeOf(ret_4), unitType())
+  ensures (unfolding acc(AbstractCounting_unique(this), wildcard) in
+      intFromRef(c_CountingBase_f_count(this))) ==
+    (let anon_builtin ==
+      (plusInts(old((unfolding acc(AbstractCounting_unique(this), wildcard) in
+        c_CountingBase_f_count(this))), intToRef(1))) in
+      intFromRef(old((unfolding acc(AbstractCounting_unique(this), wildcard) in
+        c_CountingBase_f_count(this)))) +
+      intFromRef(intToRef(1)))
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractCounting())
+  ensures isSubtype(typeOf(v_ret_0), AbstractCounting()) &&
+    (isSubtype(typeOf(v_ret_0), c_CountingBase()) && acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType()))
+  ensures intFromRef(v_ret_0.n) == 0
+{
+  var anon_0: Ref
+  v_ret_0 := new(n)
+  inhale isSubtype(typeOf(v_ret_0), AbstractCounting())
+  anon_0 := intToRef(0)
+  v_ret_0.n := anon_0
+  fold acc(c_CountingBase_unique(v_ret_0), write)
+  fold acc(AbstractCounting_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractCounting_unique(v_ret_0), write)
+  unfold acc(c_CountingBase_unique(v_ret_0), write)
+}
+
+method refines_AbstractCounting_c_RuntimeTally_f_inc_inherited_contract_c_RuntimeTally_f_inc(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), AbstractCounting())
+  requires acc(AbstractCounting_unique(this), write)
+  requires (unfolding acc(AbstractCounting_unique(this), wildcard) in
+      intFromRef(c_CountingBase_f_count(this)) < 2147483647)
+  requires typeOf(this) == AbstractCounting()
+  requires isSubtype(typeOf(this), AbstractCounting())
+{
+  ret_4 := AbstractCounting_c_CountingBase_f_inc_inherited_body_c_RuntimeTally_f_inc(this)
+  assert acc(AbstractCounting_unique(this), write)
+  assert isSubtype(typeOf(ret_4), unitType())
+  assert (unfolding acc(AbstractCounting_unique(this), wildcard) in
+      intFromRef(c_CountingBase_f_count(this))) ==
+    (let anon_builtin ==
+      (plusInts(old((unfolding acc(AbstractCounting_unique(this), wildcard) in
+        c_CountingBase_f_count(this))), intToRef(1))) in
+      intFromRef(old((unfolding acc(AbstractCounting_unique(this), wildcard) in
+        c_CountingBase_f_count(this)))) +
+      intFromRef(intToRef(1)))
 }
 
 /inherited_implementation_obligations.kt: info: Generated Viper text for ConcreteCounting:

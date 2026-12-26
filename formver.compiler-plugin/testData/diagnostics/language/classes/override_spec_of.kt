@@ -2,7 +2,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-abstract class Counter {
+abstract <!VIPER_TEXT!>class Counter<!> {
     @SpecOf("step")
     fun stepSpec(n: Int) {
         preconditions { n >= 0 && n < 2147483647 }

@@ -181,3 +181,11 @@ fun <!VIPER_TEXT!>initializedClient<!>(start: Int) {
     val loop: @Unique LoopInitialization = LoopInitialization()
     verify(loop.value == 3)
 }
+
+abstract <!VIPER_TEXT!>class UnextendedInitialization<!>(start: Int) {
+    val value: Int
+    init {
+        value = start
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>value > 0<!>)
+    }
+}

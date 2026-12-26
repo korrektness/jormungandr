@@ -87,7 +87,7 @@ open <!VIPER_TEXT!>class OpenSize<!> : PropertyMeter {
 fun <!VIPER_TEXT!>propertyBinding<!>(s: @Unique @Borrowed OpenSize) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>s.size == 3<!>)
 }
-abstract class AbstractSize : PropertyMeter {
+abstract <!VIPER_TEXT!>class AbstractSize<!> : PropertyMeter {
     @Pure abstract override val size: Int
 }
 <!VIPER_TEXT!>class ConcreteSize<!> : AbstractSize() {

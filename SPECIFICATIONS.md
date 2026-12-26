@@ -931,11 +931,12 @@ An override without a specification of its own has the specification of the decl
 is verified against it. When several declarations it overrides have one, it has none and must write its own.
 
 The check runs when the override is converted. An implementation left unverified by the plugin's selection or by
-`@NeverVerify` is trusted. Each concrete class inheriting a contract-bearing implementation has a separate
+`@NeverVerify` is trusted. Each class inheriting a contract-bearing implementation has a separate
 obligation that verifies its body and contract refinements under that class's observer bindings, including an
 implementation inherited from a superclass when the class adds an interface. This obligation checks the inherited
-body even when its declaration has `@NeverVerify`. Abstract intermediate classes carry no implementation harness;
-their concrete subclasses carry the obligations.
+body even when its declaration has `@NeverVerify`. An abstract class carries this obligation for the implementations
+that it inherits or forwards, and each of its subclasses carries it again. The constructors, property initializers and
+`init` blocks of an abstract class are verified for the class itself, whether or not a subclass runs them.
 
 An implementation without Kotlin source is checked too, from what is known about it. A member that a class inherits from a
 library class has the contract of its external model. A member that Kotlin generates for a data or value class, such as
@@ -950,7 +951,7 @@ data class Point(val x: Int) : PositiveHash          // OVERRIDE_NOT_REFINING: w
 ```
 
 A member that a class forwards with `by` overrides that member of every other supertype. It is checked in each
-concrete class that has it, against every contract that it inherits, from the contract that the interface after `by` gives the
+class that has it, against every contract that it inherits, from the contract that the interface after `by` gives the
 member:
 
 ```kotlin

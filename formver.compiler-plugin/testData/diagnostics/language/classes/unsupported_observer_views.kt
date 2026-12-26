@@ -34,7 +34,7 @@ interface Level {
     @Pure @Unique fun <!VIPER_TEXT!>level<!>(): Int
     @Law @Pure @Unique fun nonnegative(): Boolean = level() >= 0
 }
-abstract class AbstractLevel : Level {
+abstract <!VIPER_TEXT!>class AbstractLevel<!> : Level {
     @Pure @Unique abstract override fun <!VIPER_TEXT!>level<!>(): Int
 }
 <!VIPER_TEXT!>class ConcreteLevel<!>(var l: Int) : AbstractLevel() {

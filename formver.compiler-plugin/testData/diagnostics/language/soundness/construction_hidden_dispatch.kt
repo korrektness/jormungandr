@@ -17,7 +17,7 @@ abstract <!VERIFICATION_SKIPPED!>class DefaultBase<!>(val input: Int) {
     }
 }
 
-abstract class InheritedDefault {
+abstract <!VIPER_TEXT!>class InheritedDefault<!> {
     abstract fun <!VIPER_TEXT!>helper<!>(value: Int = read()): Int
     abstract fun <!VIPER_TEXT!>read<!>(): Int
 }
@@ -34,7 +34,7 @@ abstract <!VERIFICATION_SKIPPED!>class NestedDefault<!> {
     abstract fun <!VIPER_TEXT!>read<!>(): Int
 }
 
-abstract class FixedDefault {
+abstract <!VIPER_TEXT!>class FixedDefault<!> {
     init { helper() }
     fun <!VIPER_TEXT!>helper<!>(value: Int = fixed()): Int = value
     fun <!VIPER_TEXT!>fixed<!>(): Int = 1

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
@@ -357,7 +358,7 @@ internal class Construction(
      */
     fun build(
         owner: FirClassSymbol<*>, constructor: FirConstructorSymbol,
-        exact: Boolean = anonymousSuperCall != null || owner !is FirRegularClassSymbol || !owner.isSealed,
+        exact: Boolean = anonymousSuperCall != null || owner !is FirRegularClassSymbol || !owner.isSealed && !owner.isAbstract,
     ): List<ExpEmbedding> {
         constructed = owner
         capturesOf(owner)

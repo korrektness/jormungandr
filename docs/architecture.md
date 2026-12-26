@@ -9,7 +9,7 @@ Paths without a module are relative to
 ## From Kotlin to a proof
 
 The plugin runs inside the Kotlin compiler as a set of checkers over FIR, the compiler's resolved syntax tree. Each
-function, property accessor and concrete class becomes a Viper program of its own. That program contains the bodies it
+function, property accessor and class becomes a Viper program of its own. That program contains the bodies it
 proves and only the headers of everything they call.
 
 1. **Registration.** `FormalVerificationPluginComponentRegistrar.kt` in `cli` reads the options into a

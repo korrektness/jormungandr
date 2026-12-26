@@ -38,8 +38,8 @@ open <!VIPER_TEXT!>class BoundBase<!>(var n: Int, var other: Int) : RuntimeTally
 interface NonnegativeTally : RuntimeTally {
     @Law @Pure @Unique fun nonnegative(): Boolean = count() >= 0
 }
-abstract class AbstractTally : NonnegativeTally
-abstract class AbstractMiddle : AbstractTally()
+abstract <!VIPER_TEXT!>class AbstractTally<!> : NonnegativeTally
+abstract <!VIPER_TEXT!>class AbstractMiddle<!> : AbstractTally()
 <!VIPER_TEXT!>class ConcreteTally<!>(var n: Int) : AbstractMiddle() {
     init { require(n >= 0) }
     @Law @Pure @Unique fun representation(): Boolean = n >= 0
@@ -67,7 +67,7 @@ open <!VIPER_TEXT!>class ContractBase<!>(var n: Int) {
 }
 <!VIPER_TEXT!>class ContractLeaf<!> : ContractBase(0)
 
-abstract class AbstractCounting : CountingBase(0), RuntimeTally
+abstract <!VIPER_TEXT!>class AbstractCounting<!> : CountingBase(0), RuntimeTally
 <!VIPER_TEXT!>class ConcreteCounting<!> : AbstractCounting()
 open <!VIPER_TEXT!>class OpenCounting<!> : CountingBase(0), RuntimeTally
 

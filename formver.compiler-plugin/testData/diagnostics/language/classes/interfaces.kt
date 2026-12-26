@@ -53,11 +53,11 @@ interface AnyInterfaceWithoutImplementation5 {
 interface InheritingInterfaceWithoutImplementation6 :
     AnyInterfaceWithoutImplementation5, InterfaceWithoutImplementation2
 
-abstract class AbstractWithFinalImplementation3 {
+abstract <!VIPER_TEXT!>class AbstractWithFinalImplementation3<!> {
     val field: Int = 0
 }
 
-abstract class AbstractWithOpenImplementation4 {
+abstract <!VIPER_TEXT!>class AbstractWithOpenImplementation4<!> {
     open val field: Int = 0
 }
 
@@ -146,7 +146,7 @@ interface A {
 
 interface B : A
 
-abstract class C : A {
+abstract <!VIPER_TEXT!>class C<!> : A {
     override val field = 0
 }
 
@@ -158,11 +158,11 @@ interface E {
     val field: Any
 }
 
-abstract class F {
+abstract <!VIPER_TEXT!>class F<!> {
     open var field: Int = 0
 }
 
-abstract class H {
+abstract <!VIPER_TEXT!>class H<!> {
     var field: Int = 0
         <!VIPER_TEXT!>set<!>(value) {
             <!UNUSED_EXPRESSION!>Unit<!>

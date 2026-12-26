@@ -430,6 +430,46 @@ predicate Level_unique(this: Ref) {
 
 predicate footprint(this: Ref)
 
+/unsupported_observer_views.kt: info: Generated Viper text for AbstractLevel:
+function Level_f_level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Level())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_AbstractLevel_c_AbstractLevel_f_level_args_c_AbstractLevel_ret_Int(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_AbstractLevel())
+  requires acc(c_AbstractLevel_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_AbstractLevel_f_level_args_c_AbstractLevel_ret_Int(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_AbstractLevel())
+  requires acc(c_AbstractLevel_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate Level_unique(this: Ref) {
+  acc(footprint(this), write) && isSubtype(typeOf(this), Level()) &&
+  boolFromRef(geInts(Level_f_level(this), intToRef(0)))
+}
+
+predicate c_AbstractLevel_unique(this: Ref) {
+  isSubtype(typeOf(this), c_AbstractLevel())
+}
+
+predicate footprint(this: Ref)
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), c_AbstractLevel())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), c_AbstractLevel())
+  fold acc(c_AbstractLevel_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(c_AbstractLevel_unique(v_ret_0), write)
+}
+
 /unsupported_observer_views.kt: info: Generated Viper text for level:
 function Level_f_level(this: Ref): Ref
   requires isSubtype(typeOf(this), Level())

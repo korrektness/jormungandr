@@ -16,6 +16,8 @@
 
 /delegated_members.kt: error: OVERRIDE_NOT_REFINING
 
+/delegated_members.kt: error: OVERRIDE_NOT_REFINING
+
 /delegated_members.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
 
 /delegated_members.kt: error: THROWS_CONDITION_NOT_ESTABLISHED

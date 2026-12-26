@@ -11,7 +11,7 @@ fun <!VIPER_TEXT!>grow<!>(bag: @Unique @Borrowed Bag) {
     verify(bag.size > 0)
 }
 
-abstract class Pile : AbstractMutableList<Int>()
+abstract <!VIPER_TEXT!>class Pile<!> : AbstractMutableList<Int>()
 
 fun <!VIPER_TEXT!>growPile<!>(pile: @Unique @Borrowed Pile) {
     pile.add(1)

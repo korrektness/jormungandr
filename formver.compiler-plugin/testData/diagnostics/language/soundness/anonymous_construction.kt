@@ -3,7 +3,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-abstract class Checked {
+abstract <!VIPER_TEXT!>class Checked<!> {
     val sum: Int
 
     constructor(first: Int, second: Int) {
@@ -43,7 +43,7 @@ fun <!VERIFICATION_SKIPPED!>anonymousMember<!>(): Any = <!UNSUPPORTED_FEATURE!>o
     fun <!VIPER_TEXT!>member<!>(): Int = 0
 }
 
-abstract class Reader(seed: Int) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
+abstract <!VIPER_TEXT!>class Reader<!>(seed: Int) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
 
 fun <!VIPER_TEXT!>anonymousCapture<!>(n: Int): Reader {
     val next = n + 1
@@ -100,7 +100,7 @@ private fun <!VERIFICATION_SKIPPED!>unsupportedOwned<!>() = <!UNSUPPORTED_FEATUR
 
 fun <!VIPER_TEXT!>useUnsupportedOwned<!>(): OwnedBase = unsupportedOwned()
 
-abstract class OwnedReader(val data: @Unique IntArray) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
+abstract <!VIPER_TEXT!>class OwnedReader<!>(val data: @Unique IntArray) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
 
 fun <!VERIFICATION_SKIPPED!>sharedSuperArgument<!>(shared: IntArray): OwnedReader = <!UNSUPPORTED_FEATURE!>object : OwnedReader(<!UNIQUENESS_MISMATCH!>shared<!>)<!> {
     override fun <!VIPER_TEXT!>read<!>(): Int = 0
@@ -137,7 +137,7 @@ interface PositiveResult {
 }
 
 open <!VIPER_TEXT!>class ZeroResult<!> { open fun <!VIPER_TEXT!>get<!>(): Int = 0 }
-abstract class AbstractResult : ZeroResult(), PositiveResult
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>abstract <!VIPER_TEXT!>class AbstractResult<!> : ZeroResult(), PositiveResult<!>
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class NamedResult<!> : AbstractResult()<!>
 val topLevelResult: PositiveResult = <!UNSUPPORTED_FEATURE!>object<!> : ZeroResult(), PositiveResult {}
 
@@ -155,7 +155,7 @@ private fun <!VERIFICATION_SKIPPED!>abstractFunctionInitializer<!>() = <!UNSUPPO
 
 fun <!VIPER_TEXT!>useAbstractFunctionInitializer<!>(): AbstractFunctionBase = abstractFunctionInitializer()
 
-abstract class CallbackFreeBase(value: Int) {
+abstract <!VIPER_TEXT!>class CallbackFreeBase<!>(value: Int) {
     val initialized = value + 1
 }
 

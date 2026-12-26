@@ -8,4 +8,6 @@
 
 /sealed_abstract_val.kt: warning: UNSUPPORTED_FEATURE
 
+/sealed_abstract_val.kt: warning: UNSUPPORTED_FEATURE
+
 /sealed_abstract_val.kt: warning: VERIFICATION_SKIPPED

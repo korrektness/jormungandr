@@ -31,6 +31,71 @@ method con(par_size: Ref, par_tag: Ref) returns (v_ret_0: Ref)
   unfold acc(Source_unique(v_ret_0), write)
 }
 
+/anonymous_secondary_super.kt: info: Generated Viper text for Sized:
+function Source_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Source_g_tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), nullable(intType()))
+
+
+function c_Sized_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Sized())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_Sized_g_tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Sized())
+  ensures isSubtype(typeOf(result), nullable(intType()))
+
+
+method c_Sized_con_c_Sized(par_size: Ref, par_tag: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires isSubtype(typeOf(par_tag), nullable(intType()))
+  ensures isSubtype(typeOf(v_ret_0), c_Sized())
+  ensures intFromRef(c_Sized_g_size(v_ret_0)) == intFromRef(par_size)
+  ensures c_Sized_g_tag(v_ret_0) == par_tag
+  ensures intFromRef(c_Sized_g_size(v_ret_0)) == intFromRef(par_size)
+  ensures c_Sized_g_tag(v_ret_0) == par_tag
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), c_Sized())
+  anon_0 := par_size
+  inhale intFromRef(c_Sized_g_size(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := par_tag
+  inhale c_Sized_g_tag(v_ret_0) == anon_1
+  fold acc(c_Sized_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(c_Sized_unique(v_ret_0), write)
+}
+
+method con_c_Sized_args_Source(source: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(source), Source())
+  ensures isSubtype(typeOf(v_ret_2), c_Sized())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), c_Sized())
+  anon_2 := Source_g_size(source)
+  anon_3 := Source_g_tag(source)
+  anon_4 := anon_2
+  inhale intFromRef(c_Sized_g_size(v_ret_2)) == intFromRef(anon_4)
+  anon_5 := anon_3
+  inhale c_Sized_g_tag(v_ret_2) == anon_5
+  fold acc(c_Sized_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(c_Sized_unique(v_ret_2), write)
+}
+
 /anonymous_secondary_super.kt: info: Generated Viper text for read:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Sized())
@@ -209,6 +274,139 @@ method read(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := intToRef(1)
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/anonymous_secondary_super.kt: info: Generated Viper text for Chained:
+field steps: Ref
+
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Chained())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_c_Chained_args_Int(par_first: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_first), intType())
+  ensures isSubtype(typeOf(v_ret_0), c_Chained())
+  ensures isSubtype(typeOf(v_ret_0), c_Chained()) &&
+    acc(v_ret_0.steps, write) &&
+    isSubtype(typeOf(v_ret_0.steps), intType())
+  ensures intFromRef(g_first(v_ret_0)) == intFromRef(par_first)
+  ensures intFromRef(g_first(v_ret_0)) == intFromRef(par_first)
+{
+  var anon_0: Ref
+  v_ret_0 := new(steps)
+  inhale isSubtype(typeOf(v_ret_0), c_Chained())
+  anon_0 := par_first
+  inhale intFromRef(g_first(v_ret_0)) == intFromRef(anon_0)
+  v_ret_0.steps := intToRef(1)
+  fold acc(c_Chained_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(c_Chained_unique(v_ret_0), write)
+}
+
+method con_c_Chained_args_Int_Int(a: Ref, b: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_2), c_Chained())
+  ensures isSubtype(typeOf(v_ret_2), c_Chained()) &&
+    acc(v_ret_2.steps, write) &&
+    isSubtype(typeOf(v_ret_2.steps), intType())
+  ensures intFromRef(g_first(v_ret_2)) ==
+    (let anon_builtin ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))))
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_5: Ref
+  var anon_7: Ref
+  v_ret_2 := new(steps)
+  inhale isSubtype(typeOf(v_ret_2), c_Chained())
+  anon_1 := boundeddivIntInt(a, b)
+  anon_2 := anon_1
+  inhale intFromRef(g_first(v_ret_2)) == intFromRef(anon_2)
+  v_ret_2.steps := intToRef(1)
+  fold acc(c_Chained_unique(v_ret_2), write)
+  unfold acc(c_Chained_unique(v_ret_2), write)
+  anon_7 := v_ret_2.steps
+  assert intFromRef(anon_7) == 1
+  v_ret_2.steps := intToRef(2)
+  label lbl_ret_5
+  label lbl_ret_2
+  fold acc(c_Chained_unique(v_ret_2), write)
+  unfold acc(c_Chained_unique(v_ret_2), write)
+}
+
+method con_c_Chained_args_Int_Int_Int(a: Ref, b: Ref, c: Ref)
+  returns (v_ret_6: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires isSubtype(typeOf(c), intType())
+  ensures isSubtype(typeOf(v_ret_6), c_Chained())
+  ensures isSubtype(typeOf(v_ret_6), c_Chained()) &&
+    acc(v_ret_6.steps, write) &&
+    isSubtype(typeOf(v_ret_6.steps), intType())
+  ensures intFromRef(g_first(v_ret_6)) ==
+    (let anon_builtin ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))))
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var v_ret_11: Ref
+  var anon_8: Ref
+  var v_ret_10: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  v_ret_6 := new(steps)
+  inhale isSubtype(typeOf(v_ret_6), c_Chained())
+  anon_3 := a
+  anon_4 := b
+  anon_5 := boundeddivIntInt(anon_3, anon_4)
+  anon_6 := anon_5
+  inhale intFromRef(g_first(v_ret_6)) == intFromRef(anon_6)
+  v_ret_6.steps := intToRef(1)
+  fold acc(c_Chained_unique(v_ret_6), write)
+  unfold acc(c_Chained_unique(v_ret_6), write)
+  anon_8 := v_ret_6.steps
+  assert intFromRef(anon_8) == 1
+  v_ret_6.steps := intToRef(2)
+  label lbl_ret_11
+  anon_9 := v_ret_6.steps
+  assert intFromRef(anon_9) == 2
+  anon_10 := v_ret_6.steps
+  assert intFromRef(anon_10) == 1
+  label lbl_ret_10
+  label lbl_ret_6
+  fold acc(c_Chained_unique(v_ret_6), write)
+  unfold acc(c_Chained_unique(v_ret_6), write)
 }
 
 /anonymous_secondary_super.kt: info: Generated Viper text for read:
@@ -428,6 +626,57 @@ method read(this: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/anonymous_secondary_super.kt: info: Generated Viper text for Guarded:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Guarded())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method con_Guarded(input: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(input), intType())
+  requires intFromRef(input) < 100
+  ensures isSubtype(typeOf(v_ret_0), Guarded())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Guarded())
+  if (intFromRef(input) < 0) {
+    var anon_1: Ref
+    anon_1 := con_IllegalArgumentException()
+    inhale typeOf(anon_1) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalArgumentException_unique(anon_1), write)
+    inhale false
+  }
+  anon_0 := input
+  inhale intFromRef(value(v_ret_0)) == intFromRef(anon_0)
+  label lbl_ret_2
+  fold acc(Guarded_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Guarded_unique(v_ret_0), write)
+}
+
+method con_IllegalArgumentException() returns (ret_6: Ref)
+  ensures isSubtype(typeOf(ret_6), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_6), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_6), RuntimeException()) &&
+    (isSubtype(typeOf(ret_6), Exception()) &&
+    isSubtype(typeOf(ret_6), Throwable())))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
 
 /anonymous_secondary_super.kt: info: Generated Viper text for read:
 function value(this: Ref): Ref

@@ -186,6 +186,17 @@ method refines_ForwardsPositive_c_Positive_f_f_inherited_contract_c_Positive_f_f
   assert intFromRef(ret_3) > 0
 }
 
+/delegated_members.kt: info: Generated Viper text for PositiveBase:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), PositiveBase())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), PositiveBase())
+  fold acc(PositiveBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PositiveBase_unique(v_ret_0), write)
+}
+
 /delegated_members.kt: info: Generated Viper text for f:
 method f(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), PositiveBase())
@@ -238,6 +249,45 @@ method refines_ReplacesSuperclassMember_c_PositiveBase_f_f_inherited_contract_c_
   ret_4 := Plain_f_f(delegate)
   assert isSubtype(typeOf(ret_4), intType())
   assert intFromRef(ret_4) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for AbstractForwarder:
+method AbstractForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), AbstractForwarder())
+  requires typeOf(this) == AbstractForwarder()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method Plain_f_f(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Plain())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Plain())
+  ensures isSubtype(typeOf(v_ret_0), AbstractForwarder())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractForwarder())
+  anon := p
+  fold acc(AbstractForwarder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractForwarder_unique(v_ret_0), write)
+}
+
+method refines_AbstractForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), AbstractForwarder())
+  requires typeOf(this) == AbstractForwarder()
+  requires isSubtype(typeOf(delegate), Plain())
+{
+  ret_3 := Plain_f_f(delegate)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
 }
 
 /delegated_members.kt: info: Generated Viper text for InheritsForwarder:

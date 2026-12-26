@@ -18,7 +18,7 @@ open <!VIPER_TEXT!>class ObservationBase<!>(var n: Int) : ClassObservation {
     @Pure @get:Unique final override val size: Int <!VIPER_TEXT!>get<!>() = n
 }
 
-abstract class ObservationMiddle(n: Int) : ObservationBase(n)
+abstract <!VIPER_TEXT!>class ObservationMiddle<!>(n: Int) : ObservationBase(n)
 <!VIPER_TEXT!>class ObservationLeaf<!>(n: Int, var extra: Int) : ObservationMiddle(n) {
     @Pure @Unique fun <!VIPER_TEXT!>throughThis<!>(): Int {
         preconditions { -1073741824 <= n && n <= 1073741823 }
@@ -115,7 +115,7 @@ fun <!VIPER_TEXT!>freshClassBorrow<!>() {
 
 fun <!VIPER_TEXT!>freshClassView<!>(): @Unique ObservationBase = ObservationLeaf(1, 0)
 
-abstract class AbstractObservation : ClassObservation
+abstract <!VIPER_TEXT!>class AbstractObservation<!> : ClassObservation
 
 <!VIPER_TEXT!>class DirectObservation<!>(var n: Int) : AbstractObservation() {
     @Pure @Unique override fun <!VIPER_TEXT!>value<!>(): Int = n

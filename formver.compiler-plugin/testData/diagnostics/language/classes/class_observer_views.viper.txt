@@ -437,6 +437,103 @@ predicate ObservationBase_unique(this: Ref) {
 
 predicate footprint(this: Ref)
 
+/class_observer_views.kt: info: Generated Viper text for ObservationMiddle:
+field bf_n: Ref
+
+function ClassObservation_f_scaled(this: Ref, factor: Ref): Ref
+  requires isSubtype(typeOf(this), ClassObservation())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(factor), intType())
+  requires -715827882 <= intFromRef(ClassObservation_f_value(this)) &&
+    intFromRef(ClassObservation_f_value(this)) <= 715827882 &&
+    0 <= intFromRef(factor) &&
+    intFromRef(factor) <= 3
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ClassObservation_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClassObservation())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ClassObservation_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClassObservation())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
+  requires isSubtype(typeOf(this), ObservationBase())
+  requires acc(ObservationBase_unique(this), write)
+  requires isSubtype(typeOf(factor), intType())
+  requires -715827882 <= intFromRef(ObservationBase_f_value(this)) &&
+    intFromRef(ObservationBase_f_value(this)) <= 715827882 &&
+    0 <= intFromRef(factor) &&
+    intFromRef(factor) <= 3
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(ObservationBase_unique(this), write) in
+    (let anon_3_0 ==
+      (this.bf_n) in
+      boundedtimesIntInt(anon_3_0, factor)))
+}
+
+function ObservationBase_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), ObservationBase())
+  requires acc(ObservationBase_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(ObservationBase_unique(this), write) in this.bf_n)
+}
+
+function ObservationBase_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ObservationBase())
+  requires acc(ObservationBase_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(ObservationBase_unique(this), write) in this.bf_n)
+}
+
+predicate ClassObservation_unique(this: Ref) {
+  acc(footprint(this), write) &&
+  isSubtype(typeOf(this), ClassObservation())
+}
+
+predicate ObservationBase_unique(this: Ref) {
+  isSubtype(typeOf(this), ObservationBase()) && acc(this.bf_n, write) &&
+  isSubtype(typeOf(this.bf_n), intType())
+}
+
+predicate ObservationMiddle_unique(this: Ref) {
+  isSubtype(typeOf(this), ObservationMiddle()) &&
+  acc(ObservationBase_unique(this), write)
+}
+
+predicate footprint(this: Ref)
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), ObservationMiddle())
+  ensures isSubtype(typeOf(v_ret_0), ObservationMiddle()) &&
+    (isSubtype(typeOf(v_ret_0), ObservationBase()) &&
+    acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()))
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  var anon_0: Ref
+  v_ret_0 := new(bf_n)
+  inhale isSubtype(typeOf(v_ret_0), ObservationMiddle())
+  anon_0 := par_n
+  v_ret_0.bf_n := anon_0
+  fold acc(ObservationBase_unique(v_ret_0), write)
+  fold acc(ObservationMiddle_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ObservationMiddle_unique(v_ret_0), write)
+  unfold acc(ObservationBase_unique(v_ret_0), write)
+}
+
 /class_observer_views.kt: info: Generated Viper text for ObservationLeaf:
 field bf_extra: Ref
 
@@ -3559,6 +3656,76 @@ method freshClassView() returns (v_ret_0: Ref)
   ObservationLeaf_c_ObservationBase_upcast(v_ret_0)
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/class_observer_views.kt: info: Generated Viper text for AbstractObservation:
+function AbstractObservation_c_ClassObservation_f_scaled(this: Ref, factor: Ref): Ref
+  requires isSubtype(typeOf(this), c_ClassObservation())
+  requires acc(AbstractObservation_unique(this), wildcard)
+  requires isSubtype(typeOf(factor), intType())
+  requires -715827882 <=
+    intFromRef(AbstractObservation_c_ClassObservation_f_value(this)) &&
+    intFromRef(AbstractObservation_c_ClassObservation_f_value(this)) <=
+    715827882 &&
+    0 <= intFromRef(factor) &&
+    intFromRef(factor) <= 3
+  ensures isSubtype(typeOf(result), intType())
+
+
+function AbstractObservation_c_ClassObservation_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ClassObservation())
+  requires acc(AbstractObservation_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function AbstractObservation_c_ClassObservation_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ClassObservation())
+  requires acc(AbstractObservation_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_ClassObservation_f_scaled(this: Ref, factor: Ref): Ref
+  requires isSubtype(typeOf(this), c_ClassObservation())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(factor), intType())
+  requires -715827882 <= intFromRef(c_ClassObservation_f_value(this)) &&
+    intFromRef(c_ClassObservation_f_value(this)) <= 715827882 &&
+    0 <= intFromRef(factor) &&
+    intFromRef(factor) <= 3
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_ClassObservation_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ClassObservation())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_ClassObservation_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ClassObservation())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate AbstractObservation_unique(this: Ref) {
+  isSubtype(typeOf(this), AbstractObservation())
+}
+
+predicate c_ClassObservation_unique(this: Ref) {
+  acc(footprint(this), write) &&
+  isSubtype(typeOf(this), c_ClassObservation())
+}
+
+predicate footprint(this: Ref)
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractObservation())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractObservation())
+  fold acc(AbstractObservation_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractObservation_unique(v_ret_0), write)
 }
 
 /class_observer_views.kt: info: Generated Viper text for DirectObservation:

@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.formver.core.viperProgram
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 
-/** Checks concrete classes' constructors, laws, and inherited member bodies and contracts. */
+/** Checks classes' constructors, laws, and inherited member bodies and contracts. */
 internal class ViperPoweredClassChecker(
     private val session: FirSession,
     private val config: PluginConfiguration,

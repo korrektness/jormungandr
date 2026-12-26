@@ -2,7 +2,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-abstract class Super(
+abstract <!VIPER_TEXT!>class Super<!>(
     var x: Int
 )
 

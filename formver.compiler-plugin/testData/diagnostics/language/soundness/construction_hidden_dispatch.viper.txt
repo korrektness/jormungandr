@@ -73,6 +73,17 @@ method read(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/construction_hidden_dispatch.kt: info: Generated Viper text for InheritedDefault:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritedDefault())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), InheritedDefault())
+  fold acc(InheritedDefault_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritedDefault_unique(v_ret_0), write)
+}
+
 /construction_hidden_dispatch.kt: info: Generated Viper text for helper:
 method helper(this: Ref, value: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), InheritedDefault())
@@ -165,6 +176,31 @@ method read(this: Ref) returns (ret_2: Ref)
 method read(this: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), NestedDefault())
   ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for FixedDefault:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), FixedDefault())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), FixedDefault())
+  fold acc(FixedDefault_unique(v_ret_0), write)
+  anon_0 := fixed(v_ret_0)
+  anon_1 := helper(v_ret_0, anon_0)
+  label lbl_ret_0
+}
+
+method fixed(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method helper(this: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
 
 
 /construction_hidden_dispatch.kt: info: Generated Viper text for helper:

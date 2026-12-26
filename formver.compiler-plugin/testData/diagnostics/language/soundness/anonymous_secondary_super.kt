@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Source<!>(val size: Int, val tag: Int?)
 
-abstract class Sized(protected val size: Int, private val tag: Int?) {
+abstract <!VIPER_TEXT!>class Sized<!>(protected val size: Int, private val tag: Int?) {
     constructor(source: Source) : this(source.size, source.tag)
 
     abstract fun <!VIPER_TEXT!>read<!>(): Int
@@ -22,10 +22,10 @@ fun <!VIPER_TEXT!>readResult<!>(source: Source) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>value == 1<!>)
 }
 
-abstract class Chained(val first: Int) {
+abstract <!VIPER_TEXT!>class Chained<!>(val first: Int) {
     var steps = 1
 
-    constructor(a: Int, b: Int) : this(<!DIVISION_BY_ZERO!>a / b<!>) {
+    constructor(a: Int, b: Int) : this(<!DIVISION_BY_ZERO, DIVISION_BY_ZERO, DIVISION_BY_ZERO!>a / b<!>) {
         verify(steps == 1)
         steps = 2
     }
@@ -51,7 +51,7 @@ fun <!VIPER_TEXT!>throwingArgument<!>(fail: Boolean) {
     }
 }
 
-abstract class Guarded {
+abstract <!VIPER_TEXT!>class Guarded<!> {
     val value: Int
 
     constructor(input: Int) {

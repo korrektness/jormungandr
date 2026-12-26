@@ -128,6 +128,42 @@ method g_field(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/interfaces.kt: info: Generated Viper text for AbstractWithFinalImplementation3:
+function g_field(this: Ref): Ref
+  requires isSubtype(typeOf(this), AbstractWithFinalImplementation3())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AbstractWithFinalImplementation3())
+  ensures intFromRef(g_field(v_ret_0)) == 0
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), AbstractWithFinalImplementation3())
+  anon := intToRef(0)
+  inhale intFromRef(g_field(v_ret_0)) == intFromRef(anon)
+  fold acc(AbstractWithFinalImplementation3_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AbstractWithFinalImplementation3_unique(v_ret_0), write)
+}
+
+/interfaces.kt: info: Generated Viper text for AbstractWithOpenImplementation4:
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), AbstractWithOpenImplementation4())
+{
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), AbstractWithOpenImplementation4())
+  fold acc(AbstractWithOpenImplementation4_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(AbstractWithOpenImplementation4_unique(v_ret_1), write)
+}
+
+method g_field(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
 /interfaces.kt: info: Generated Viper text for take1:
 method g_field(this: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), anyType())
@@ -521,6 +557,22 @@ method g_field(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/interfaces.kt: info: Generated Viper text for C:
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), C())
+{
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), C())
+  fold acc(C_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(C_unique(v_ret_2), write)
+}
+
+method g_field(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
 /interfaces.kt: info: Generated Viper text for D:
 method con() returns (v_ret_2: Ref)
   ensures isSubtype(typeOf(v_ret_2), D())
@@ -567,6 +619,50 @@ method testDiamond() returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/interfaces.kt: info: Generated Viper text for F:
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), F())
+{
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), F())
+  fold acc(F_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(F_unique(v_ret_2), write)
+}
+
+method g_field(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method s_field(this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/interfaces.kt: info: Generated Viper text for H:
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), H())
+{
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), H())
+  fold acc(H_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(H_unique(v_ret_2), write)
+}
+
+method g_field(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method s_field(this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
 
 /interfaces.kt: info: Generated Viper text for field:
 method g_field(this: Ref) returns (ret_0: Ref)

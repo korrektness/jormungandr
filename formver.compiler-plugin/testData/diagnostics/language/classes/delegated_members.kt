@@ -23,7 +23,7 @@ interface Plain { fun <!VIPER_TEXT!>f<!>(): Int }
 <!DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE, VIPER_TEXT!>class ForwardsAboveOne<!>(p: AboveOne) : Positive, AboveOne by p
 <!VIPER_TEXT!>class ForwardsPositive<!>(p: Positive) : Positive by p
 
-abstract class PositiveBase {
+abstract <!VIPER_TEXT!>class PositiveBase<!> {
     open fun <!VIPER_TEXT!>f<!>(): Int {
         postconditions<Int> { r -> r > 0 }
         return 1
@@ -31,7 +31,7 @@ abstract class PositiveBase {
 }
 <!DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE, OVERRIDE_NOT_REFINING, VIPER_TEXT!>class ReplacesSuperclassMember<!>(p: Plain) : PositiveBase(), Plain by p
 
-abstract <!DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE!>class AbstractForwarder<!>(p: Plain) : Positive, Plain by p
+abstract <!DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE, OVERRIDE_NOT_REFINING, VIPER_TEXT!>class AbstractForwarder<!>(p: Plain) : Positive, Plain by p
 <!OVERRIDE_NOT_REFINING, VIPER_TEXT!>class InheritsForwarder<!>(p: Plain) : AbstractForwarder(p)
 fun <!VERIFICATION_SKIPPED!>literalForwarder<!>(p: Plain): Positive = <!UNSUPPORTED_FEATURE!>object : AbstractForwarder(p)<!> {}
 <!OVERRIDE_NOT_REFINING, VIPER_TEXT!>enum class EnumForwarder<!> : Positive, Plain by Negative() { ENTRY }

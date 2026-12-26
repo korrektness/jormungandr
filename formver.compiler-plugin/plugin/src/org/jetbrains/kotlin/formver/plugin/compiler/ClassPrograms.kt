@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -52,7 +51,7 @@ import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 
-/** What a concrete class must prove. */
+/** What a class must prove. */
 data class ClassObligations(
     /** The constructors that the class program verifies for all arguments: those of an enum that no entry in [entries] runs. */
     val constructors: List<FirConstructorSymbol>,
@@ -86,7 +85,7 @@ data class ClassProgram(
 internal fun PluginConfiguration.schedulesInitializerCallbacks(declaration: FirDeclaration): Boolean =
     conversionSelection == TargetsSelection.ALL_TARGETS && !declaration.symbol.neverConvert(declaration.moduleData.session)
 
-/** Converts the Viper program that checks a concrete class. */
+/** Converts the Viper program that checks a class. */
 class ClassPrograms(private val session: FirSession, private val config: PluginConfiguration) {
     /** Whether [declaration], in the file at [path], is not checked at all. */
     fun isSkipped(declaration: FirRegularClass, path: String?): Boolean =
@@ -96,13 +95,13 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
             declaration.origin != FirDeclarationOrigin.Source
 
     /**
-     * What a concrete class must prove, or null when it has nothing to prove, its laws cannot be constructed, or it is
+     * What a class that is not an interface must prove, or null when it has nothing to prove, its laws cannot be constructed, or it is
      * `@NeverVerify` or `@NeverConvert`.
      */
     context(context: CheckerContext)
     @OptIn(DirectDeclarationsAccess::class)
     fun implementationObligations(declaration: FirRegularClass): ClassObligations? {
-        if (declaration.classKind.isInterface || declaration.isAbstract) return null
+        if (declaration.classKind.isInterface) return null
         if (config.conversionSelection in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE)) return null
         val symbol = declaration.symbol
         if (symbol.neverVerify(session)) return null

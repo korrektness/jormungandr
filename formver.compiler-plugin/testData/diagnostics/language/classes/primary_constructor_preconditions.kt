@@ -97,7 +97,7 @@ fun <!VIPER_TEXT!>kept<!>(data: @Unique Array<Any?>) {
     val kept = Kept(data)
 }
 
-abstract class Parent(val capacity: Int) {
+abstract <!VIPER_TEXT!>class Parent<!>(val capacity: Int) {
     init { preconditions { <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>capacity > 0<!> } }
 }
 

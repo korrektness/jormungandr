@@ -50,7 +50,7 @@ fun <!VERIFICATION_SKIPPED!>openSubclassIsNotStable<!>(reopened: Reopened) {
     verify(<!PURITY_VIOLATION!>reopened.value == before<!>)
 }
 
-abstract class Open { @Pure abstract val value: Int }
+abstract class Open { <!UNSUPPORTED_FEATURE!>@Pure abstract val value: Int<!> }
 
 <!UNSUPPORTED_FEATURE!>fun <!VERIFICATION_SKIPPED!>pureAbstractMember<!>(open: Open): Int = open.value<!>
 

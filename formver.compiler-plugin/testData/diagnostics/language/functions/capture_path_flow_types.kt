@@ -28,7 +28,7 @@ fun <!VIPER_TEXT!>needsStrings<!>(strings: List<String>): Int = 1
 <!VERIFICATION_SKIPPED, VIPER_TEXT!>class Delegating<!> { val <!VIPER_TEXT!>delegated<!>: Shape? by <!OPAQUE_CALL, OPAQUE_CALL, OPAQUE_CALL!>lazy<Shape?> { Circle(1) }<!> }
 <!VIPER_TEXT!>class Platform<!>(name: String) { val value = <!OPAQUE_CALL!>System.getProperty(name)<!> }
 open <!VIPER_TEXT!>class OpenHolder<!>(open val shape: Shape?)
-abstract class Base { abstract val shape: Shape? }
+abstract <!VIPER_TEXT!>class Base<!> { abstract val shape: Shape? }
 <!VIPER_TEXT!>class Derived<!>(override val shape: Shape?) : Base()
 
 fun <!VIPER_TEXT!>memberValInLambda<!>(h: Holder): Int = if (h.shape is Circle) later { needsCircle(h.shape) } else 0

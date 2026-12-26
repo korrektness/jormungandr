@@ -984,6 +984,22 @@ method g_shape(this: Ref) returns (ret_0: Ref)
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
+/capture_path_flow_types.kt: info: Generated Viper text for Base:
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), Base())
+{
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Base())
+  fold acc(Base_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Base_unique(v_ret_1), write)
+}
+
+method shape(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
 /capture_path_flow_types.kt: info: Generated Viper text for Derived:
 function Derived_g_shape(this: Ref): Ref
   requires isSubtype(typeOf(this), Derived())

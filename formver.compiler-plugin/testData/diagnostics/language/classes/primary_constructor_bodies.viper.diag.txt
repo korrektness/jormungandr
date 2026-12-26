@@ -7,3 +7,5 @@
 /primary_constructor_bodies.kt: error: Could not establish class law 'BrokenLocalOwnedInitialization.invariant' for the result.
 
 /primary_constructor_bodies.kt: error: Could not establish class law 'SharedBorrowedInitialization.invariant' for every shared object of its class.
+
+/primary_constructor_bodies.kt: error: Could not establish the assertion.

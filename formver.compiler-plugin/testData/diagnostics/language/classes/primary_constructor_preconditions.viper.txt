@@ -1044,6 +1044,29 @@ method f_kept(data: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/primary_constructor_preconditions.kt: info: Generated Viper text for Parent:
+function g_capacity(this: Ref): Ref
+  requires isSubtype(typeOf(this), Parent())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_capacity: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_capacity), intType())
+  requires intFromRef(par_capacity) > 0
+  ensures isSubtype(typeOf(v_ret_0), Parent())
+  ensures intFromRef(g_capacity(v_ret_0)) == intFromRef(par_capacity)
+  ensures intFromRef(g_capacity(v_ret_0)) == intFromRef(par_capacity)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Parent())
+  anon := par_capacity
+  inhale intFromRef(g_capacity(v_ret_0)) == intFromRef(anon)
+  fold acc(Parent_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Parent_unique(v_ret_0), write)
+}
+
 /primary_constructor_preconditions.kt: info: Generated Viper text for GoodChild:
 function capacity(this: Ref): Ref
   requires isSubtype(typeOf(this), Parent())

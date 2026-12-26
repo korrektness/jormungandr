@@ -1721,3 +1721,51 @@ method initializedClient(start: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/primary_constructor_bodies.kt: info: Generated Viper text for UnextendedInitialization:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), UnextendedInitialization())
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate BooleanArray_unique(this: Ref) {
+  isSubtype(typeOf(this), BooleanArray())
+}
+
+predicate Cloneable_footprint(this: Ref)
+
+predicate Cloneable_unique(this: Ref) {
+  acc(Cloneable_footprint(this), write) &&
+  isSubtype(typeOf(this), Cloneable())
+}
+
+predicate Serializable_footprint(this: Ref)
+
+predicate Serializable_unique(this: Ref) {
+  acc(Serializable_footprint(this), write) &&
+  isSubtype(typeOf(this), Serializable())
+}
+
+predicate UnextendedInitialization_unique(this: Ref) {
+  isSubtype(typeOf(this), UnextendedInitialization())
+}
+
+method con(start: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(start), intType())
+  ensures isSubtype(typeOf(v_ret_0), UnextendedInitialization())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), UnextendedInitialization())
+  anon := start
+  inhale intFromRef(value(v_ret_0)) == intFromRef(anon)
+  assert intFromRef(value(v_ret_0)) > 0
+  fold acc(UnextendedInitialization_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(UnextendedInitialization_unique(v_ret_0), write)
+}

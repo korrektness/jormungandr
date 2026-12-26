@@ -370,6 +370,27 @@ method positive(n: Ref) returns (ret_2: Ref)
 
 
 /default_value_programs.kt: info: Generated Viper text for Abstract:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Abstract())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Abstract())
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Abstract())
+  anon := par_x
+  inhale intFromRef(g_x(v_ret_0)) == intFromRef(anon)
+  fold acc(Abstract_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Abstract_unique(v_ret_0), write)
+}
+
 Abstract.constructor0.default.x:
 function g_x(this: Ref): Ref
   requires isSubtype(typeOf(this), Abstract())

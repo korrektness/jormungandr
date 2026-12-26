@@ -1,4 +1,4 @@
-SnaKt verified 82 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
+SnaKt verified 83 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
 
 callees.kt
   Again
@@ -36,6 +36,7 @@ callees.kt
   Registry
   Returns.go
   Returns.go.default.u
+  Shape
   Shape.area
   Spinner.go
   Spinner.go.default.u

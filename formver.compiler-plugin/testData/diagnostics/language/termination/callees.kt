@@ -68,7 +68,7 @@ fun <!VIPER_TEXT!>callsFunctionObject<!>(f: () -> Int): Int {
     return <!TERMINATION_NOT_ESTABLISHED!><!TERMINATION_NOT_ESTABLISHED!>f<!>()<!>
 }
 
-abstract class Shape {
+abstract <!VIPER_TEXT!>class Shape<!> {
     abstract fun <!VIPER_TEXT!>area<!>(): Int
 }
 

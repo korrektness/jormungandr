@@ -261,6 +261,17 @@ method callsFunctionObject(f: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/callees.kt: info: Generated Viper text for Shape:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Shape())
+  fold acc(Shape_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
 /callees.kt: info: Generated Viper text for area:
 method area(this: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), Shape())
