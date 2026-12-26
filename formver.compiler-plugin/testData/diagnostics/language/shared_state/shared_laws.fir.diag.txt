@@ -1,3 +1,7 @@
 /shared_laws.kt: warning: VERIFICATION_SKIPPED
 
 /shared_laws.kt: warning: OPAQUE_CALL
+
+/shared_laws.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_laws.kt: warning: UNCHECKED_LIBRARY_CALL

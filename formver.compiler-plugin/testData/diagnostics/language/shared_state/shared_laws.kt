@@ -240,3 +240,15 @@ fun <!VIPER_TEXT!>fresh<!>(): Range {
     postconditions<Range> { result -> result.low <= result.high }
     return Range(0, 1)
 }
+
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>storesBroken<!>(r: @Unique Range, xs: MutableList<Range>) {
+    r.low = 1
+    r.high = 0
+    <!UNCHECKED_LIBRARY_CALL!>xs.add(r)<!>
+}<!>
+
+fun <!VIPER_TEXT!>storesLawful<!>(r: @Unique Range, xs: MutableList<Range>) {
+    r.low = 0
+    r.high = 1
+    <!UNCHECKED_LIBRARY_CALL!>xs.add(r)<!>
+}
