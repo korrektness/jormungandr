@@ -44,6 +44,46 @@ method con(par_cell: Ref) returns (v_ret_0: Ref)
   unfold acc(Outer_unique(v_ret_0), write)
 }
 
+/conditional_write_receiver.kt: info: Generated Viper text for Pair:
+field n: Ref
+
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function g_second(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_first: Ref, par_second: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_first), Cell())
+  requires acc(Cell_unique(par_first), write)
+  requires isSubtype(typeOf(par_second), Cell())
+  requires acc(Cell_unique(par_second), write)
+  ensures isSubtype(typeOf(v_ret_0), Pair())
+  ensures isSubtype(typeOf(v_ret_0), Pair()) &&
+    acc(Cell_unique(g_first(v_ret_0)), write) &&
+    acc(Cell_unique(g_second(v_ret_0)), write)
+  ensures g_first(v_ret_0) == par_first
+  ensures g_second(v_ret_0) == par_second
+  ensures g_first(v_ret_0) == par_first
+  ensures g_second(v_ret_0) == par_second
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Pair()
+  anon_0 := par_first
+  inhale g_first(v_ret_0) == anon_0
+  anon_1 := par_second
+  inhale g_second(v_ret_0) == anon_1
+  fold acc(Pair_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Pair_unique(v_ret_0), write)
+}
+
 /conditional_write_receiver.kt: info: Generated Viper text for setField:
 field n: Ref
 
@@ -382,17 +422,19 @@ method passSharedBelow(a: Ref, b: Ref, c: Ref) returns (v_ret_0: Ref)
   } else {
     anon_1 := b}
   anon_0 := zeroShared(cell(anon_1))
-  exhale acc(Outer_unique(a), write)
-  inhale acc(Outer_unique(a), write)
-  exhale acc(Outer_unique(b), write)
-  inhale acc(Outer_unique(b), write)
   unfold acc(Outer_unique(a), write)
+  exhale acc(Cell_unique(cell(a)), write)
+  inhale acc(Cell_unique(cell(a)), write)
+  unfold acc(Outer_unique(b), write)
+  exhale acc(Cell_unique(cell(b)), write)
+  inhale acc(Cell_unique(cell(b)), write)
   unfold acc(Cell_unique(cell(a)), write)
   anon_2 := cell(a).n
   assert intFromRef(anon_2) == 5
   label lbl_ret_0
   fold acc(Cell_unique(cell(a)), write)
   fold acc(Outer_unique(a), write)
+  fold acc(Outer_unique(b), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
@@ -400,6 +442,104 @@ method zeroShared(x: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(x), Cell())
   ensures isSubtype(typeOf(ret_2), unitType())
 
+
+/conditional_write_receiver.kt: info: Generated Viper text for passLambdaBelow:
+field n: Ref
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function second(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method passLambdaBelow(a: Ref, b: Ref, c: Ref, f: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Pair())
+  requires acc(Pair_unique(a), write)
+  requires isSubtype(typeOf(b), Pair())
+  requires acc(Pair_unique(b), write)
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(f), functionType(1))
+  requires (unfolding acc(Pair_unique(a), write) in
+      (unfolding acc(Cell_unique(first(a)), write) in
+        intFromRef(first(a).n) == 5)) &&
+    (unfolding acc(Pair_unique(a), write) in
+      (unfolding acc(Cell_unique(second(a)), write) in
+        intFromRef(second(a).n) == 5))
+  ensures acc(Pair_unique(a), write)
+  ensures acc(Pair_unique(b), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(c)) {
+  }
+  unfold acc(Pair_unique(a), write)
+  exhale acc(Cell_unique(first(a)), write)
+  inhale acc(Cell_unique(first(a)), write)
+  unfold acc(Pair_unique(b), write)
+  exhale acc(Cell_unique(first(b)), write)
+  inhale acc(Cell_unique(first(b)), write)
+  inhale isSubtype(typeOf(anon_0), unitType())
+  unfold acc(Cell_unique(second(a)), write)
+  anon_1 := second(a).n
+  assert intFromRef(anon_1) == 5
+  unfold acc(Cell_unique(first(a)), write)
+  anon_2 := first(a).n
+  assert intFromRef(anon_2) == 5
+  label lbl_ret_0
+  fold acc(Cell_unique(second(a)), write)
+  fold acc(Cell_unique(first(a)), write)
+  fold acc(Pair_unique(a), write)
+  fold acc(Pair_unique(b), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/conditional_write_receiver.kt: info: Generated Viper text for PassedByConstructor:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(c: Ref, other: Ref, f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(other), PassedByConstructor())
+  requires isSubtype(typeOf(f), functionType(1))
+  ensures isSubtype(typeOf(v_ret_0), PassedByConstructor())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new(n)
+  inhale typeOf(v_ret_0) == PassedByConstructor()
+  v_ret_0.n := intToRef(5)
+  if (boolFromRef(c)) {
+    fold acc(PassedByConstructor_unique(v_ret_0), write)
+  }
+  unfold acc(PassedByConstructor_unique(v_ret_0), write)
+  exhale isSubtype(typeOf(v_ret_0), PassedByConstructor()) &&
+    acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType())
+  inhale isSubtype(typeOf(v_ret_0), PassedByConstructor()) &&
+    acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType())
+  inhale isSubtype(typeOf(anon_0), unitType())
+  anon_1 := v_ret_0.n
+  assert intFromRef(anon_1) == 5
+  fold acc(PassedByConstructor_unique(v_ret_0), write)
+  label lbl_ret_0
+}
 
 /conditional_write_receiver.kt: info: Generated Viper text for passSharedKeepsOther:
 field n: Ref

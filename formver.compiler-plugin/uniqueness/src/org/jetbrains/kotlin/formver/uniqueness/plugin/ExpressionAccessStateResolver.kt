@@ -39,10 +39,12 @@ import org.jetbrains.kotlin.formver.type.plugin.UnifyingExpressionTypeFactResolv
  * `this` is a path only where it is not shared, and a property of a receiver without a path is the root of its own path.
  * A token slot of such a receiver contributes none outside construction: its object is shared, so no read moves the
  * token.
+ *
+ * With [namesSharedThis], a shared `this` is a path too. [resolve] gives the access-state of a part of [this].
  */
 context(context: CheckerContext)
-fun FirExpression.resolveTerminalAccessState(): AccessState {
-    (aliasedArrayCopyDestination(context.session) ?: aliasedStringBuilderReceiver(context.session))?.let { return it.resolveAccessState() }
+private fun FirExpression.resolveTerminalAccessState(namesSharedThis: Boolean, resolve: (FirExpression) -> AccessState): AccessState {
+    (aliasedArrayCopyDestination(context.session) ?: aliasedStringBuilderReceiver(context.session))?.let { return resolve(it) }
     return when (this) {
         is FirQualifiedAccessExpression -> {
             when (val symbol = calleeReference.symbol) {
@@ -50,15 +52,15 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
                     EmptyAccessState.putChild(symbol, AccessState(Access.Terminal))
                 }
                 is FirClassSymbol<*> ->
-                    if (symbol.resolveReceiverUniqueness() == Uniqueness.Shared) EmptyAccessState
+                    if (!namesSharedThis && symbol.resolveReceiverUniqueness() == Uniqueness.Shared) EmptyAccessState
                     else EmptyAccessState.putChild(symbol, AccessState(Access.Terminal))
                 is FirVariableSymbol<*> -> {
-                    symbol.receiverTemporaryInitializer?.let { return it.resolveAccessState() }
+                    symbol.receiverTemporaryInitializer?.let { return resolve(it) }
                     symbol.borrowedViewSource()?.let { path ->
                         return path.asReversed().fold(AccessState(Access.Terminal)) { state, step -> EmptyAccessState.putChild(step, state) }
                     }
                     val receiver = pathReceiver
-                    val receiverState = receiver?.resolveAccessState() ?: EmptyAccessState
+                    val receiverState = receiver?.let(resolve) ?: EmptyAccessState
                     val isTokenSlot = (symbol as? FirPropertySymbol)?.isTokenSlot(context.session) == true
                     if (isTokenSlot && receiverState == EmptyAccessState && receiver?.isSharedOutsideConstruction() == true) {
                         return EmptyAccessState
@@ -66,19 +68,19 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
 
                     val step = (symbol as? FirPropertySymbol)?.unwrapSubstitutionOverrides() ?: symbol
                     val own = receiverState.append(EmptyAccessState.putChild(step, AccessState(Access.Terminal)))
-                    symbol.whenSubjectInitializer?.let { own.join(it.resolveAccessState()) } ?: own
+                    symbol.whenSubjectInitializer?.let { own.join(resolve(it)) } ?: own
                 }
                 else -> EmptyAccessState
             }
         }
         is FirVarargArgumentsExpression ->
             arguments.filterNot { it is FirSpreadArgumentExpression }
-                .fold(EmptyAccessState) { state, argument -> state.join(argument.resolveAccessState()) }
+                .fold(EmptyAccessState) { state, argument -> state.join(resolve(argument)) }
         is FirSafeCallExpression -> {
             val selector = selector
 
             return if (selector is FirExpression) {
-                selector.resolveAccessState()
+                resolve(selector)
             } else {
                 EmptyAccessState
             }
@@ -105,8 +107,14 @@ class ExpressionAccessStateResolver(session: FirSession) :
     ExpressionTypeFactResolver<AccessState> by UnifyingExpressionTypeFactResolver(
         session.firCachesFactory,
         AccessState::join,
-        { expression -> expression.resolveTerminalAccessState() }
+        { expression -> expression.resolveTerminalAccessState(namesSharedThis = false) { it.resolveAccessState() } }
     ) {
+    internal val denoted: ExpressionTypeFactResolver<AccessState> = UnifyingExpressionTypeFactResolver(
+        session.firCachesFactory,
+        AccessState::join,
+        { expression -> expression.resolveTerminalAccessState(namesSharedThis = true) { it.resolveDenotedState() } }
+    )
+
     companion object {
         fun getFactory(): Factory {
             return Factory { session -> ExpressionAccessStateResolver(session) }
@@ -124,3 +132,11 @@ context(context: CheckerContext)
 fun FirExpression.resolveAccessState(): AccessState {
     return context.session.expressionAccessStateResolver.resolveTypeFactOf(this)
 }
+
+/**
+ * Resolves every path that the value of the current expression may be at. Unlike [resolveAccessState], it includes a shared `this`,
+ * such as that of a constructor, for which the uniqueness state has no entry.
+ */
+context(context: CheckerContext)
+internal fun FirExpression.resolveDenotedState(): AccessState =
+    context.session.expressionAccessStateResolver.denoted.resolveTypeFactOf(this)

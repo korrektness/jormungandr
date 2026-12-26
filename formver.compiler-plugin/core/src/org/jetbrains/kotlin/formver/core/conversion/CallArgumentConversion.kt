@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
@@ -34,7 +35,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 private data class ArgumentBindings(
     val prelude: PersistentList<ExpEmbedding> = persistentListOf(),
@@ -169,7 +169,7 @@ private fun StmtConversionContext.compiledDefault(
     val value = unconstrainedValue(type)
     if (isKotlin) return value
     val passed = given.values.values.filter { it.type.carriesObject && it.ignoringMetaNodes() !is LambdaExp }
-    return blockOf(runUnmodelled(passed.map { InvocationOperand(it, defaultValueMode) }), value)
+    return blockOf(runUnmodelled(passed.map { InvocationOperand(it, OperandUse(defaultValueMode, denotes = null)) }), value)
 }
 
 @OptIn(SymbolInternals::class)

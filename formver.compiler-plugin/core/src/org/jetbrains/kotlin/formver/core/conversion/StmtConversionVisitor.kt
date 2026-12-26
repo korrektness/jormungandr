@@ -470,7 +470,9 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             lValue.dispatchReceiver?.let { data.warnIfUntrackedWrite(variableAssignment, it, droppedWrite) }
         }
         val owned = (assignment as? Assign)?.let { assign ->
-            data.ownershipFrame.pathOf(lValue)?.let { assign.copy(targetOwned = data.ownershipFrame.ownsAfter(variableAssignment, it)) }
+            data.ownershipFrame.pathOf(lValue)?.let { assign.copy(
+                targetOwned = data.ownershipFrame.ownsAfter(variableAssignment, it), denotes = data.pathsDenotedBy(variableAssignment.rValue),
+            ) }
         } ?: assignment
         return if (evaluations.isEmpty()) owned else Block {
             addAll(evaluations)

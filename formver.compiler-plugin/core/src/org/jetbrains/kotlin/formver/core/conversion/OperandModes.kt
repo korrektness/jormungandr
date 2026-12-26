@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -22,55 +23,70 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
+import org.jetbrains.kotlin.formver.uniqueness.plugin.CallTransfer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
-// The modes of operands. The uniqueness checker decides them for what the program writes, and `checkedModes` reads its answer.
+// The modes of operands. The uniqueness checker decides them for what the program writes, and `operandUses` reads its answer.
 // Every other mode comes from one of the rules below, for code that the program does not write and for a body that the
 // checker gives no answer about.
 
+/** These modes as those of operands that the program does not write. */
+internal fun List<OperandMode>.generated(): List<OperandUse> = map { OperandUse(it, denotes = null) }
+
 /**
- * The modes that the uniqueness checker gives [operands] at [site], by position, where a `null` operand, which the program does
- * not write, has a `null` mode. The result is `null` where there is no answer: a specification, a `@Pure` body and a class law
+ * What the uniqueness checker says about [operands] at [site], by position. The rule for a `null` operand, which the program does
+ * not write, is in [rules]. The rules are for every operand where there is no answer: a specification, a `@Pure` body and a class law
  * move no object, some bodies are not analyzed, and [StmtConversionContext.withoutCheckedModes] names code with no entries.
  */
-internal fun StmtConversionContext.checkedModes(site: FirElement, operands: List<FirExpression?>): List<OperandMode?>? {
-    if (!allowsOpaqueExpression || inlinesIntoSpecification || lacksCheckedModes) return null
-    val analysis = ownershipFrame.analysis ?: return null
-    val transfer = analysis.callTransfer(site)
-        ?: throw SnaktInternalException(site.source, "No operand modes recorded for ${site.render()}.")
-    return operands.map { operand ->
-        operand?.let {
-            transfer[it]?.mode
-                ?: throw SnaktInternalException(it.source, "No mode recorded for operand ${it.render()} of ${site.render()}.")
-        }
+internal fun StmtConversionContext.operandUses(
+    site: FirElement, operands: List<FirExpression?>, rules: List<OperandMode>,
+): List<OperandUse> {
+    if (rules.size != operands.size) throw SnaktInternalException(
+        site.source, "A call with ${rules.size} operands is written with ${operands.size}.",
+    )
+    val transfer = transferAt(site) ?: return rules.generated()
+    return operands.zip(rules) { operand, rule ->
+        if (operand == null) return@zip OperandUse(rule, denotes = null)
+        val answer = transfer[operand]
+            ?: throw SnaktInternalException(operand.source, "No mode recorded for operand ${operand.render()} of ${site.render()}.")
+        OperandUse(answer.mode, operandPaths(operand, answer.paths))
     }
 }
 
+private fun StmtConversionContext.transferAt(site: FirElement): CallTransfer? {
+    if (!allowsOpaqueExpression || inlinesIntoSpecification || lacksCheckedModes) return null
+    val analysis = ownershipFrame.analysis ?: return null
+    return analysis.callTransfer(site) ?: throw SnaktInternalException(site.source, "No operand modes recorded for ${site.render()}.")
+}
+
+/** The mode that the uniqueness checker gives [operand] at [site], or `null` where it gives no answer. */
+internal fun StmtConversionContext.checkedMode(site: FirElement, operand: FirExpression): OperandMode? =
+    transferAt(site)?.let { it[operand]?.mode }
+
+/** The use of [element], an argument for a vararg parameter of [call], which the callee may keep where the checker gives no answer. */
+internal fun StmtConversionContext.elementUse(call: FirElement, element: FirExpression): OperandUse =
+    operandUses(call, listOf(element), listOf(OperandMode.MayKeep)).single()
+
 /**
- * The modes of a call with the modes [declared] by its callee. A call that the program writes takes the checker's answer for each
- * operand it writes. The rule for any other call, and any other operand such as an omitted argument, is [declared].
+ * What a call does with its operands, whose callee declares the modes [declared]. A call that the program writes takes the checker's
+ * answer for each operand it writes. The rule for any other call, and any other operand such as an omitted argument, is [declared].
  */
-internal fun StmtConversionContext.callModes(declared: List<OperandMode>): List<OperandMode> {
-    val written = writtenOperands ?: return declared
+internal fun StmtConversionContext.callUses(declared: List<OperandMode>): List<OperandUse> {
+    val written = writtenOperands ?: return declared.generated()
     val site = callSite ?: throw SnaktInternalException(null, "Written operands without a call site.")
-    if (written.size != declared.size) throw SnaktInternalException(
-        site.source, "A call with ${declared.size} operands is written with ${written.size}.",
-    )
-    val checked = checkedModes(site, written) ?: return declared
-    return declared.zip(checked) { rule, answer -> answer ?: rule }
+    return operandUses(site, written, declared)
 }
 
 /**
- * The modes of the receiver and the value of the field store [target]. An assignment that the program writes takes the checker's
+ * What the field store [target] does with the receiver and the value. An assignment that the program writes takes the checker's
  * answers. Its field need not be one of a receiver that it writes, as for a captured local, so only the value is certain to be
  * written.
  */
-internal fun StmtConversionContext.storeModes(target: InvocationTarget.PropertyWrite): List<OperandMode> {
+internal fun StmtConversionContext.storeUses(target: InvocationTarget.PropertyWrite): List<OperandUse> {
     val rules = generatedStoreModes(target)
-    val written = writtenOperands ?: return rules
+    val written = writtenOperands ?: return rules.generated()
     val site = callSite ?: throw SnaktInternalException(null, "Written operands without a call site.")
-    val checked = checkedModes(site, listOf(written.dropLast(1).singleOrNull(), written.last())) ?: return rules
-    return rules.zip(checked) { rule, answer -> answer ?: rule }
+    return operandUses(site, listOf(written.dropLast(1).singleOrNull(), written.last()), rules)
 }
 
 /** The operands that [this] call of [callee] writes, in the order of the formal arguments of [callee]. */
@@ -149,6 +165,9 @@ internal val unshownBuilderMode: OperandMode = OperandMode.Read
  */
 internal fun unshownBulkMode(kind: ArrayBulk, name: String?): OperandMode =
     if (kind == ArrayBulk.Fill && name == "element") OperandMode.MayKeep else OperandMode.Read
+
+/** The rule for an argument of an inlined body that no call writes, such as an element: the body may keep it. */
+internal val inlinedArgumentMode: OperandMode = OperandMode.MayKeep
 
 /** The rule for the objects that a compiled default value, whose code the program does not show, may write. */
 internal val defaultValueMode: OperandMode = OperandMode.Lend

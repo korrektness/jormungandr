@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
@@ -59,7 +60,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.name.StandardClassIds
 
 private val materializedUnitResult = Cast(UnitLit, UnitLit.type)
@@ -197,7 +197,7 @@ private fun StmtConversionContext.invokeReferenceAdapter(
     val result = signature.result
     val call = evaluateOperands(operands).around { actual ->
         if (callee == null) blockOf(
-            runUnmodelled(listOf(InvocationOperand(actual.single(), adapterOperandMode))), unconstrainedValue(embedType(result)),
+            runUnmodelled(listOf(InvocationOperand(actual.single(), OperandUse(adapterOperandMode, denotes = null)))), unconstrainedValue(embedType(result)),
         )
         else if (fileFromPath) invokeFileReference(callee, actual.single(), embedType(target.resolvedReturnType))
         else callee.insertCall(actual, this, if (result.isUnit) callee.callableType.returnType else embedType(result))

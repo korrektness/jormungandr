@@ -53,10 +53,7 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     val exit = if (mayThrow) arrayStoreExit(if (kind == ArrayBulk.Fill) throwEffect else Effect.Unknown) else null
     val parameters = mapping.values.map { it.name.asString() }
     val written = listOf(receiver) + mapping.keys
-    val checked = checkedModes(call, written)
-    val modes = written.indices.map { index ->
-        checked?.get(index) ?: unshownBulkMode(kind, parameters.getOrNull(index - 1))
-    }
+    val uses = operandUses(call, written, written.indices.map { unshownBulkMode(kind, parameters.getOrNull(it - 1)) })
     val bulk = evaluateOperands((listOf(receiver) + mapping.keys).map { operandOf(call, it) }).around { values ->
         val arguments = values.drop(1)
         if (copies) ArrayCopy(
@@ -66,7 +63,7 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
             InvocationTarget.ArrayBulkWrite(
                 kind == ArrayBulk.Fill, parameters, primitive, receiverOwned, destinationOwned, isHeld(receiver), mayThrow,
             ),
-            values.zip(modes, ::InvocationOperand),
+            values.zip(uses, ::InvocationOperand),
             exit,
         )
     }

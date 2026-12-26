@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
+import org.jetbrains.kotlin.formver.core.conversion.generated
 import org.jetbrains.kotlin.formver.core.conversion.declaredPureModes
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -184,12 +184,12 @@ data class NonDeterministically(val exp: ExpEmbedding) : PlainNode {
 
 /**
  * A call of a `@Pure` function. [ownedArguments] says for the arguments by position whether the uniqueness checker
- * finds them `Unique` before the call. It has no entry where the checker has not been asked. [operandModes] are
- * the modes of the arguments.
+ * finds them `Unique` before the call. It has no entry where the checker has not been asked. [operandUses] are
+ * the uses of the arguments.
  */
 data class FunctionCall(
     val function: NonInlineCallable, val args: List<ExpEmbedding>, val ownedArguments: Map<Int, Boolean> = emptyMap(),
-    val operandModes: List<OperandMode> = function.declaredPureModes(args.size),
+    val operandUses: List<OperandUse> = function.declaredPureModes(args.size).generated(),
 ) : CallNode {
     override val type: TypeEmbedding = function.callableType.returnType
 
@@ -228,7 +228,7 @@ enum class BindingMode {
 
 /**
  * The parameter [root] of an inlined body, declared as [formal], bound to [variable], which stands for [argument] at
- * the call. [root] is `null` for a dispatch receiver.
+ * the call. [denotes] is what the uniqueness checker says that [argument] may denote, or `null` where it gives no answer. [root] is `null` for a dispatch receiver.
  */
 data class RootBinding(
     val root: FirBasedSymbol<*>?,
@@ -236,6 +236,7 @@ data class RootBinding(
     val variable: VariableEmbedding,
     val argument: ExpEmbedding,
     val mode: BindingMode,
+    val denotes: List<OwnedPath>?,
     val familyUpcast: Boolean = false,
 ) {
     /** The caller's path whose predicate moves to [variable], a temporary, when the body is entered. */

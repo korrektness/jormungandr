@@ -33,8 +33,8 @@ fun StmtConversionContext.convertStringBuilderIntrinsic(
     return evaluateOperands((listOf(receiver) + arguments).map { operandOf(access, it) }).around { operands ->
         val builder = operands.first()
         fun write(exit: ExpEmbedding?): Invocation {
-            val checked = checkedModes(access, listOf(receiver) + arguments)
-            val passed = operands.mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: unshownBuilderMode) }
+            val written = listOf(receiver) + arguments
+            val passed = operands.zip(operandUses(access, written, written.map { unshownBuilderMode }), ::InvocationOperand)
             return writeBuilder(InvocationTarget.BuilderWrite(owned), passed, exit)
         }
         when (intrinsic) {

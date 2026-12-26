@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
@@ -123,8 +124,11 @@ data class PredicateAccessPermissions(
 
 /**
  * [targetOwned] is set for an assignment in the source: whether the uniqueness checker finds [lhs] `Unique` after it.
+ * [denotes] is set there too: what the checker says that [rhs] may denote.
  */
-data class Assign(val lhs: VariableEmbedding, val rhs: ExpEmbedding, val targetOwned: Boolean? = null) : WriteNode {
+data class Assign(
+    val lhs: VariableEmbedding, val rhs: ExpEmbedding, val targetOwned: Boolean? = null, val denotes: List<OwnedPath>? = null,
+) : WriteNode {
     override val type: TypeEmbedding = lhs.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(lhs, rhs)
@@ -133,12 +137,13 @@ data class Assign(val lhs: VariableEmbedding, val rhs: ExpEmbedding, val targetO
 
 /**
  * [targetOwned] is set for a declaration in the source: whether the uniqueness checker finds [variable] `Unique`
- * after it.
+ * after it. [denotes] is set where the program writes [initializer]: what the checker says that it may denote.
  */
 data class Declare(
     val variable: VariableEmbedding,
     val initializer: ExpEmbedding?,
     val targetOwned: Boolean? = null,
+    val denotes: List<OwnedPath>? = null,
 ) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 

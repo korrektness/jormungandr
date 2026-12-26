@@ -56,7 +56,7 @@ internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCa
     val (checkedArray, first, second) = evaluated.values
     if (indexFirst) return ArrayStoreOperands(checkedArray, first, second, trailing.value, valueType, evaluated.declarations)
     if (array.deferredCheck != null) return ArrayStoreOperands(checkedArray, second, first, leading.value, valueType, evaluated.declarations)
-    val saved = declareAnonVar(first.type, first)
+    val saved = declareAnonVar(first.type, first).copy(denotes = pathsDenotedBy(arguments.first().key))
     return ArrayStoreOperands(checkedArray, blockOf(saved, second), saved.variable, leading.value, valueType)
 }
 
@@ -68,7 +68,6 @@ internal fun StmtConversionContext.elementWrite(
     call: FirFunctionCall, operands: ArrayStoreOperands, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
 ): Invocation {
     val mayThrow = arrayClass == null && storeMayThrow(receiver, operands.valueType)
-    val checked = checkedModes(call, call.writtenOperands())
     return writeElement(
         operands.array, operands.index, operands.value,
         InvocationTarget.ElementWrite(
@@ -76,7 +75,7 @@ internal fun StmtConversionContext.elementWrite(
             markedHolder(receiver), mayThrow,
         ),
         if (mayThrow) arrayStoreExit(throwEffect) else null,
-        checked?.map { checkNotNull(it) } ?: generatedElementStoreModes,
+        operandUses(call, call.writtenOperands(), generatedElementStoreModes),
     )
 }
 

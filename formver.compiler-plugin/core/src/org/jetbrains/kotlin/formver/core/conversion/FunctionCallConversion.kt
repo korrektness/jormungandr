@@ -252,7 +252,7 @@ internal fun convertImplicitInvoke(
             data.executionAudit.consume(receiver)
             data.executionAudit.evaluate(receiver)
             data.evaluateOperands(arguments).around { args ->
-                data.withCallSite(implicitInvokeCall) { exp.insertCall(args, this, returnType) }
+                data.withCallSite(implicitInvokeCall, implicitInvokeCall.contextAndExplicitArguments) { exp.insertCall(args, this, returnType) }
             }
         }
 
@@ -264,7 +264,7 @@ internal fun convertImplicitInvoke(
             data.evaluateOperands(operands).around { values ->
                 val written = listOf(receiver) + implicitInvokeCall.contextAndExplicitArguments
                 data.invokeFunctionValue(
-                    values.first(), values.drop(1), borrowed, returnType, data.checkedModes(implicitInvokeCall, written),
+                    values.first(), values.drop(1), borrowed, returnType, implicitInvokeCall to written,
                 )
             }
         }

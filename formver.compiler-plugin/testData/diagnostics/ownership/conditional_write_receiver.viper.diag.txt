@@ -4,6 +4,12 @@
 
 /conditional_write_receiver.kt: error: Could not establish the assertion.
 
+/conditional_write_receiver.kt: error: Could not establish ownership of the result to unfold it.
+
+/conditional_write_receiver.kt: error: Could not establish the assertion.
+
+/conditional_write_receiver.kt: error: Could not establish the assertion.
+
 /conditional_write_receiver.kt: error: Could not establish the assertion.
 
 /conditional_write_receiver.kt: error: Could not establish the assertion.

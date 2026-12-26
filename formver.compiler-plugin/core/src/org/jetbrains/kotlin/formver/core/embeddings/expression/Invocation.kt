@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.formver.core.conversion.generated
 import org.jetbrains.kotlin.formver.core.conversion.generatedElementStoreModes
 import org.jetbrains.kotlin.formver.core.conversion.declaredModes
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -19,6 +20,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 /** What an [Invocation] runs. */
@@ -115,8 +117,8 @@ sealed interface InvocationTarget {
         val mayThrow: Boolean,
     ) : InvocationTarget {
         /** The operand among [operands] that is the argument for [parameter], or `null` when the call omits it. */
-        fun argument(operands: List<InvocationOperand>, parameter: String): ExpEmbedding? =
-            parameters.indexOf(parameter).takeIf { it >= 0 }?.let { operands[1 + it].value }
+        fun argument(operands: List<InvocationOperand>, parameter: String): InvocationOperand? =
+            parameters.indexOf(parameter).takeIf { it >= 0 }?.let { operands[1 + it] }
     }
 }
 
@@ -124,7 +126,16 @@ sealed interface InvocationTarget {
 internal val VariableEmbedding.isHeldFormal: Boolean
     get() = this is FirVariableEmbedding && isHeld
 
-data class InvocationOperand(val value: ExpEmbedding, val mode: OperandMode)
+/**
+ * What a call or a store may do with an operand, and the paths of the program that the uniqueness checker says the operand [denotes].
+ * [denotes] is `null` where the checker gives no answer about the operand.
+ */
+data class OperandUse(val mode: OperandMode, val denotes: List<OwnedPath>?)
+
+/** The operand [value] of a call or a store that may do with it what [mode] says. [denotes] is as in [OperandUse]. */
+data class InvocationOperand(val value: ExpEmbedding, val mode: OperandMode, val denotes: List<OwnedPath>?) {
+    constructor(value: ExpEmbedding, use: OperandUse) : this(value, use.mode, use.denotes)
+}
 
 /**
  * A call or a store that is linearized in the order that `LinearizationVisitor.visitInvocation` fixes.
@@ -140,7 +151,7 @@ sealed interface Invocation : CallNode {
     val returned: ExpEmbedding?
         get() = when (val target = target) {
             is InvocationTarget.BuilderWrite -> operands.first().value
-            is InvocationTarget.ArrayBulkWrite -> target.argument(operands, "destination")
+            is InvocationTarget.ArrayBulkWrite -> target.argument(operands, "destination")?.value
             InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Unmodelled,
             is InvocationTarget.Write -> null
         }
@@ -162,30 +173,30 @@ internal fun NonInlineCallable.invokeMethod(
     effect: Effect,
     exit: ExpEmbedding?,
     exactConstruction: Boolean = false,
-    modes: List<OperandMode> = declaredModes(args.size),
+    uses: List<OperandUse> = declaredModes(args.size).generated(),
 ): Invocation = BuiltInvocation(
     InvocationTarget.Method(this, exactConstruction, effect),
-    args.zip(modes, ::InvocationOperand),
+    args.zip(uses, ::InvocationOperand),
     callableType.returnType,
     exit,
 )
 
-/** The store of [value] by [target] into [receiver], with the [modes] of the two. */
+/** The store of [value] by [target] into [receiver], with the [uses] of the two. */
 internal fun writeProperty(
-    receiver: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.PropertyWrite, modes: List<OperandMode>,
-): Invocation = BuiltInvocation(target, listOf(receiver, value).zip(modes, ::InvocationOperand), buildType { unit() }, exit = null)
+    receiver: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.PropertyWrite, uses: List<OperandUse>,
+): Invocation = BuiltInvocation(target, listOf(receiver, value).zip(uses, ::InvocationOperand), buildType { unit() }, exit = null)
 
 /** This store by [write] to a property, with [sharedAccess] as its relation to the shared state. */
 internal fun Invocation.withSharedAccess(write: InvocationTarget.PropertyWrite, sharedAccess: SharedAccess?): Invocation =
     BuiltInvocation(write.copy(sharedAccess = sharedAccess), operands, type, exit)
 
-/** The store of [value] by [target] to the element of [array] at [index], with the [modes] of the three. */
+/** The store of [value] by [target] to the element of [array] at [index], with the [uses] of the three. */
 internal fun writeElement(
     array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite, exit: ExpEmbedding?,
-    modes: List<OperandMode> = generatedElementStoreModes,
+    uses: List<OperandUse> = generatedElementStoreModes.generated(),
 ): Invocation = BuiltInvocation(
     target,
-    listOf(array, index, value).zip(modes, ::InvocationOperand),
+    listOf(array, index, value).zip(uses, ::InvocationOperand),
     buildType { unit() },
     exit,
 )
@@ -207,4 +218,4 @@ internal fun writeBuilder(target: InvocationTarget.BuilderWrite, operands: List<
 internal fun writeArrayBulk(
     target: InvocationTarget.ArrayBulkWrite, operands: List<InvocationOperand>, exit: ExpEmbedding?,
 ): Invocation =
-    BuiltInvocation(target, operands, target.argument(operands, "destination")?.type ?: buildType { unit() }, exit)
+    BuiltInvocation(target, operands, target.argument(operands, "destination")?.value?.type ?: buildType { unit() }, exit)

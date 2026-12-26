@@ -5,11 +5,12 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.callables
 
+import org.jetbrains.kotlin.formver.core.conversion.generated
+import org.jetbrains.kotlin.formver.core.conversion.callUses
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.formver.core.conversion.generatedCallModes
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.core.conversion.declaredPureModes
 import org.jetbrains.kotlin.formver.core.conversion.declaredModes
-import org.jetbrains.kotlin.formver.core.conversion.callModes
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.core.conversion.sharedStateAccess
@@ -135,8 +136,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
     override fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding {
         if (isPure) {
             ctx.typeResolver.recordPureArguments(name, args)
-            val modes = ctx.callModes(declaredPureModes(args.size))
-            return FunctionCall(this, args, ctx.ownedArguments(this), modes)
+            return FunctionCall(this, args, ctx.ownedArguments(this), ctx.callUses(declaredPureModes(args.size)))
         }
         symbol?.let { ctx.typeResolver.changes.recordCallee(name, it, ctx.session) }
         val exceptionalExit = if (ctx.mayThrow()) ctx.exceptionalExit(
@@ -147,15 +147,15 @@ interface NonInlineCallable : NamedCallableEmbedding {
         val exactConstruction = ctx.callSite is FirFunctionCall && symbol is FirConstructorSymbol &&
                 callableType.returnType.pretype.name in ctx.typeResolver.nominalClassChains
         val effect = (ctx.callSite as? FirFunctionCall)?.callEffect(ctx.session) ?: Effect.Unknown
-        return invokeMethod(args, effect, exceptionalExit, exactConstruction, ctx.callModes(declaredModes(args.size)))
+        return invokeMethod(args, effect, exceptionalExit, exactConstruction, ctx.callUses(declaredModes(args.size)))
     }
 
     // When the function does not need to be inlined, we do not need a context to call it. This is helpful, because
     // in some situations, we do not want to pass around the context (or we don't have access to it)
-    fun insertCall(args: List<ExpEmbedding>, modes: List<OperandMode> = generatedCallModes(args.size)): ExpEmbedding = if (isPure) {
-        FunctionCall(this, args, operandModes = modes)
+    fun insertCall(args: List<ExpEmbedding>, uses: List<OperandUse> = generatedCallModes(args.size).generated()): ExpEmbedding = if (isPure) {
+        FunctionCall(this, args, operandUses = uses)
     } else {
-        invokeMethod(args, Effect.Unknown, exit = null, modes = modes)
+        invokeMethod(args, Effect.Unknown, exit = null, uses = uses)
     }
 }
 

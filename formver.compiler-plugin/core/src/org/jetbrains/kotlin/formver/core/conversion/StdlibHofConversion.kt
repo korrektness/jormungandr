@@ -509,7 +509,7 @@ private fun StmtConversionContext.scopeCallback(
  * temporary holds no ownership unless the caller sets [Declare.targetOwned].
  */
 private fun StmtConversionContext.savedOperand(operand: CallOperand, type: TypeEmbedding = operand.value.type): Declare {
-    val saved = declareAnonVar(type, operand.value)
+    val saved = declareAnonVar(type, operand.value).copy(denotes = operand.expression?.let(::pathsDenotedBy))
     evaluateOperands(listOf(operand.copy(value = saved.variable)))
     return saved
 }
@@ -588,7 +588,7 @@ private fun StmtConversionContext.heldCollection(
 ): HeldReceiver {
     if (isImmutable(receiver)) return savedOperand(operand, embedType(receiver)).let { HeldReceiver(it.variable, it) }
     if (operand.value.ignoringCastsAndMetaNodes() is VariableEmbedding) {
-        return bindOperand(operand.copy(mayHold = true), later).let { HeldReceiver(it.stored, it.declaration) }
+        return bindOperand(operand, later).let { HeldReceiver(it.stored, it.declaration) }
     }
     return savedOperand(operand, embedType(receiver)).copy(targetOwned = true).let { HeldReceiver(it.variable, it) }
 }

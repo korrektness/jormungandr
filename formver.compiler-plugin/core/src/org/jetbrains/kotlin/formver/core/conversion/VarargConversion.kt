@@ -44,7 +44,8 @@ fun StmtConversionContext.convertVarargArray(
         if (element is FirSpreadArgumentExpression) {
             VarargPart.Spread(convertSpread(call, element.expression, isOnlyElement = elements.size == 1), ownershipBefore(call, element.expression) == Ownership.Owned)
         } else {
-            VarargPart.Element(convertExpecting(element, declared.getValue(element)))
+            val value = convertExpecting(element, declared.getValue(element))
+            VarargPart.Element(value, elementUse(call, element).denotes)
         }
     }
     val array = freshAnonVar(type)

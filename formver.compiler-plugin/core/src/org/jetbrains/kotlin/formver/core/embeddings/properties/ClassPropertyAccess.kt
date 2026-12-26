@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.formver.core.embeddings.properties
 
 import org.jetbrains.kotlin.formver.core.conversion.generatedCallModes
-import org.jetbrains.kotlin.formver.core.conversion.callModes
+import org.jetbrains.kotlin.formver.core.conversion.callUses
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgettingRead
 import org.jetbrains.kotlin.formver.core.conversion.Effect
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
@@ -44,7 +44,7 @@ class ClassPropertyAccess(
         val sharedAccess = storedRead?.second ?: sharedAccess
         val read = if (getter is CustomGetter && ctx.mayThrow())
             getter.getterMethod.insertCall(listOf(receiver), ctx, type)
-        else if (getter is CustomGetter) getter.getterMethod.insertCall(listOf(receiver), ctx.callModes(getter.getterMethod.generatedCallModes(1)))
+        else if (getter is CustomGetter) getter.getterMethod.insertCall(listOf(receiver), ctx.callUses(getter.getterMethod.generatedCallModes(1)))
         else getter.getValue(receiver, ctx.typeResolver, receiverOwned)
         val value = when {
             read is FieldAccess -> read.copy(sharedAccess = sharedAccess)
@@ -82,7 +82,7 @@ class AccessorCallPropertyAccess(
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
         val getter = (property.getter as CustomGetter).getterMethod
         val read = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type)
-        else getter.insertCall(arguments, ctx.callModes(getter.generatedCallModes(arguments.size))).let {
+        else getter.insertCall(arguments, ctx.callUses(getter.generatedCallModes(arguments.size))).let {
             if (it is FunctionCall) it.copy(ownedArguments = ownedArguments) else it
         }
         val value = if (effect.keepsSharedState || !getter.isPure) read else ForgettingRead(read)

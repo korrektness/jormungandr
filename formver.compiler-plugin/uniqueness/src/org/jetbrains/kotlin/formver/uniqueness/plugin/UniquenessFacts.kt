@@ -115,11 +115,13 @@ class FunctionUniquenessAnalysis internal constructor(
 
     fun hasState(element: FirElement): Boolean = element in statesBefore
 
-    /**
-     * The paths [expression] may denote.
-     */
+    /** The paths [expression] may denote that the uniqueness state covers: those below a shared `this` start at the property. */
     fun pathsOf(expression: FirExpression): List<Path> =
         context(context) { expression.resolveAccessState().enumeratePaths().toList() }
+
+    /** The paths [expression] may denote, as [OperandTransfer.paths] gives them for an operand. */
+    fun denotedPathsOf(expression: FirExpression): List<Path> =
+        context(context) { expression.resolveDenotedState().enumeratePaths().toList() }
 
     /**
      * Whether each value [expression] may produce is read from a path or is no object, as `null` is.

@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Cell<!>(var n: Int)
 <!VIPER_TEXT!>class Outer<!>(val cell: @Unique Cell)
+<!VIPER_TEXT!>class Pair<!>(val first: @Unique Cell, val second: @Unique Cell)
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>setField<!>(a: @Unique @Borrowed Cell, b: @Unique @Borrowed Cell, c: Boolean) {
     preconditions { a.n == 5 }
@@ -71,6 +72,22 @@ fun <!VIPER_TEXT!>passSharedBelow<!>(a: @Unique @Borrowed Outer, b: @Unique @Bor
     preconditions { a.cell.n == 5 }
     zeroShared((if (c) a else b).cell)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.cell.n == 5<!>)
+}
+
+fun <!VIPER_TEXT!>passLambdaBelow<!>(a: @Unique @Borrowed Pair, b: @Unique @Borrowed Pair, c: Boolean, f: (@Borrowed Cell) -> Unit) {
+    preconditions { a.first.n == 5 && a.second.n == 5 }
+    f((if (c) a else b).first)
+    verify(a.second.n == 5)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.first.n == 5<!>)
+}
+
+<!VIPER_TEXT!>class PassedByConstructor<!>(c: Boolean, other: PassedByConstructor, f: (@Borrowed PassedByConstructor) -> Unit) {
+    var n: Int = 5
+
+    init {
+        <!OWNERSHIP_NOT_ESTABLISHED!>f(if (c) this else other)<!>
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>n == 5<!>)
+    }
 }
 
 fun <!VIPER_TEXT!>passSharedKeepsOther<!>(a: @Unique @Borrowed Cell, b: @Unique @Borrowed Cell, other: @Unique @Borrowed Cell, c: Boolean) {

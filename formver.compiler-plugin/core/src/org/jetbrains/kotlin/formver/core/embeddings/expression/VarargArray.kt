@@ -5,13 +5,15 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 
 /** One argument given for a vararg parameter: a single element, or a spread `*array` contributing all its elements. */
 sealed interface VarargPart {
     val value: ExpEmbedding
 
-    data class Element(override val value: ExpEmbedding) : VarargPart
+    /** [denotes] is what the uniqueness checker says that the element may denote, or `null` where it gives no answer. */
+    data class Element(override val value: ExpEmbedding, val denotes: List<OwnedPath>?) : VarargPart
 
     /** [sourceOwned] says whether the uniqueness checker finds the spread array `Unique` before the call. */
     data class Spread(override val value: ExpEmbedding, val sourceOwned: Boolean) : VarargPart

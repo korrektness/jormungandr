@@ -5,12 +5,14 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 /** A run of code of the program that it does not show, which may write what [InvocationTarget.Unmodelled] says. */
 internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =
@@ -28,11 +30,11 @@ internal fun StmtConversionContext.runImplicitCall(): Invocation =
 
 /**
  * Evaluates [operands] in order, each into its variable, for the comparison after this node, which reads the variables as shared
- * objects. [modes] says by position whether the caller still owns an object afterwards.
+ * objects. [uses] says by position whether the caller still owns an object afterwards.
  */
-internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, modes: List<OperandMode>): Invocation = invokeUnmodelled(
+internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, uses: List<OperandUse>): Invocation = invokeUnmodelled(
     InvocationTarget.Unmodelled(generatedComparisonEffect),
-    operands.zip(modes) { (variable, value), mode -> InvocationOperand(blockOf(Declare(variable, value), variable), mode) },
+    operands.zip(uses) { (variable, value), use -> InvocationOperand(blockOf(Declare(variable, value), variable), use) },
     exit = null,
 )
 
@@ -44,10 +46,10 @@ internal fun StmtConversionContext.readUnmodelled(
     type: TypeEmbedding, receiver: ExpEmbedding?, effect: Effect, mayWrite: Boolean = false,
     access: FirQualifiedAccessExpression? = null,
 ): ExpEmbedding {
-    val written = access?.takeIf { receiver != null }?.let { checkedModes(it, listOf(it.dispatchReceiver)) }?.single()
+    val use = access?.takeIf { receiver != null }?.let { operandUses(it, listOf(it.dispatchReceiver), listOf(unreadReceiverMode)) }?.single()
     val read = invokeUnmodelled(
         InvocationTarget.Unmodelled(effect, mayWrite),
-        listOfNotNull(receiver?.let { InvocationOperand(it, written ?: unreadReceiverMode) }),
+        listOfNotNull(receiver?.let { InvocationOperand(it, use ?: OperandUse(unreadReceiverMode, denotes = null)) }),
         exit = null,
     )
     return blockOf(read, unconstrainedValue(type))
@@ -55,14 +57,15 @@ internal fun StmtConversionContext.readUnmodelled(
 
 /**
  * A call of the opaque function object [receiver] with [args], whose result is a fresh value of [returnType]. The function
- * may keep the arguments except those at the indices [borrowed].
+ * may keep the arguments except those at the indices [borrowed]. A call that the program writes gives itself and its operands as [written].
  */
 internal fun StmtConversionContext.invokeFunctionValue(
     receiver: ExpEmbedding, args: List<ExpEmbedding>, borrowed: Set<Int>, returnType: TypeEmbedding,
-    checked: List<OperandMode?>? = null,
+    written: Pair<FirElement, List<FirExpression>>? = null,
 ): Invocation {
     val rules = unshownCalleeModes(args.size + 1, borrowed.mapTo(mutableSetOf()) { it + 1 })
-    val operands = (listOf(receiver) + args).mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: rules[index]) }
+    val uses = written?.let { (call, operands) -> operandUses(call, operands, rules) } ?: rules.generated()
+    val operands = (listOf(receiver) + args).mapIndexed { index, value -> InvocationOperand(value, uses[index]) }
     return invokeFunctionObject(
         operands,
         returnType,

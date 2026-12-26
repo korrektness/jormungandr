@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.formver.locality.plugin.equalsImplementation
 import org.jetbrains.kotlin.formver.locality.plugin.hashCodeImplementation
 import org.jetbrains.kotlin.formver.locality.plugin.hasIdentityEquality
@@ -481,7 +481,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         val leftVar = ctx.freshAnonVar(left.type)
         val rightVar = ctx.freshAnonVar(right.type)
         val executed = blockOf(
-            passToGeneratedCode(listOf(leftVar to left, rightVar to right), comparedModes()),
+            passToGeneratedCode(listOf(leftVar to left, rightVar to right), comparedUses()),
             executedGuarded(kind, leftVar, rightVar, leftNullable).let { comparison ->
                 val target = if (kind == EqualityKind.Dynamic) ctx.singletonOperand(call) else null
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
@@ -496,11 +496,9 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         )
     }
 
-    private fun comparedModes(): List<OperandMode> {
-        val checked = ctx.checkedModes(call, call.arguments)
-        if (checked != null) return checked.map { checkNotNull(it) }
+    private fun comparedUses(): List<OperandUse> {
         val mayKeep = context(ctx.checkerContext) { call.implicitlyKeptOperands().isNotEmpty() }
-        return List(call.arguments.size) { unshownComparisonMode(mayKeep) }
+        return ctx.operandUses(call, call.arguments, call.arguments.map { unshownComparisonMode(mayKeep) })
     }
 
     private fun executedGuarded(

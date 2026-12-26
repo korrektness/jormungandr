@@ -210,7 +210,7 @@ internal fun StmtConversionContext.convertLocalProperty(property: FirProperty): 
     val frame = ownershipFrame
     val declared =
         if (declaration.variable.viewSource != null || frame.analysis == null) declaration
-        else declaration.copy(targetOwned = frame.ownsAfter(property, listOf(symbol)))
+        else declaration.copy(targetOwned = frame.ownsAfter(property, listOf(symbol)), denotes = property.initializer?.let(::pathsDenotedBy))
     if (initializer != null || declared.variable.type.pretype == NothingTypeEmbedding) return declared
     return blockOf(declared, declared.variable.withInvariants { proven = true }, UnitLit)
 }
@@ -367,7 +367,7 @@ fun StmtConversionContext.embedPropertyAccess(
                                 else -> PrimitiveFieldAccess(converted, field)
                             }
                             override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-                                constructionStore(constructing, property, value, ctx::storeModes)
+                                constructionStore(constructing, property, value, ctx::storeUses)
                         }
                     } else access
                 }
@@ -452,7 +452,7 @@ fun StmtConversionContext.ownsReceiverBefore(element: FirElement, receiver: FirE
  * Converts [access] on the unchecked path if its external model requires a receiver not owned on entry to [element];
  * returns `null` for any other access. The result has the ownership given by [uncheckedModelResultUniqueness], and
  * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned. The operands
- * take the modes of [checkedModes], and those of [unshownCalleeModes] where it gives none.
+ * are used as [operandUses] says, with the modes of [unshownCalleeModes] where the checker gives none.
  */
 fun StmtConversionContext.convertUnownedSpecifiedMember(
     access: FirQualifiedAccessExpression,
@@ -479,9 +479,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val effect = access.callEffect(session)
     val isPure = callee.externalSpecificationSymbol(session).isPure(session)
-    val checkedModes = checkedModes(access, operands)
-    val modes = unshownCalleeModes(operands.size)
-    val passed = evaluated.values.mapIndexed { index, value -> InvocationOperand(value, checkedModes?.get(index) ?: modes[index]) }
+    val passed = evaluated.values.zip(operandUses(access, operands, unshownCalleeModes(operands.size)), ::InvocationOperand)
     val mayThrowHere = mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true
     return Block {
         addAll(evaluated.declarations)
@@ -729,6 +727,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
     }
     val declarations = mutableListOf<Declare>()
     val bindings = mutableListOf<RootBinding>()
+    val uses = callUses(args.map { inlinedArgumentMode })
     val callArgs = args.indices.map { index ->
         val formal = calleeSignature.formalArgs[index]
         val mode = bindingMode(call, formal, args[index])
@@ -744,8 +743,8 @@ fun StmtConversionContext.insertInlineFunctionCall(
             val temporary = declareAnonVar(formal.type, arg).copy(targetOwned = null)
             temporary to temporary.variable
         } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned)
-        declarations.addIfNotNull(declaration)
-        if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, familyUpcast)) }
+        declarations.addIfNotNull(declaration?.copy(denotes = uses[index].denotes))
+        if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, uses[index].denotes, familyUpcast)) }
         usage
     }
     val subs = paramNames.zip(callArgs).toMap()

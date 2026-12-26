@@ -58,7 +58,7 @@ enum class OperandMode {
     LendOwned,
 }
 
-/** What a call does with one operand: its [mode], and the [paths] that the operand may denote. */
+/** What a call does with one operand: its [mode], and the [paths] that the operand may denote, those of a shared `this` included. */
 data class OperandTransfer(
     val mode: OperandMode,
     val paths: List<Path>,
@@ -81,7 +81,7 @@ internal typealias OperandModes = List<Pair<FirExpression, OperandMode>>
 context(context: CheckerContext)
 internal fun OperandModes.toTransfer(handOver: UniquenessState): CallTransfer = CallTransfer(
     flatMap { (operand, mode) -> operand.withElements(mode) }.associate { (expression, mode) ->
-        expression to OperandTransfer(mode, expression.resolveAccessState().enumeratePaths().toList(), expression.producesOnlyPaths())
+        expression to OperandTransfer(mode, expression.resolveDenotedState().enumeratePaths().toList(), expression.producesOnlyPaths())
     },
     handOver,
 )

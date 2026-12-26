@@ -146,16 +146,15 @@ internal fun StmtConversionContext.unknownEqualitySearch(
     indexesReceiver: Boolean = false,
 ): ExpEmbedding {
     val values = operands.values
-    val indexedArray = values.firstOrNull().takeIf { indexesReceiver }
-    val checked = values.takeIf { it.isNotEmpty() }?.let { checkedModes(call, call.writtenOperands(symbol)) }
-    val rules = unshownCalleeModes(values.size)
-    val passed = values.mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: rules[index]) }
+    val passed = if (values.isEmpty()) emptyList()
+        else values.zip(operandUses(call, call.writtenOperands(symbol), unshownCalleeModes(values.size)), ::InvocationOperand)
+    val indexedArray = passed.firstOrNull().takeIf { indexesReceiver }
     val search = invokeUnmodelled(
         InvocationTarget.Unmodelled(Effect.Unknown, mayWrite = true),
         if (indexedArray == null) passed else passed.drop(1),
         exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol).takeIf { mayThrow() },
     )
-    val effects = operands.declarations + listOfNotNull(indexedArray) + search
+    val effects = operands.declarations + listOfNotNull(indexedArray?.value) + search
     val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")
     return OpaqueExpression(effects, type, rejection, indexedArray) {
         reportOpaqueCall(call.source, symbol, KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY)

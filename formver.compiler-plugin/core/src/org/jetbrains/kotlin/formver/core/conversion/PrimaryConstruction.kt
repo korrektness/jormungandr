@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.descriptors.isInterface
@@ -52,7 +53,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.SubTypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.linearization.OwnedShape
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.uniquenessFacts
 
 /** Initializes backing storage or the immutable getter on a fresh receiver. */
@@ -61,13 +61,13 @@ fun constructionStore(
     receiver: VariableEmbedding,
     property: PropertyEmbedding,
     value: ExpEmbedding,
-    modes: (InvocationTarget.PropertyWrite) -> List<OperandMode> = ::generatedStoreModes,
+    uses: (InvocationTarget.PropertyWrite) -> List<OperandUse> = { generatedStoreModes(it).generated() },
 ): ExpEmbedding {
     val getter = property.getter ?: return value
     val field = (getter as? BackingFieldGetter)?.field
     if (field != null) {
         val target = InvocationTarget.PropertyWrite(field, receiverOwned = true, constructionWrite = true)
-        return writeProperty(receiver, value.withType(field.type), target, modes(target))
+        return writeProperty(receiver, value.withType(field.type), target, uses(target))
     }
     if (!property.hasDefaultBehaviour) return value
     val evaluated = program.freshAnonVar(value.type)
@@ -179,7 +179,7 @@ internal class Construction(
         val mayThrowHere = mayThrow() && !(effect.keepsSharedState && parent.isExceptionFreeSuperclassConstructor(session))
         return invokeUnmodelled(
             InvocationTarget.Unmodelled(effect, mayWrite = !effect.keepsSharedState),
-            arguments.map { InvocationOperand(it, superclassArgumentMode) },
+            arguments.map { InvocationOperand(it, OperandUse(superclassArgumentMode, denotes = null)) },
             exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, parent).takeIf { mayThrowHere },
         )
     }

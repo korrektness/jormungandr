@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.locality.plugin.locality
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -291,14 +292,14 @@ internal fun StmtConversionContext.rejectUncheckedOverrideResult(declaration: Fi
 
 /**
  * An operand of one call or write: [value], converted from [expression], whose null check against [deferredCheck] waits
- * until every operand is evaluated. A null check without [deferredCheck] is part of [value]. The callee may hold what the caller owns below [value] when
- * [mayHold]. Evaluating the operand, or running it before an earlier operand is last read, may assign a local when [mayAssign].
+ * until every operand is evaluated. A null check without [deferredCheck] is part of [value]. [site] is the call,
+ * where the uniqueness checker may be asked what it does with the operand. Evaluating the operand, or running it before an earlier operand is last read, may assign a local when [mayAssign].
  */
 data class CallOperand(
     val expression: FirExpression?,
     val value: ExpEmbedding,
     val deferredCheck: ConeKotlinType? = null,
-    val mayHold: Boolean = true,
+    val site: FirElement? = null,
     val mayAssign: Boolean = value.ignoringMetaNodes() !is LambdaExp,
 )
 
@@ -323,21 +324,17 @@ fun StmtConversionContext.operandOf(access: FirElement, expression: FirExpressio
     val callable = qualified?.toResolvedCallableSymbol()
     val declared = callable?.let { qualified.declaredArgumentTypes(it, session)[expression] }
     val isDispatchReceiver = qualified != null && expression === qualified.boundDispatchReceiver
-    return operand(expression, declared, isDispatchReceiver)
-        .copy(mayHold = declared == null || isDispatchReceiver || declared.holdsArgument())
+    return operand(expression, declared, isDispatchReceiver).copy(site = access)
 }
-
-/** Whether a parameter of this type owns or borrows its argument. */
-internal fun ConeKotlinType.holdsArgument(): Boolean = attributes.uniquenessAttribute != null || attributes.locality != null
 
 /**
  * Whether passing [operand] needs a copy, because it reads a local `var` that one of [later] may assign. A copy
- * holds no ownership, so the assignment is rejected where the callee may hold what the caller owns.
+ * holds no ownership, so the assignment is rejected where the caller owns the object and does not give it up as a shared one.
  */
 private fun StmtConversionContext.needsCopy(operand: CallOperand, later: List<CallOperand>): Boolean {
     if (!operand.value.isReassignedBy(later.filter { it.mayAssign }.map { it.value })) return false
     val expression = operand.expression
-    if (operand.mayHold && expression != null && callerOwns(expression, operand.value)) throw UnsupportedFeatureException(
+    if (expression != null && operand.site?.let { checkedMode(it, expression) } != OperandMode.MayKeep && callerOwns(expression, operand.value)) throw UnsupportedFeatureException(
         expression.source, "a later argument that may assign '${operand.value.underlyingVariable?.name?.sourceSpelling}', which the call may hold",
     )
     return true
@@ -367,7 +364,8 @@ internal fun StmtConversionContext.bindOperand(
     val reassigned = needsCopy(operand, later)
     val storedType = if (operand.deferredCheck == null) type else operand.value.type
     val (declaration, usage) = argumentDeclaration(operand.value, storedType, snapshotMutableReference = copy || reassigned)
-    return BoundOperand(declaration, usage, operand.deferredCheck)
+    val denotes = operand.expression?.let(::pathsDenotedBy)
+    return BoundOperand(declaration?.copy(denotes = denotes), usage, operand.deferredCheck)
 }
 
 /**
