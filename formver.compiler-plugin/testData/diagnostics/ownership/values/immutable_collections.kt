@@ -141,8 +141,8 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inferredVariable<!>(items: @Immutable Li
     second(<!IMMUTABILITY_MISMATCH!>current<!>)
 }
 
-fun <!VIPER_TEXT!>castToMutable<!>(items: @Immutable List<Int>) {
-    <!UNCHECKED_LIBRARY_CALL!>(items as MutableList<Int>).add(1)<!>
+fun <!VERIFICATION_SKIPPED!>castToMutable<!>(items: @Immutable List<Int>) {
+    <!UNCHECKED_LIBRARY_CALL!>(<!UNSUPPORTED_FEATURE!>items as MutableList<Int><!>).add(1)<!>
 }
 
 fun <!VIPER_TEXT!>chosenBranch<!>(flag: Boolean) {

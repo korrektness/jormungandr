@@ -487,6 +487,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         data: StmtConversionContext,
     ): ExpEmbedding {
         val original = smartCastExpression.originalExpression
+        data.rejectCastToWritableView(smartCastExpression, original.resolvedType, smartCastExpression.smartcastType.coneType)
         if (smartCastExpression.isStable && original is FirPropertyAccessExpression) {
             val type = smartCastExpression.smartcastType.coneType
             data.smartCastSharedRead(original, type) {
@@ -565,7 +566,10 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     ): ExpEmbedding {
         val argument = data.convert(typeOperatorCall.arguments[0])
         val target = typeOperatorCall.conversionTypeRef.coneType
-        if (typeOperatorCall.operation in setOf(FirOperation.AS, FirOperation.SAFE_AS)) data.checkLawfulCast(typeOperatorCall, target)
+        if (typeOperatorCall.operation in setOf(FirOperation.AS, FirOperation.SAFE_AS)) {
+            data.checkLawfulCast(typeOperatorCall, target)
+            data.rejectCastToWritableView(typeOperatorCall, typeOperatorCall.arguments[0].resolvedType, target)
+        }
         val conversionType = data.embedType(target)
         val checkedType = data.embedType(target.erasedCastTarget(data.session))
         val castType = if (target.isTypeParameterType()) checkedType else conversionType

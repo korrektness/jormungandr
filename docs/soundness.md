@@ -822,6 +822,18 @@ nullable results, and bounds; `language/soundness/erased_generics.kt` and
 `language/classes/interface_family_downcast.kt::downcast`,
 `language/classes/generic_member_contracts.kt`.
 
+### Casts to mutable views
+
+A library function may return a view of its receiver, as `List.subList` does, and an iterator reads the collection it came from.
+The model of such a function borrows the receiver, so the owner keeps its facts while the view lives. A write through the view
+would change the owner's collection without the owner's knowledge. A view has a read-only type, so the write needs a cast:
+an `as` or `as?` cast, or a smart cast, to a subtype of `MutableIterable`, `MutableMap`, `MutableIterator` or
+`MutableMap.MutableEntry` is `UNSUPPORTED_FEATURE` if the operand type is not a subtype of any of them
+(`rejectCastToWritableView` in `conversion/ImmutableCollections.kt`). This restriction does not apply to an `is` test alone.
+Code that Jormungandr does not verify is trusted not to write a read-only collection or iterator that it receives.
+
+Tests: `language/soundness/mutable_view_casts.kt`, `ownership/values/immutable_collections.kt::castToMutable`.
+
 ### Immutable collections
 
 The observers of an `@Immutable` collection are uninterpreted functions of the collection that take no permission, apart from
@@ -833,9 +845,8 @@ collection.
 
 This assumes that no code modifies the collection afterwards:
 
-- a read-only collection that is cast to `MutableList`, `MutableSet` or `MutableMap` and then modified breaks the
-  assumption. Jormungandr does not report such a cast. A call of a mutating member through the cast is reported as
-  `UNCHECKED_LIBRARY_CALL`;
+- a read-only collection that code Jormungandr does not verify casts to `MutableList`, `MutableSet` or `MutableMap` and then
+  modifies breaks the assumption. In verified code such a cast is unsupported; see [Casts to mutable views](#casts-to-mutable-views);
 - a library function with a model, called on a read-only collection, must not modify it. The bundled models describe
   functions that do not. A user's external specification of a function on a read-only collection asserts this too;
 - code that Jormungandr does not verify must pass only collections that nothing modifies to an `@Immutable` parameter.

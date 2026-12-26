@@ -1,0 +1,17 @@
+/mutable_view_casts.kt: warning: VERIFICATION_SKIPPED
+
+/mutable_view_casts.kt: warning: OPAQUE_CALL
+
+/mutable_view_casts.kt: warning: UNSUPPORTED_FEATURE
+
+/mutable_view_casts.kt: warning: VERIFICATION_SKIPPED
+
+/mutable_view_casts.kt: warning: OPAQUE_CALL
+
+/mutable_view_casts.kt: warning: UNSUPPORTED_FEATURE
+
+/mutable_view_casts.kt: warning: VERIFICATION_SKIPPED
+
+/mutable_view_casts.kt: warning: OPAQUE_CALL
+
+/mutable_view_casts.kt: warning: UNSUPPORTED_FEATURE
