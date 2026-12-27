@@ -25,6 +25,14 @@ fun <!VIPER_TEXT!>second<!>(items: @Immutable List<Int>): Int {
 
 fun <!VIPER_TEXT!>outOfBounds<!>(items: @Immutable List<Int>): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>items[0]<!>
 
+fun <!VIPER_TEXT!>reorderedSlice<!>(items: @Immutable List<Int>) {
+    preconditions { items.size > 0 }
+    var i = 1
+    items.subList(toIndex = i--, fromIndex = i)
+    verify(i == 0)
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>items.subList(toIndex = i, fromIndex = 1)<!>
+}
+
 fun <!VIPER_TEXT!>callsSecond<!>(items: @Immutable List<Int>) {
     if (items.size > 2 && items[1] == 7) {
         val value = second(items)

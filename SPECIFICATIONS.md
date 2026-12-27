@@ -470,7 +470,9 @@ The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `cont
 [searches of arrays](#arrayt) without a model that you supply and the search that `getOrPut` makes take the known equality from the static type of their argument.
 For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
-unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
+unbounded type parameter without `@LawfulEquality`, the search may throw, change shared state and give different results on two calls.
+In executed code it reports `UNCHECKED_LIBRARY_CALL` when the receiver lacks the ownership required by the model,
+and `OPAQUE_CALL` otherwise.
 An `indexOf` of an `Array<T>` still gives -1 or an index of the array.
 A specification that contains it is rejected. `add`, `put`, `set` and `remove` accept such a value, and their
 contracts then do not say whether the collection contains it
@@ -862,7 +864,7 @@ and so does an extension whose model's extension receiver is `@Unique`. A
 call whose receiver is owned gets the model's contract, observers and laws. A receiver is owned when it denotes at most
 one path, which is not a field of a shared object, and every value it may produce is declared `@Unique`; a path rooted
 at a local of inferred uniqueness counts when it is unique just before the call. A call on any other
-receiver is the opaque library call: it may throw, and its result is known only through its type, except that the
+receiver that is not an immutable view takes the unchecked path: it may throw, and its result is known only through its type, except that the
 `size` of a Collection or a Map is at least 0, and that an extension whose model returns a `@Unique` result and
 consumes no parameter (every `@Unique` parameter and receiver is `@Borrowed`), such as `map` or `filter`, gives an
 owned result whose contents are unknown. Unless the model is `@Pure`, such a call may write the receivers and

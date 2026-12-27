@@ -2024,14 +2024,14 @@ function contains(v_this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(element) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_10: Int :: anon_builtin_10 >= -2147483648 &&
-      anon_builtin_10 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_10)), intType()) &&
-      (anon_builtin_10 >= 0 &&
-      anon_builtin_10 <
+    (exists anon_builtin_9: Int :: anon_builtin_9 >= -2147483648 &&
+      anon_builtin_9 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) &&
+      (anon_builtin_9 >= 0 &&
+      anon_builtin_9 <
       |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))| &&
       equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this),
-      intToRef(anon_builtin_10)))))
+      intToRef(anon_builtin_9)))))
   ensures hasFixedEquality(element) &&
     (element in
     iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))) ==>
@@ -2353,27 +2353,27 @@ method minusSetElementModel(v_this_extension: Ref, element: Ref)
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         intFromRef(SetModel_g_size(ret_11)) <=
         intFromRef(SetModel_g_size(v_this_extension))))
-  ensures (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
-      anon_builtin_5 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
-      (forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
-        anon_builtin_6 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
-        anon_builtin_5 >= 0 && anon_builtin_5 < anon_builtin_6 &&
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
+        anon_builtin_5 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
+        anon_builtin_4 >= 0 && anon_builtin_4 < anon_builtin_5 &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-          anon_builtin_6 <
+          anon_builtin_5 <
           |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_5)))) &&
+          intToRef(anon_builtin_4)))) &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_6)))) ||
+          intToRef(anon_builtin_5)))) ||
         knownUnequal((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_5))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+          intToRef(anon_builtin_4))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_6)))))) ==>
+          intToRef(anon_builtin_5)))))) ==>
     ((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       intFromRef(SetModel_g_size(v_this_extension)) <
       (let anon_builtin_neg1 ==
@@ -2394,53 +2394,53 @@ method minusSetElementModel(v_this_extension: Ref, element: Ref)
           1 :
           0))) <=
     0 &&
-    (forall anon_builtin_7: Int ::
+    (forall anon_builtin_6: Int ::
       { iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-      intToRef(anon_builtin_7)) }
-      -2147483648 <= anon_builtin_7 && anon_builtin_7 <= 2147483647 ==>
-      anon_builtin_7 >= 0 &&
+      intToRef(anon_builtin_6)) }
+      -2147483648 <= anon_builtin_6 && anon_builtin_6 <= 2147483647 ==>
+      anon_builtin_6 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_7 <
+        anon_builtin_6 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_7)) ==
+        intToRef(anon_builtin_6)) ==
         element) &&
       equalsItself(element) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
-          anon_builtin_8 <= 2147483647 &&
-          isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
-          anon_builtin_8 >= 0 && anon_builtin_8 < anon_builtin_7 ==>
+        (forall anon_builtin_7: Int ::anon_builtin_7 >= -2147483648 &&
+          anon_builtin_7 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) ==>
+          anon_builtin_7 >= 0 && anon_builtin_7 < anon_builtin_6 ==>
           knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_8)), element))) ==>
+          intToRef(anon_builtin_7)), element))) ==>
       (unfolding acc(SetModel_unique(ret_11), wildcard) in
         iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(ret_11)) ==
         (let anon_builtin_neg1 ==
           (iterationSequenceAppend((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_7))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+            intToRef(anon_builtin_6))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_7), intToRef(1)))))) in
+            plusInts(intToRef(anon_builtin_6), intToRef(1)))))) in
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_7)))) ++
+            intToRef(anon_builtin_6)))) ++
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_7), intToRef(1)))))))) &&
-    ((forall anon_builtin_9: Int ::anon_builtin_9 >= -2147483648 &&
-      anon_builtin_9 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) ==>
-      anon_builtin_9 >= 0 &&
+            plusInts(intToRef(anon_builtin_6), intToRef(1)))))))) &&
+    ((forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
+      anon_builtin_8 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
+      anon_builtin_8 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_9 <
+        anon_builtin_8 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_9)))) ||
+        intToRef(anon_builtin_8)))) ||
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_9)), element))) ==>
+        intToRef(anon_builtin_8)), element))) ==>
     (unfolding acc(SetModel_unique(ret_11), wildcard) in
       hasFixedEquality(element) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
@@ -2451,54 +2451,54 @@ method minusSetElementModel(v_this_extension: Ref, element: Ref)
     (hasFixedEquality(element) &&
     (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       boolFromRef(contains(v_this_extension, element))) ==>
-    (exists anon_builtin_11: Int :: { equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-      intToRef(anon_builtin_11))) } { iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-      intToRef(anon_builtin_11)) } -2147483648 <= anon_builtin_11 &&
-      anon_builtin_11 <= 2147483647 &&
-      (anon_builtin_11 >= 0 &&
+    (exists anon_builtin_10: Int :: { equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
+      intToRef(anon_builtin_10))) } { iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
+      intToRef(anon_builtin_10)) } -2147483648 <= anon_builtin_10 &&
+      anon_builtin_10 <= 2147483647 &&
+      (anon_builtin_10 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_11 <
+        anon_builtin_10 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_11)))) &&
+        intToRef(anon_builtin_10)))) &&
       (unfolding acc(SetModel_unique(ret_11), wildcard) in
         iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(ret_11)) ==
         (let anon_builtin_neg1 ==
           (iterationSequenceAppend((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_11))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+            intToRef(anon_builtin_10))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_11), intToRef(1)))))) in
+            plusInts(intToRef(anon_builtin_10), intToRef(1)))))) in
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_11)))) ++
+            intToRef(anon_builtin_10)))) ++
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_11), intToRef(1)))))))))))
-  ensures (forall anon_builtin_12: Int ::anon_builtin_12 >= -2147483648 &&
-      anon_builtin_12 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_12)), intType()) ==>
-      anon_builtin_12 >= 0 &&
+            plusInts(intToRef(anon_builtin_10), intToRef(1)))))))))))
+  ensures (forall anon_builtin_11: Int ::anon_builtin_11 >= -2147483648 &&
+      anon_builtin_11 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_11)), intType()) ==>
+      anon_builtin_11 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_12 <
+        anon_builtin_11 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_12)))) ||
+        intToRef(anon_builtin_11)))) ||
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_12)), element))) ==>
+        intToRef(anon_builtin_11)), element))) ==>
     (unfolding acc(SetModel_unique(ret_11), wildcard) in
       hasFixedEquality(element) ==> !boolFromRef(contains(ret_11, element)))
   ensures (unfolding acc(SetModel_unique(ret_11), wildcard) in
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_13: Ref ::
-          { boolFromRef(contains(ret_11, anon_builtin_13)) }
-          isSubtype(typeOf(anon_builtin_13), nullable(anyType())) ==>
-          fixedUnequal(anon_builtin_13, element) ==>
-          boolFromRef(contains(ret_11, anon_builtin_13)) ==
-          boolFromRef(contains(v_this_extension, anon_builtin_13)))))
+        (forall anon_builtin_12: Ref ::
+          { boolFromRef(contains(ret_11, anon_builtin_12)) }
+          isSubtype(typeOf(anon_builtin_12), nullable(anyType())) ==>
+          fixedUnequal(anon_builtin_12, element) ==>
+          boolFromRef(contains(ret_11, anon_builtin_12)) ==
+          boolFromRef(contains(v_this_extension, anon_builtin_12)))))
 
 
 method removalSubtracts(before: Ref, after: Ref, par_entry: Ref, n: Ref)
@@ -2551,12 +2551,12 @@ method settle(ledger: Ref, par_id: Ref) returns (v_ret_0: Ref)
   var remaining: Ref
   var anon_12: Ref
   var anon_26: Ref
-  var anon_2: Ref
-  var anon_3: Ref
+  var anon_8: Ref
+  var anon_9: Ref
   var anon_27: Ref
-  var anon_4: Ref
+  var anon_10: Ref
   var anon_28: Ref
-  var anon_5: Ref
+  var anon_11: Ref
   var anon_29: Ref
   var anon_30: Ref
   var anon_31: Ref
@@ -2570,23 +2570,24 @@ method settle(ledger: Ref, par_id: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_0
     l12_entry := anon_25
   }
-  anon_2 := g_pending(ledger)
-  inhale isSubtype(typeOf(anon_4), SetModel())
-  inhale acc(SetModel_unique(anon_4), write)
-  anon_27 := anon_4
-  anon_3 := anon_27
-  anon_28 := (unfolding acc(SetModel_unique(anon_3), wildcard) in
-      SetModel_c_IterableModel_f_iterationSequence(anon_3))
+  anon_8 := g_pending(ledger)
+  inhale isSubtype(typeOf(anon_10), SetModel())
+  inhale acc(SetModel_unique(anon_10), write)
+  anon_27 := anon_10
+  anon_9 := anon_27
+  anon_28 := (unfolding acc(SetModel_unique(anon_9), wildcard) in
+      SetModel_c_IterableModel_f_iterationSequence(anon_9))
   inhale anon_28 ==
-    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_2)
-  anon_5 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_2)
-  inhale (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
-      anon_builtin_4 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
-      anon_builtin_4 >= 0 &&
-      anon_builtin_4 < |iterationSequenceFromRef(anon_5)| ==>
-      isSubtype(typeOf(iterationSequenceFromRef(anon_5)[anon_builtin_4]), Pending()))
-  anon_26 := minusSetElementModel(anon_3, l12_entry)
+    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_8)
+  anon_11 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_8)
+  inhale (forall anon_builtin_13: Int ::anon_builtin_13 >= -2147483648 &&
+      anon_builtin_13 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_13)), intType()) ==>
+      anon_builtin_13 >= 0 &&
+      anon_builtin_13 < |iterationSequenceFromRef(anon_11)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_11)[anon_builtin_13]),
+      Pending()))
+  anon_26 := minusSetElementModel(anon_9, l12_entry)
   anon_12 := anon_26
   anon_29 := (unfolding acc(SetModel_unique(anon_12), wildcard) in
       SetModel_c_IterableModel_f_iterationSequence(anon_12))
@@ -2764,14 +2765,14 @@ function contains(v_this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(element) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_8: Int :: anon_builtin_8 >= -2147483648 &&
-      anon_builtin_8 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) &&
-      (anon_builtin_8 >= 0 &&
-      anon_builtin_8 <
+    (exists anon_builtin_7: Int :: anon_builtin_7 >= -2147483648 &&
+      anon_builtin_7 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) &&
+      (anon_builtin_7 >= 0 &&
+      anon_builtin_7 <
       |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))| &&
       equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this),
-      intToRef(anon_builtin_8)))))
+      intToRef(anon_builtin_7)))))
   ensures hasFixedEquality(element) &&
     (element in
     iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))) ==>
@@ -3070,27 +3071,27 @@ method minusSetElementModel(v_this_extension: Ref, element: Ref)
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         intFromRef(SetModel_g_size(ret_8)) <=
         intFromRef(SetModel_g_size(v_this_extension))))
-  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-      anon_builtin_3 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
-        anon_builtin_4 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
-        anon_builtin_3 >= 0 && anon_builtin_3 < anon_builtin_4 &&
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+        anon_builtin_3 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+        anon_builtin_2 >= 0 && anon_builtin_2 < anon_builtin_3 &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-          anon_builtin_4 <
+          anon_builtin_3 <
           |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_3)))) &&
+          intToRef(anon_builtin_2)))) &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_4)))) ||
+          intToRef(anon_builtin_3)))) ||
         knownUnequal((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_3))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+          intToRef(anon_builtin_2))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_4)))))) ==>
+          intToRef(anon_builtin_3)))))) ==>
     ((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       intFromRef(SetModel_g_size(v_this_extension)) <
       (let anon_builtin_neg1 ==
@@ -3111,53 +3112,53 @@ method minusSetElementModel(v_this_extension: Ref, element: Ref)
           1 :
           0))) <=
     0 &&
-    (forall anon_builtin_5: Int ::
+    (forall anon_builtin_4: Int ::
       { iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-      intToRef(anon_builtin_5)) }
-      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
-      anon_builtin_5 >= 0 &&
+      intToRef(anon_builtin_4)) }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_5 <
+        anon_builtin_4 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_5)) ==
+        intToRef(anon_builtin_4)) ==
         element) &&
       equalsItself(element) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
-          anon_builtin_6 <= 2147483647 &&
-          isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
-          anon_builtin_6 >= 0 && anon_builtin_6 < anon_builtin_5 ==>
+        (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
+          anon_builtin_5 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
+          anon_builtin_5 >= 0 && anon_builtin_5 < anon_builtin_4 ==>
           knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_6)), element))) ==>
+          intToRef(anon_builtin_5)), element))) ==>
       (unfolding acc(SetModel_unique(ret_8), wildcard) in
         iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(ret_8)) ==
         (let anon_builtin_neg1 ==
           (iterationSequenceAppend((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_5))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+            intToRef(anon_builtin_4))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_5), intToRef(1)))))) in
+            plusInts(intToRef(anon_builtin_4), intToRef(1)))))) in
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_5)))) ++
+            intToRef(anon_builtin_4)))) ++
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_5), intToRef(1)))))))) &&
-    ((forall anon_builtin_7: Int ::anon_builtin_7 >= -2147483648 &&
-      anon_builtin_7 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) ==>
-      anon_builtin_7 >= 0 &&
+            plusInts(intToRef(anon_builtin_4), intToRef(1)))))))) &&
+    ((forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
+      anon_builtin_6 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
+      anon_builtin_6 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_7 <
+        anon_builtin_6 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_7)))) ||
+        intToRef(anon_builtin_6)))) ||
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_7)), element))) ==>
+        intToRef(anon_builtin_6)), element))) ==>
     (unfolding acc(SetModel_unique(ret_8), wildcard) in
       hasFixedEquality(element) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
@@ -3168,54 +3169,54 @@ method minusSetElementModel(v_this_extension: Ref, element: Ref)
     (hasFixedEquality(element) &&
     (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       boolFromRef(contains(v_this_extension, element))) ==>
-    (exists anon_builtin_9: Int :: { equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-      intToRef(anon_builtin_9))) } { iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-      intToRef(anon_builtin_9)) } -2147483648 <= anon_builtin_9 &&
-      anon_builtin_9 <= 2147483647 &&
-      (anon_builtin_9 >= 0 &&
+    (exists anon_builtin_8: Int :: { equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
+      intToRef(anon_builtin_8))) } { iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
+      intToRef(anon_builtin_8)) } -2147483648 <= anon_builtin_8 &&
+      anon_builtin_8 <= 2147483647 &&
+      (anon_builtin_8 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_9 <
+        anon_builtin_8 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_9)))) &&
+        intToRef(anon_builtin_8)))) &&
       (unfolding acc(SetModel_unique(ret_8), wildcard) in
         iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(ret_8)) ==
         (let anon_builtin_neg1 ==
           (iterationSequenceAppend((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_9))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+            intToRef(anon_builtin_8))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_9), intToRef(1)))))) in
+            plusInts(intToRef(anon_builtin_8), intToRef(1)))))) in
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceTake(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            intToRef(anon_builtin_9)))) ++
+            intToRef(anon_builtin_8)))) ++
           (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
             iterationSequenceFromRef(iterationSequenceDrop(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-            plusInts(intToRef(anon_builtin_9), intToRef(1)))))))))))
-  ensures (forall anon_builtin_10: Int ::anon_builtin_10 >= -2147483648 &&
-      anon_builtin_10 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_10)), intType()) ==>
-      anon_builtin_10 >= 0 &&
+            plusInts(intToRef(anon_builtin_8), intToRef(1)))))))))))
+  ensures (forall anon_builtin_9: Int ::anon_builtin_9 >= -2147483648 &&
+      anon_builtin_9 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) ==>
+      anon_builtin_9 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_10 <
+        anon_builtin_9 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_10)))) ||
+        intToRef(anon_builtin_9)))) ||
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_10)), element))) ==>
+        intToRef(anon_builtin_9)), element))) ==>
     (unfolding acc(SetModel_unique(ret_8), wildcard) in
       hasFixedEquality(element) ==> !boolFromRef(contains(ret_8, element)))
   ensures (unfolding acc(SetModel_unique(ret_8), wildcard) in
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_11: Ref ::
-          { boolFromRef(contains(ret_8, anon_builtin_11)) }
-          isSubtype(typeOf(anon_builtin_11), nullable(anyType())) ==>
-          fixedUnequal(anon_builtin_11, element) ==>
-          boolFromRef(contains(ret_8, anon_builtin_11)) ==
-          boolFromRef(contains(v_this_extension, anon_builtin_11)))))
+        (forall anon_builtin_10: Ref ::
+          { boolFromRef(contains(ret_8, anon_builtin_10)) }
+          isSubtype(typeOf(anon_builtin_10), nullable(anyType())) ==>
+          fixedUnequal(anon_builtin_10, element) ==>
+          boolFromRef(contains(ret_8, anon_builtin_10)) ==
+          boolFromRef(contains(v_this_extension, anon_builtin_10)))))
 
 
 method removalSubtracts(before: Ref, after: Ref, par_entry: Ref, n: Ref)
@@ -3267,12 +3268,12 @@ method settleAmongEqual(ledger: Ref, par_id: Ref) returns (v_ret_0: Ref)
   var remaining: Ref
   var anon_12: Ref
   var anon_26: Ref
-  var anon_2: Ref
-  var anon_3: Ref
+  var anon_8: Ref
+  var anon_9: Ref
   var anon_27: Ref
-  var anon_4: Ref
+  var anon_10: Ref
   var anon_28: Ref
-  var anon_5: Ref
+  var anon_11: Ref
   var anon_29: Ref
   var anon_30: Ref
   var anon_31: Ref
@@ -3286,23 +3287,24 @@ method settleAmongEqual(ledger: Ref, par_id: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_0
     l11_entry := anon_25
   }
-  anon_2 := g_pending(ledger)
-  inhale isSubtype(typeOf(anon_4), SetModel())
-  inhale acc(SetModel_unique(anon_4), write)
-  anon_27 := anon_4
-  anon_3 := anon_27
-  anon_28 := (unfolding acc(SetModel_unique(anon_3), wildcard) in
-      SetModel_c_IterableModel_f_iterationSequence(anon_3))
+  anon_8 := g_pending(ledger)
+  inhale isSubtype(typeOf(anon_10), SetModel())
+  inhale acc(SetModel_unique(anon_10), write)
+  anon_27 := anon_10
+  anon_9 := anon_27
+  anon_28 := (unfolding acc(SetModel_unique(anon_9), wildcard) in
+      SetModel_c_IterableModel_f_iterationSequence(anon_9))
   inhale anon_28 ==
-    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_2)
-  anon_5 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_2)
-  inhale (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
-      anon_builtin_2 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
-      anon_builtin_2 < |iterationSequenceFromRef(anon_5)| ==>
-      isSubtype(typeOf(iterationSequenceFromRef(anon_5)[anon_builtin_2]), Pending()))
-  anon_26 := minusSetElementModel(anon_3, l11_entry)
+    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_8)
+  anon_11 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_8)
+  inhale (forall anon_builtin_11: Int ::anon_builtin_11 >= -2147483648 &&
+      anon_builtin_11 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_11)), intType()) ==>
+      anon_builtin_11 >= 0 &&
+      anon_builtin_11 < |iterationSequenceFromRef(anon_11)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_11)[anon_builtin_11]),
+      Pending()))
+  anon_26 := minusSetElementModel(anon_9, l11_entry)
   anon_12 := anon_26
   anon_29 := (unfolding acc(SetModel_unique(anon_12), wildcard) in
       SetModel_c_IterableModel_f_iterationSequence(anon_12))
@@ -3928,14 +3930,14 @@ function contains(v_this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(element) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
-      anon_builtin_3 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
-      (anon_builtin_3 >= 0 &&
-      anon_builtin_3 <
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 <
       |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))| &&
       equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this),
-      intToRef(anon_builtin_3)))))
+      intToRef(anon_builtin_2)))))
   ensures hasFixedEquality(element) &&
     (element in
     iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))) ==>
@@ -4118,30 +4120,30 @@ method offerDuplicate(ledger: Ref, entry: Ref) returns (v_ret_0: Ref)
   var anon_19: Ref
   var anon_7: Ref
   var anon_20: Ref
-  var anon_0: Ref
-  var anon_1: Ref
-  var anon_21: Ref
-  var anon_2: Ref
-  var anon_22: Ref
   var anon_3: Ref
+  var anon_4: Ref
+  var anon_21: Ref
+  var anon_5: Ref
+  var anon_22: Ref
+  var anon_6: Ref
   var anon_23: Ref
-  anon_0 := g_pending(ledger)
-  inhale isSubtype(typeOf(anon_2), SetModel())
-  inhale acc(SetModel_unique(anon_2), write)
-  anon_21 := anon_2
-  anon_1 := anon_21
-  anon_22 := (unfolding acc(SetModel_unique(anon_1), wildcard) in
-      SetModel_c_IterableModel_f_iterationSequence(anon_1))
+  anon_3 := g_pending(ledger)
+  inhale isSubtype(typeOf(anon_5), SetModel())
+  inhale acc(SetModel_unique(anon_5), write)
+  anon_21 := anon_5
+  anon_4 := anon_21
+  anon_22 := (unfolding acc(SetModel_unique(anon_4), wildcard) in
+      SetModel_c_IterableModel_f_iterationSequence(anon_4))
   inhale anon_22 ==
-    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_0)
-  anon_3 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_0)
-  inhale (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
-      anon_builtin_0 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
-      anon_builtin_0 >= 0 &&
-      anon_builtin_0 < |iterationSequenceFromRef(anon_3)| ==>
-      isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_0]), Pending()))
-  anon_20 := plusSetElementModel(anon_1, entry)
+    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_3)
+  anon_6 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_3)
+  inhale (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 < |iterationSequenceFromRef(anon_6)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_6)[anon_builtin_5]), Pending()))
+  anon_20 := plusSetElementModel(anon_4, entry)
   anon_7 := anon_20
   anon_23 := (unfolding acc(SetModel_unique(anon_7), wildcard) in
       SetModel_c_IterableModel_f_iterationSequence(anon_7))
@@ -4192,27 +4194,27 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
           1 :
           0))) <=
     0
-  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
-        anon_builtin_2 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-        anon_builtin_1 >= 0 && anon_builtin_1 < anon_builtin_2 &&
+  ensures (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+        anon_builtin_1 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+        anon_builtin_0 >= 0 && anon_builtin_0 < anon_builtin_1 &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-          anon_builtin_2 <
+          anon_builtin_1 <
           |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_1)))) &&
+          intToRef(anon_builtin_0)))) &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_2)))) ||
+          intToRef(anon_builtin_1)))) ||
         knownUnequal((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_1))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+          intToRef(anon_builtin_0))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_2)))))) ==>
+          intToRef(anon_builtin_1)))))) ==>
     (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       (unfolding acc(SetModel_unique(ret_8), wildcard) in
         intFromRef(SetModel_g_size(v_this_extension)) <=
@@ -4255,16 +4257,16 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
         iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(ret_8),
         SetModel_g_size(v_this_extension)) ==
         element))) &&
-    ((forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
-      anon_builtin_4 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
-      anon_builtin_4 >= 0 &&
+    ((forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_4 <
+        anon_builtin_3 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_4)), element))) ==>
+        intToRef(anon_builtin_3)), element))) ==>
     (unfolding acc(SetModel_unique(ret_8), wildcard) in
       intFromRef(SetModel_g_size(ret_8)) ==
       (let anon_builtin_neg1 ==
@@ -4291,12 +4293,12 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
       hasFixedEquality(element) ==> boolFromRef(contains(ret_8, element)))
   ensures (unfolding acc(SetModel_unique(ret_8), wildcard) in
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_5: Ref ::
-          { boolFromRef(contains(ret_8, anon_builtin_5)) }
-          isSubtype(typeOf(anon_builtin_5), nullable(anyType())) ==>
-          fixedUnequal(anon_builtin_5, element) ==>
-          boolFromRef(contains(ret_8, anon_builtin_5)) ==
-          boolFromRef(contains(v_this_extension, anon_builtin_5)))))
+        (forall anon_builtin_4: Ref ::
+          { boolFromRef(contains(ret_8, anon_builtin_4)) }
+          isSubtype(typeOf(anon_builtin_4), nullable(anyType())) ==>
+          fixedUnequal(anon_builtin_4, element) ==>
+          boolFromRef(contains(ret_8, anon_builtin_4)) ==
+          boolFromRef(contains(v_this_extension, anon_builtin_4)))))
 
 
 /payment_ledger.kt: info: Generated Viper text for offer:
@@ -4441,14 +4443,14 @@ function contains(v_this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(element) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_6: Int :: anon_builtin_6 >= -2147483648 &&
-      anon_builtin_6 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) &&
-      (anon_builtin_6 >= 0 &&
-      anon_builtin_6 <
+    (exists anon_builtin_5: Int :: anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
+      (anon_builtin_5 >= 0 &&
+      anon_builtin_5 <
       |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))| &&
       equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this),
-      intToRef(anon_builtin_6)))))
+      intToRef(anon_builtin_5)))))
   ensures hasFixedEquality(element) &&
     (element in
     iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))) ==>
@@ -4719,30 +4721,30 @@ method offer(ledger: Ref, entry: Ref) returns (v_ret_0: Ref)
   var anon_19: Ref
   var anon_7: Ref
   var anon_20: Ref
-  var anon_0: Ref
-  var anon_1: Ref
-  var anon_21: Ref
-  var anon_2: Ref
-  var anon_22: Ref
   var anon_3: Ref
+  var anon_4: Ref
+  var anon_21: Ref
+  var anon_5: Ref
+  var anon_22: Ref
+  var anon_6: Ref
   var anon_23: Ref
-  anon_0 := g_pending(ledger)
-  inhale isSubtype(typeOf(anon_2), SetModel())
-  inhale acc(SetModel_unique(anon_2), write)
-  anon_21 := anon_2
-  anon_1 := anon_21
-  anon_22 := (unfolding acc(SetModel_unique(anon_1), wildcard) in
-      SetModel_c_IterableModel_f_iterationSequence(anon_1))
+  anon_3 := g_pending(ledger)
+  inhale isSubtype(typeOf(anon_5), SetModel())
+  inhale acc(SetModel_unique(anon_5), write)
+  anon_21 := anon_5
+  anon_4 := anon_21
+  anon_22 := (unfolding acc(SetModel_unique(anon_4), wildcard) in
+      SetModel_c_IterableModel_f_iterationSequence(anon_4))
   inhale anon_22 ==
-    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_0)
-  anon_3 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_0)
-  inhale (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-      anon_builtin_3 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 &&
-      anon_builtin_3 < |iterationSequenceFromRef(anon_3)| ==>
-      isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_3]), Pending()))
-  anon_20 := plusSetElementModel(anon_1, entry)
+    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_3)
+  anon_6 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_3)
+  inhale (forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
+      anon_builtin_8 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
+      anon_builtin_8 >= 0 &&
+      anon_builtin_8 < |iterationSequenceFromRef(anon_6)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_6)[anon_builtin_8]), Pending()))
+  anon_20 := plusSetElementModel(anon_4, entry)
   anon_7 := anon_20
   anon_23 := (unfolding acc(SetModel_unique(anon_7), wildcard) in
       SetModel_c_IterableModel_f_iterationSequence(anon_7))
@@ -4793,27 +4795,27 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
           1 :
           0))) <=
     0
-  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
-      anon_builtin_4 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
-      (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
-        anon_builtin_5 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
-        anon_builtin_4 >= 0 && anon_builtin_4 < anon_builtin_5 &&
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+        anon_builtin_4 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+        anon_builtin_3 >= 0 && anon_builtin_3 < anon_builtin_4 &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-          anon_builtin_5 <
+          anon_builtin_4 <
           |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_4)))) &&
+          intToRef(anon_builtin_3)))) &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_5)))) ||
+          intToRef(anon_builtin_4)))) ||
         knownUnequal((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_4))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+          intToRef(anon_builtin_3))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_5)))))) ==>
+          intToRef(anon_builtin_4)))))) ==>
     (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       (unfolding acc(SetModel_unique(ret_11), wildcard) in
         intFromRef(SetModel_g_size(v_this_extension)) <=
@@ -4856,16 +4858,16 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
         iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(ret_11),
         SetModel_g_size(v_this_extension)) ==
         element))) &&
-    ((forall anon_builtin_7: Int ::anon_builtin_7 >= -2147483648 &&
-      anon_builtin_7 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) ==>
-      anon_builtin_7 >= 0 &&
+    ((forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
+      anon_builtin_6 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
+      anon_builtin_6 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_7 <
+        anon_builtin_6 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_7)), element))) ==>
+        intToRef(anon_builtin_6)), element))) ==>
     (unfolding acc(SetModel_unique(ret_11), wildcard) in
       intFromRef(SetModel_g_size(ret_11)) ==
       (let anon_builtin_neg1 ==
@@ -4892,12 +4894,12 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
       hasFixedEquality(element) ==> boolFromRef(contains(ret_11, element)))
   ensures (unfolding acc(SetModel_unique(ret_11), wildcard) in
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_8: Ref ::
-          { boolFromRef(contains(ret_11, anon_builtin_8)) }
-          isSubtype(typeOf(anon_builtin_8), nullable(anyType())) ==>
-          fixedUnequal(anon_builtin_8, element) ==>
-          boolFromRef(contains(ret_11, anon_builtin_8)) ==
-          boolFromRef(contains(v_this_extension, anon_builtin_8)))))
+        (forall anon_builtin_7: Ref ::
+          { boolFromRef(contains(ret_11, anon_builtin_7)) }
+          isSubtype(typeOf(anon_builtin_7), nullable(anyType())) ==>
+          fixedUnequal(anon_builtin_7, element) ==>
+          boolFromRef(contains(ret_11, anon_builtin_7)) ==
+          boolFromRef(contains(v_this_extension, anon_builtin_7)))))
 
 
 /payment_ledger.kt: info: Generated Viper text for offerAmongEqual:
@@ -5042,14 +5044,14 @@ function contains(v_this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(element) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_4: Int :: anon_builtin_4 >= -2147483648 &&
-      anon_builtin_4 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) &&
-      (anon_builtin_4 >= 0 &&
-      anon_builtin_4 <
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
       |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))| &&
       equalsRelation(element, iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this),
-      intToRef(anon_builtin_4)))))
+      intToRef(anon_builtin_3)))))
   ensures hasFixedEquality(element) &&
     (element in
     iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this))) ==>
@@ -5296,30 +5298,30 @@ method offerAmongEqual(ledger: Ref, entry: Ref) returns (v_ret_0: Ref)
   var anon_19: Ref
   var anon_7: Ref
   var anon_20: Ref
-  var anon_0: Ref
-  var anon_1: Ref
-  var anon_21: Ref
-  var anon_2: Ref
-  var anon_22: Ref
   var anon_3: Ref
+  var anon_4: Ref
+  var anon_21: Ref
+  var anon_5: Ref
+  var anon_22: Ref
+  var anon_6: Ref
   var anon_23: Ref
-  anon_0 := g_pending(ledger)
-  inhale isSubtype(typeOf(anon_2), SetModel())
-  inhale acc(SetModel_unique(anon_2), write)
-  anon_21 := anon_2
-  anon_1 := anon_21
-  anon_22 := (unfolding acc(SetModel_unique(anon_1), wildcard) in
-      SetModel_c_IterableModel_f_iterationSequence(anon_1))
+  anon_3 := g_pending(ledger)
+  inhale isSubtype(typeOf(anon_5), SetModel())
+  inhale acc(SetModel_unique(anon_5), write)
+  anon_21 := anon_5
+  anon_4 := anon_21
+  anon_22 := (unfolding acc(SetModel_unique(anon_4), wildcard) in
+      SetModel_c_IterableModel_f_iterationSequence(anon_4))
   inhale anon_22 ==
-    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_0)
-  anon_3 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_0)
-  inhale (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(anon_3)| ==>
-      isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_1]), Pending()))
-  anon_20 := plusSetElementModel(anon_1, entry)
+    immutable_SetModel_c_IterableModel_f_iterationSequence(anon_3)
+  anon_6 := immutable_SetModel_c_IterableModel_f_iterationSequence(anon_3)
+  inhale (forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
+      anon_builtin_6 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
+      anon_builtin_6 >= 0 &&
+      anon_builtin_6 < |iterationSequenceFromRef(anon_6)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_6)[anon_builtin_6]), Pending()))
+  anon_20 := plusSetElementModel(anon_4, entry)
   anon_7 := anon_20
   anon_23 := (unfolding acc(SetModel_unique(anon_7), wildcard) in
       SetModel_c_IterableModel_f_iterationSequence(anon_7))
@@ -5370,27 +5372,27 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
           1 :
           0))) <=
     0
-  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
-      anon_builtin_2 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-        anon_builtin_3 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-        anon_builtin_2 >= 0 && anon_builtin_2 < anon_builtin_3 &&
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+        anon_builtin_2 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+        anon_builtin_1 >= 0 && anon_builtin_1 < anon_builtin_2 &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-          anon_builtin_3 <
+          anon_builtin_2 <
           |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_2)))) &&
+          intToRef(anon_builtin_1)))) &&
         (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           hasFixedEquality(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_3)))) ||
+          intToRef(anon_builtin_2)))) ||
         knownUnequal((unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_2))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
+          intToRef(anon_builtin_1))), (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
           iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-          intToRef(anon_builtin_3)))))) ==>
+          intToRef(anon_builtin_2)))))) ==>
     (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
       (unfolding acc(SetModel_unique(ret_9), wildcard) in
         intFromRef(SetModel_g_size(v_this_extension)) <=
@@ -5433,16 +5435,16 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
         iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(ret_9),
         SetModel_g_size(v_this_extension)) ==
         element))) &&
-    ((forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
-      anon_builtin_5 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
-      anon_builtin_5 >= 0 &&
+    ((forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      anon_builtin_4 >= 0 &&
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        anon_builtin_5 <
+        anon_builtin_4 <
         |iterationSequenceFromRef(SetModel_c_IterableModel_f_iterationSequence(v_this_extension))|) ==>
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
         knownUnequal(iterationSequenceGet(SetModel_c_IterableModel_f_iterationSequence(v_this_extension),
-        intToRef(anon_builtin_5)), element))) ==>
+        intToRef(anon_builtin_4)), element))) ==>
     (unfolding acc(SetModel_unique(ret_9), wildcard) in
       intFromRef(SetModel_g_size(ret_9)) ==
       (let anon_builtin_neg1 ==
@@ -5469,9 +5471,9 @@ method plusSetElementModel(v_this_extension: Ref, element: Ref)
       hasFixedEquality(element) ==> boolFromRef(contains(ret_9, element)))
   ensures (unfolding acc(SetModel_unique(ret_9), wildcard) in
       (unfolding acc(SetModel_unique(v_this_extension), wildcard) in
-        (forall anon_builtin_6: Ref ::
-          { boolFromRef(contains(ret_9, anon_builtin_6)) }
-          isSubtype(typeOf(anon_builtin_6), nullable(anyType())) ==>
-          fixedUnequal(anon_builtin_6, element) ==>
-          boolFromRef(contains(ret_9, anon_builtin_6)) ==
-          boolFromRef(contains(v_this_extension, anon_builtin_6)))))
+        (forall anon_builtin_5: Ref ::
+          { boolFromRef(contains(ret_9, anon_builtin_5)) }
+          isSubtype(typeOf(anon_builtin_5), nullable(anyType())) ==>
+          fixedUnequal(anon_builtin_5, element) ==>
+          boolFromRef(contains(ret_9, anon_builtin_5)) ==
+          boolFromRef(contains(v_this_extension, anon_builtin_5)))))

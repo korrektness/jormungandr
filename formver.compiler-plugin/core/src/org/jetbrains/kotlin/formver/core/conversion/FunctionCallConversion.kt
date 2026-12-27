@@ -5,7 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.formver.common.FunctionBinding
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.types.isString
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
@@ -24,7 +25,7 @@ import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
+import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -43,8 +44,8 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.receiverRequiringModelOwne
 private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunctionSymbol<*>) -> ExpEmbedding?
 
 /**
- * The special cases of function-call conversion, in precedence order, before [libraryModelHandlers]. The first handler
- * to return a result converts the call; a call that none takes is converted as an ordinary call.
+ * Language and specification calls that take precedence over external models. The first handler to return a result
+ * converts the call. [convertCallOf] selects the model for the remaining calls.
  */
 private val callHandlers: List<CallHandler> = listOf(
     { call, symbol ->
@@ -81,14 +82,6 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, symbol -> if (symbol.isFormverFunctionNamed("proof")) convertProofBlock(call) else null },
     { call, _ -> convertPureCallbackInvoke(call) },
     { call, symbol -> convertCallThatOnlyRunsArgument(call, symbol) },
-    { call, symbol -> convertComparableOrder(call, symbol) },
-    { call, _ -> convertUnownedSpecifiedMember(call) },
-    { call, symbol -> convertUnknownEqualityQuery(call, symbol) },
-    { call, _ ->
-        registerKeyEquality(call)
-        null
-    },
-    { call, _ -> convertGetOrPut(call) },
 )
 
 /**
@@ -96,6 +89,7 @@ private val callHandlers: List<CallHandler> = listOf(
  * callable with a user's external model skips them, so that its call gets the contract of that model.
  */
 private val libraryModelHandlers: List<CallHandler> = listOf(
+    { call, symbol -> convertComparableOrder(call, symbol) },
     { call, _ -> if (call.isGenericArrayElementAccess(session)) convertGenericArrayElementAccess(call) else null },
     { call, symbol -> if (symbol.isGenericArrayFactory(session)) convertGenericArrayFactory(call) else null },
     { call, symbol -> convertArrayOf(call, symbol) },
@@ -104,8 +98,7 @@ private val libraryModelHandlers: List<CallHandler> = listOf(
     { call, _ -> convertPropertyComponent(call) },
     { call, _ -> call.arrayBulk(session)?.let { convertArrayBulk(call, it) } },
     { call, symbol -> convertArraySearch(call, symbol) },
-    { call, _ -> convertStdlibHof(call) },
-    { call, _ -> convertRangeMembership(call) },
+    { call, symbol -> convertGuard(call, this, symbol) },
     { call, _ -> convertCoercion(call) },
     { call, _ -> convertFixedEqualityTest(call) },
     { call, _ -> convertHashCode(call) },
@@ -118,10 +111,10 @@ private val libraryModelHandlers: List<CallHandler> = listOf(
 )
 
 internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConversionContext): ExpEmbedding {
-    val symbol = functionCall.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
-        ?: throw NotImplementedError("Only functions are expected as callables of function calls, got ${functionCall.toResolvedCallableSymbol()}")
-    val model = symbol.externalSpecificationSymbol(data.session)
-    if (model != symbol && model.pureCallbackParameterIndices(data.session).isNotEmpty()) {
+    val symbol = functionCall.toResolvedCallableSymbol()
+    if (symbol !is FirFunctionSymbol<*>) throw NotImplementedError("Only functions are expected as callables of function calls, got $symbol")
+    val binding = data.session.externalSpecifications?.functionBinding(symbol)
+    if (binding != null && binding.model.pureCallbackParameterIndices(data.session).isNotEmpty()) {
         throw UnsupportedFeatureException(functionCall.source, "call to an external model with @Pure callback parameters")
     }
     data.requireLawfulTypeArguments(functionCall, symbol)
@@ -131,13 +124,12 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
         data.recordAlwaysSharedConstruction(functionCall, symbol)
     }
     if (!symbol.isLemma(data.session)) {
-        val converted = data.withDeferredToString(functionCall, convertCallOf(functionCall, data, symbol))
-        val result = data.withOptionalUpperEnd(functionCall, data.convertsRangeMembership(functionCall, symbol), converted)
+        val result = data.withDeferredToString(functionCall, data.convertCallOf(functionCall, symbol, binding))
         val forgets = data.isSharedIteratorStep(functionCall) && !functionCall.callEffect(data.session).keepsSharedState
         return if (forgets) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
     }
     val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
-    return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })
+    return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, symbol, binding) })
 }
 
 /** A synthetic loop iterator obtained through the unchecked path may run source code at each step. */
@@ -149,13 +141,25 @@ internal fun StmtConversionContext.isSharedIteratorStep(call: FirFunctionCall): 
     val initialization = iterator.resolvedInitializer as? FirFunctionCall ?: return false
     val factory = initialization.toResolvedCallableSymbol() ?: return false
     val receiver = context(checkerContext) { initialization.receiverRequiringModelOwnership(factory) } ?: return false
-    return !isImmutable(receiver) && !ownsReceiverBefore(initialization, receiver)
+    return !isImmutableView(receiver) && !canUseOwnedModel(initialization, factory, receiver)
 }
 
-private fun convertCallOf(functionCall: FirFunctionCall, data: StmtConversionContext, symbol: FirFunctionSymbol<*>): ExpEmbedding =
-    (if (symbol.hasUserModel(data.session)) callHandlers else callHandlers + libraryModelHandlers)
-        .firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
-        ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
+private fun StmtConversionContext.convertCallOf(
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, binding: FunctionBinding?,
+): ExpEmbedding {
+    val userModel = binding?.userModel
+    val range = call.rangeTest(symbol, session)
+    if (range != null) {
+        range.rejectReassignedOperands()
+        if (userModel == null) convertRangeMembership(call, range)?.let { return it }
+    }
+    val result = callHandlers.firstNotNullOfOrNull { it(call, symbol) }
+        ?: convertModelCall(call, symbol, binding)
+        ?: convertGetOrPut(call, userModel)
+        ?: libraryModelHandlers.takeIf { userModel == null }?.firstNotNullOfOrNull { it(call, symbol) }
+        ?: convertOrdinaryFunctionCall(call, this, symbol)
+    return if (range == null) result else withOptionalUpperEnd(range, result)
+}
 
 /** Whether [this] lambda consists of one expression of type `String`, whose conversion to a message runs no code of the program. */
 private fun FirAnonymousFunction.returnsOnlyString(): Boolean {
@@ -164,31 +168,27 @@ private fun FirAnonymousFunction.returnsOnlyString(): Boolean {
     return value?.resolvedType?.isString == true
 }
 
-private fun convertOrdinaryFunctionCall(
+private fun convertGuard(
     functionCall: FirFunctionCall,
     data: StmtConversionContext,
     symbol: FirFunctionSymbol<*>,
-): ExpEmbedding {
+): ExpEmbedding? {
     val id = symbol.callableId
-    val isUnboundKotlinFunction = id.packageName == FqName("kotlin") && id.className == null && !symbol.hasUserModel(data.session)
-    if (data.mayThrow() && isUnboundKotlinFunction) {
+    if (id.packageName != FqName("kotlin") || id.className != null) return null
+    if (data.mayThrow() && symbol.isLibraryDeclaration()) {
         if (id.callableName.asString() in listOf("require", "check")) {
-            val mapping = functionCall.resolvedArgumentMapping
-            val conditionArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "value" }?.key
-                ?: functionCall.arguments.first()
-            val messageArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "lazyMessage" }?.key
-                ?: functionCall.arguments.getOrNull(1)
-            val message = messageArg?.let { data.convert(it).ignoringMetaNodes() }
-            if (message == null || message is LambdaExp) {
-                data.executionAudit.evaluate(messageArg)
-                val failure = Block {
-                    if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
-                    val makesString = message is LambdaExp && !message.function.returnsOnlyString()
-                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
-                }
-                return data.evaluateOperands(listOf(data.operandOf(functionCall, conditionArg)))
-                    .around { (condition) -> If(condition, UnitLit, failure, buildType { unit() }) }
+            val sources = functionCall.callSlots(symbol).sources
+            val conditionArg = checkNotNull(sources.first())
+            val messageArg = sources.getOrNull(1)
+            val message = messageArg?.let { data.lambdaArgument(it.unwrapArgument()) ?: return null }
+            data.executionAudit.evaluate(messageArg)
+            val failure = Block {
+                if (message != null) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
+                val makesString = message != null && !message.function.returnsOnlyString()
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
             }
+            return data.evaluateOperands(listOf(data.operandOf(functionCall, conditionArg)))
+                .around { (condition) -> If(condition, UnitLit, failure, buildType { unit() }) }
         }
         if (id.callableName.asString() == "error") {
             return data.evaluateOperands(functionCall.arguments.map { data.operandOf(functionCall, it) }).around { values ->
@@ -200,6 +200,14 @@ private fun convertOrdinaryFunctionCall(
             }
         }
     }
+    return null
+}
+
+private fun convertOrdinaryFunctionCall(
+    functionCall: FirFunctionCall,
+    data: StmtConversionContext,
+    symbol: FirFunctionSymbol<*>,
+): ExpEmbedding {
     val callee = data.embedAnyFunction(symbol)
     data.reportOpaqueLibraryCall(functionCall, symbol, callee)
     val returnType = data.embedType(functionCall.resolvedType)

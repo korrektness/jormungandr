@@ -32,12 +32,11 @@ three things part of every result:
   verifies, because it relies on the constructor's promise
   (`language/soundness/construction.kt::constructImpossible`).
 - **Library contracts.** `conversion/StdLibConverter.kt` gives Kotlin library
-  functions contracts by name, and external specifications give library
+  functions and properties contracts by declaration and signature, and external specifications give library
   declarations contracts, observers and laws (see "External specifications"
   below). They are trusted for the library's code. An override in the
   sources is checked against the contract of an external specification that
-  applies to it, and trusted to comply with the rest, such as purity and the
-  contracts of `StdLibConverter.kt`.
+  applies to it, and trusted to comply with the rest, such as purity.
 - **Opaque calls.** For a call or read reported as `OPAQUE_CALL`
   (SPECIFICATIONS.md, "Verification Control"), the result says nothing about
   what the call computes. Test: `language/reporting/opaque_calls.kt::firstQuote,tableEntry`.
@@ -85,7 +84,7 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   library function the program calls. A call may be assumed to throw only
   where it holds (SPECIFICATIONS.md, "Conditions for throwing").
 - `library contract`: a contract that `conversion/StdLibConverter.kt` gives a
-  library function by name.
+  library function or property by declaration and signature.
 - `opaque library call`: a library callable without a model that the program
   calls or reads as the opaque library call (SPECIFICATIONS.md, "Verification
   Control").
@@ -1357,7 +1356,8 @@ that of `Any` or `Enum`, generated for a data class, or [proved lawful](#lawful-
 three neither throw nor have effects; the trust report lists each bound query a verified declaration calls as
 `pure element equality`. A call with any other argument is an
 [opaque call](#reading-a-result) that may also change shared state (`convertUnknownEqualityQuery` in
-`conversion/KeyedCollections.kt`). The caller gives up an owned argument whose `equals` or `hashCode` may run code of the
+`conversion/KeyedCollections.kt`). A receiver that cannot use the model takes the unchecked path instead. A search with
+unknown equality is impure on both paths. The caller gives up an owned argument whose `equals` or `hashCode` may run code of the
 program (`implicitlyKeptOperands` in `ImplicitCalls.kt` of `facts`), although the model is `@Pure`.
 
 Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/soundness/unknown_equality.kt`,

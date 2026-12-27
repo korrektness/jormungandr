@@ -10,8 +10,6 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirSafeCallExpression
-import org.jetbrains.kotlin.fir.expressions.arguments
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
@@ -33,11 +31,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.asPosition
-import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
 import org.jetbrains.kotlin.formver.facts.collectTails
 import org.jetbrains.kotlin.formver.facts.removeCast
 import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
@@ -61,6 +56,9 @@ internal fun StmtConversionContext.immutableObservation(
         resolver.immutableTwins.application(function, actuals, source.asPosition)
     }
 }
+
+internal fun StmtConversionContext.isImmutableView(receiver: FirExpression): Boolean =
+    isImmutable(receiver) && !isMutableCollection(receiver.resolvedType)
 
 private fun StmtConversionContext.isMutableCollection(type: ConeKotlinType): Boolean =
     type.isSubtypeOf(StandardClassIds.MutableCollection.constructClassLikeType(arrayOf(ConeStarProjection)), session) ||
@@ -131,22 +129,15 @@ internal fun StmtConversionContext.frozenResult(call: FirFunctionCall, value: Ex
 }
 
 /**
- * Converts [access], a member or extension whose model owns its receiver, on an immutable [receiver]; `null` when the
- * receiver is not immutable or is cast to a mutable collection. A pure one reads the twin of its model, and a collection
- * template iterates the immutable collection itself. Any other gets an owned collection with the same contents, since no
+ * Converts [access] on an immutable view of [receiver]. A pure one reads the twin of its model.
+ * Any other gets an owned collection with the same contents, since no
  * function of a read-only collection modifies it.
  */
 internal fun StmtConversionContext.convertImmutableMember(
     access: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>, receiver: FirExpression,
 ): ExpEmbedding? {
-    if (!isImmutable(receiver) || isMutableCollection(receiver.resolvedType)) return null
     val call = access as? FirFunctionCall
     val function = callee as? FirFunctionSymbol<*>
-    if (call != null && function != null) {
-        convertUnknownEqualityQuery(call, function)?.let { return it }
-        registerKeyEquality(call)
-        if (call.isCollectionLoop(session)) convertStdlibHof(call)?.let { return it }
-    }
     val returnType = embedType(access.resolvedType)
     if (callee.isPure(session)) {
         val model = when (callee) {
@@ -154,45 +145,46 @@ internal fun StmtConversionContext.convertImmutableMember(
             is FirFunctionSymbol<*> -> embedAnyFunction(callee) as? NonInlineCallable
             else -> null
         } ?: return null
-        val operands = listOf(operandOf(access, receiver)) + call?.arguments.orEmpty().map { operandOf(access, it) }
-        return evaluateOperands(operands).around { args ->
+        fun observe(args: List<ExpEmbedding>) =
             immutableObservation(model, args, access.source).withNewTypeInvariants(returnType) { proven = true }
+        if (call != null && function != null) {
+            return evaluateCallArguments(call, function, model, reuseReceiver = false) { args, _ -> observe(args) }
         }
+        val operands = (listOf(receiver) + access.contextArguments).map { operandOf(access, it) }
+        return evaluateOperands(operands).around(::observe)
     }
     if (call == null || function == null || !hasCollectionIterationModels(isMap(receiver.resolvedType))) return null
-    if (call.resolvedArgumentMapping?.values?.map { it.symbol }.orEmpty() != function.valueParameterSymbols) return null
-    val operands = evaluateOperands(
-        listOf(operandOf(call, receiver)) + call.contextAndExplicitArguments.map { operandOf(call, it) },
-    )
-    return operands.around { values -> copyThenCall(access, call, function, receiver, values, returnType) }
+    val model = embedAnyFunction(function)
+    return evaluateCallArguments(call, function, model, reuseReceiver = false) { values, sources ->
+        copyThenCall(call, function, receiver, values.first()) { copy ->
+            insertCallAt(call, model, listOf(copy) + values.drop(1), returnType, listOf(null) + sources.drop(1))
+        }
+    }
 }
 
 private fun StmtConversionContext.copyThenCall(
-    access: FirQualifiedAccessExpression, call: FirFunctionCall, function: FirFunctionSymbol<*>, receiver: FirExpression,
-    values: List<ExpEmbedding>, returnType: TypeEmbedding,
+    call: FirFunctionCall, function: FirFunctionSymbol<*>, receiver: FirExpression,
+    value: ExpEmbedding, invoke: (ExpEmbedding) -> ExpEmbedding,
 ): ExpEmbedding {
     val map = isMap(receiver.resolvedType)
-    val immutable = declareAnonVar(embedType(receiver), values.first())
+    val immutable = declareAnonVar(embedType(receiver), value)
     val copy = freshAnonVar(embedType(receiver))
     return Block {
         add(immutable)
         add(Declare(copy, unconstrainedOwnedValue(copy.type), targetOwned = true))
-        addAll(assumeSameContents(copy, immutable.variable, map, access.source))
+        addAll(assumeSameContents(copy, immutable.variable, map, call.source))
         if (map) addAll(assumeRehashedTypes(call, function)?.invoke(copy).orEmpty())
         else receiver.resolvedType.typeArguments.singleOrNull()?.type?.let { element ->
             val elements = declareAnonVar(
                 buildType { iterationSequence() },
                 WithPosition(
-                    collectionIterationSequence(immutable.variable, access.source, immutable = true),
-                    checkNotNull(access.source), specificationSnapshot = true,
+                    collectionIterationSequence(immutable.variable, call.source, immutable = true),
+                    checkNotNull(call.source), specificationSnapshot = true,
                 ),
             )
             add(elements)
             add(assumeElementType(elements.variable, embedType(element)))
         }
-        add(insertCallAt(
-            call, embedAnyFunction(function), listOf(copy) + values.drop(1), returnType,
-            listOf(null) + call.writtenOperands().drop(1),
-        ))
+        add(invoke(copy))
     }
 }

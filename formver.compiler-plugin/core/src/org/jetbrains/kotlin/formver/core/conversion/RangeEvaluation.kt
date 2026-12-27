@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.expressions.argument
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.symbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -61,8 +62,8 @@ private val rangeFactories = setOf("rangeTo", "rangeUntil", "until")
 private val indicesPackages = setOf(FqName("kotlin.collections"), FqName("kotlin.text"))
 
 /** The operands of this call when it is a membership test in a range written at the test. */
-internal fun FirFunctionCall.rangeTest(session: FirSession): RangeTest? {
-    val id = toResolvedCallableSymbol()?.callableId ?: return null
+internal fun FirFunctionCall.rangeTest(symbol: FirFunctionSymbol<*>, session: FirSession): RangeTest? {
+    val id = symbol.callableId
     if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || arguments.size != 1) return null
     val range = explicitReceiver ?: return null
     val source = range.toResolvedCallableSymbol(session)?.callableId ?: return null
@@ -110,14 +111,9 @@ private fun ProgramConversionContext.runsNoCode(expression: FirExpression): Bool
 private val ConeKotlinType.comparesWithoutProgramCode: Boolean
     get() = classId in StandardClassIds.primitiveTypes || classId in StandardClassIds.unsignedTypes || classId == StandardClassIds.String
 
-/**
- * [result], the value of [call], where the backend may leave out the evaluation of the upper end of a range written there.
- * [convertRangeMembership] accounts for that itself, so [result] stays as it is when [isConverted] holds.
- */
-internal fun StmtConversionContext.withOptionalUpperEnd(call: FirFunctionCall, isConverted: Boolean, result: ExpEmbedding): ExpEmbedding {
-    val test = call.rangeTest(session) ?: return result
-    test.rejectReassignedOperands()
-    if (!allowsOpaqueExpression || isConverted) return result
+/** The value of [test] outside [convertRangeMembership], where the backend may leave out its upper end. */
+internal fun StmtConversionContext.withOptionalUpperEnd(test: RangeTest, result: ExpEmbedding): ExpEmbedding {
+    if (!allowsOpaqueExpression) return result
     if (!test.mayLeaveOutHigh || runsNoCode(test.high)) return result
     if (test.low != null && !test.element.resolvedType.comparesWithoutProgramCode) throw UnsupportedFeatureException(
         test.high.source, "an upper range end with effects in a range of ${test.element.resolvedType}, which Kotlin may leave out",

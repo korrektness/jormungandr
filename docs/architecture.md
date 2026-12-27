@@ -95,7 +95,7 @@ Update `SPECIFICATIONS.md` with every change that users can observe.
 |:-------|:------|
 | Convert a new Kotlin construct | `conversion/StmtConversionVisitor.kt`, usually calling a file of its own in `conversion/` |
 | New `ExpEmbedding` node | `embeddings/expression/`, where the node implements one of the kinds in `NodeKinds.kt`, `embeddings/ExpVisitor.kt`, `linearization/LinearizationVisitor.kt`, `purity/ExpPurityVisitor.kt`. The compiler rejects these visitors until they handle the node, and for a new `CallNode` also the queries that match calls. `DebugTreeViewVisitor.kt` falls back to a generic rendering instead. |
-| Contract for a library declaration | A file in `formver.compiler-plugin/plugin/resources/external-specs`. `conversion/StdLibConverter.kt` holds contracts that are attached by name instead. |
+| Contract for a library declaration | A file in `formver.compiler-plugin/plugin/resources/external-specs`. `conversion/StdLibConverter.kt::stdLibContract` matches built-in contracts by library declaration and signature, for conversion, opaque diagnostics and trust reporting. |
 | Fact that SnaKt assumes without proof | `TrustReport.kt`, `conversion/TrustedAssumptionCollector.kt`, and in [Soundness](soundness.md) both [The trust report](soundness.md#the-trust-report) and an entry in the [Register](soundness.md#register) that names a test abusing the assumption |
 | New diagnostic | `FailureKind` in `Failure.kt`, its wording in `FailureToFirRenderer.kt`, and the section of `SPECIFICATIONS.md` on the feature |
 | Compiler option | `FormalVerificationPluginNames.kt`, `PluginConfiguration.kt`, `FormalVerificationCommandLineProcessor.kt`, `FormalVerificationPluginComponentRegistrar.kt`, then `FormVerExtension.kt` and `FormVerSubplugin.kt` for Gradle, and [Configuration](configuration.md) |
@@ -121,7 +121,7 @@ These forms become an `Invocation`:
 
 - a call of a function that has a Viper method, and a call of a custom setter, from `embeddings/expression/Invocation.kt::invokeMethod`;
 - code that has no Viper method and that the program does not show, from `conversion/Invocation.kt::runUnmodelled`,
-  `conversion/Invocation.kt::invokeFunctionValue` or `conversion/UnownedLibraryMembers.kt::convertUnownedSpecifiedMember`: a call
+  `conversion/Invocation.kt::invokeFunctionValue` or `conversion/UnownedLibraryMembers.kt::uncheckedMember`: a call
   of a function value, an unchecked library member, a compiled default value and a `String.trim` reference. Its value is a
   separate expression after the `Invocation`;
 - a read of an opaque property, a Java field or the storage of a delegate, from `conversion/Invocation.kt::readUnmodelled`;
@@ -140,11 +140,11 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 | Kotlin form | Converted by |
 |:------------|:-------------|
 | Ordinary call, including reordered arguments, defaults, data class `copy` and `@Pure` callback parameters | `conversion/FunctionCallConversion.kt::convertOrdinaryFunctionCall` uses `conversion/CallArgumentConversion.kt::evaluateCallArguments` for evaluation and `conversion/ExceptionFreeLibraryCalls.kt::insertCallAt` for invocation. `CallSlots` separates written order from the formal order of values and ownership sources. |
-| `require`, `check` and `error` | A branch of `convertOrdinaryFunctionCall`, in code where SnaKt tracks exceptions; otherwise the general case |
+| `require`, `check` and `error` | `conversion/FunctionCallConversion.kt::convertGuard` in code where SnaKt tracks exceptions, unless a user model applies; otherwise the general case |
 | Vararg elements | `conversion/VarargConversion.kt::convertVarargArray` |
-| Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::callHandlers,libraryModelHandlers`, lists of handlers tried in order before the ordinary path. Each converts its own operands. A library callable with a user's external model skips the second list. |
+| Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::convertCallOf` tries `callHandlers`, then `convertModelCall` for receiver ownership, searches and loop templates, then `convertGetOrPut` and `libraryModelHandlers`. `ExternalSpecificationRegistry.functionBinding` identifies the model. A user model skips loop templates and the last list; it replaces `getOrPut` only with a specification. |
 | Membership in a range written at the test | `conversion/RangeConversion.kt` for `Int`, `Long` and `Char`, otherwise the ordinary path. `conversion/RangeEvaluation.kt` says for both when Kotlin evaluates the upper end |
-| Member of a specified library class on a receiver the caller does not own | `conversion/UnownedLibraryMembers.kt::convertUnownedSpecifiedMember`, which passes an immutable receiver on to `conversion/ImmutableCollections.kt::convertImmutableMember` |
+| Member of a specified library class on a receiver the caller does not own | `conversion/UnownedLibraryMembers.kt::withModelReceiver` handles both calls and properties. `conversion/ImmutableCollections.kt::convertImmutableMember` uses `evaluateCallArguments` for calls on immutable views. |
 | Call of a function value | `conversion/FunctionCallConversion.kt::convertImplicitInvoke` for `f(x)`, `conversion/CallableReferences.kt::convertExplicitReferenceInvocation` for `f.invoke(x)` on a callable reference, and `conversion/PureCallbacks.kt::convertPureCallbackInvoke` for a `@Pure` callback parameter. A function value that is called, rather than inlined or applied as `@Pure`, gets its node from `conversion/Invocation.kt` |
 | Call of an `@OnlyRunsArgument` function with a lambda literal | `conversion/OnlyRunsArgument.kt::convertCallThatOnlyRunsArgument` |
 | Callable reference | `conversion/CallableReferences.kt` |

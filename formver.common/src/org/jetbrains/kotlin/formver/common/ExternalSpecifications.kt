@@ -51,6 +51,11 @@ data class ExternalSpecificationError(val symbol: FirBasedSymbol<*>, val conditi
 /** Which external specification models a callable: one that the user supplies, one that SnaKt bundles, or none. */
 enum class CalleeModel { USER, BUNDLED, NONE }
 
+/** A function's external specification and the origin of that specification. */
+data class FunctionBinding(val model: FirFunctionSymbol<*>, val kind: CalleeModel) {
+    val userModel: FirFunctionSymbol<*>? get() = model.takeIf { kind == CalleeModel.USER }
+}
+
 /** Session-local bindings; all analyses see the same resolved declarations. */
 @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class, ScopeFunctionRequiresPrewarm::class)
 class ExternalSpecificationRegistry(session: FirSession, private val sources: ExternalSpecSources) : FirExtensionSessionComponent(session) {
@@ -115,9 +120,17 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
 
     fun calleeModel(symbol: FirCallableSymbol<*>): CalleeModel {
         initialize()
-        val model = modelCallable(symbol) ?: return CalleeModel.NONE
-        return if (isBundledModel(model)) CalleeModel.BUNDLED else CalleeModel.USER
+        return modelCallable(symbol)?.let(::modelKind) ?: CalleeModel.NONE
     }
+
+    fun functionBinding(symbol: FirFunctionSymbol<*>): FunctionBinding? {
+        initialize()
+        val model = modelCallable(symbol) ?: return null
+        return FunctionBinding(model as FirFunctionSymbol<*>, modelKind(model))
+    }
+
+    private fun modelKind(model: FirCallableSymbol<*>): CalleeModel =
+        if (isBundledModel(model)) CalleeModel.BUNDLED else CalleeModel.USER
 
     private fun isBundledModel(model: FirBasedSymbol<*>): Boolean =
         containerFile(model)?.sourceFile?.path?.let(sources::isBundled) == true

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.core.isMapEntryObserver
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -27,7 +28,6 @@ import org.jetbrains.kotlin.formver.common.TrustedAssumption
 import org.jetbrains.kotlin.formver.common.trustName
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.isNonRetainingStdlibMember
@@ -174,7 +174,7 @@ class TrustedAssumptionCollector(
         if (assumption.kind != TrustedAssumption.Kind.BUNDLED_SPEC || target !is FirCallableSymbol<*>) return
         val callableId = target.unwrapFakeOverrides().callableId
         if (callableId == LIST_ITERATOR) trusted += TrustedAssumption(TrustedAssumption.Kind.SNAPSHOT_ITERATOR, assumption.name)
-        if (callableId in PURE_ELEMENT_EQUALITY_QUERIES) {
+        if (callableId in equalityQueries && target.isPure(session)) {
             trusted += TrustedAssumption(TrustedAssumption.Kind.PURE_ELEMENT_EQUALITY, assumption.name)
         }
     }
@@ -211,14 +211,9 @@ class TrustedAssumptionCollector(
         }
     }
 
-    /**
-     * Records the contract that [StdLibConverter.kt] gives [signature], the signature of [symbol], when [symbol] is a
-     * library callable. A source declaration verifies its own body against that contract. An external spec model is a
-     * source declaration too: its contract comes from the spec, and [recordBinding] records it.
-     */
-    fun recordLibraryContract(symbol: FirCallableSymbol<*>, signature: NamedFunctionSignature) {
-        if (symbol.origin == FirDeclarationOrigin.Source) return
-        if (signature.stdLibPostconditions(signature.returns).isEmpty()) return
+    /** Records the built-in contract of [symbol]. [recordBinding] records external specifications instead. */
+    fun recordLibraryContract(symbol: FirCallableSymbol<*>) {
+        if (symbol.stdLibContract() == null) return
         trusted += TrustedAssumption(TrustedAssumption.Kind.LIBRARY_CONTRACT, symbol.trustName)
     }
 }
@@ -240,17 +235,6 @@ fun TrustLedger.record(file: String, label: String, trust: RecordedTrust) =
     record(file, label, { trust.semanticOptIns }) { trust.assumptions() }
 
 private val LIST_ITERATOR = CallableId(StandardClassIds.List, Name.identifier("iterator"))
-
-/** The collection queries whose bundled `@Pure` models compare elements or keys with their `equals` and `hashCode`. */
-private val PURE_ELEMENT_EQUALITY_QUERIES = setOf(
-    CallableId(StandardClassIds.Collection, Name.identifier("contains")),
-    CallableId(StandardClassIds.List, Name.identifier("contains")),
-    CallableId(StandardClassIds.List, Name.identifier("indexOf")),
-    CallableId(StandardClassIds.Set, Name.identifier("contains")),
-    CallableId(StandardClassIds.Map, Name.identifier("containsKey")),
-    CallableId(StandardClassIds.Map, Name.identifier("containsValue")),
-    CallableId(StandardClassIds.Map, Name.identifier("get")),
-)
 
 private class CalleeCollector : FirVisitorVoid() {
     val callees = mutableSetOf<FirCallableSymbol<*>>()

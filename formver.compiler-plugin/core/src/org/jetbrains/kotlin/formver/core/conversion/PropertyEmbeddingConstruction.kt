@@ -153,7 +153,7 @@ private fun ProgramConverter.embedAccessorFunction(
     val accessor = if (functionType.paramTypes.isEmpty()) symbol.getterSymbol else symbol.setterSymbol
     if (accessor != null && accessor.hasTypedHeader(session)) return@with accessor.typedHeader(name)
     functionType.toGenericAccessorSignature(defaultBehaviour).toNamedSignature(name)
-        .also { trust.recordLibraryContract(symbol, it.signature) }
+        .also { trust.recordLibraryContract(symbol) }
         .toNonInlineSignature(symbol = null).toCompleteSignature(symbol.source) {
             preconditions {
                 args {
@@ -165,7 +165,7 @@ private fun ProgramConverter.embedAccessorFunction(
                     provenInvariants()
                 }
                 relation(resultFact)
-                stdLib()
+                stdLib(symbol)
             }
         }
 }.let { it.copy(signature = withAccessorThrowsCondition(symbol, it.signature.copy(accessedProperty = symbol))) }.also {

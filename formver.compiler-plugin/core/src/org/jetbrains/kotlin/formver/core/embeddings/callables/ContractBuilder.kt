@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.core.embeddings.callables
 
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.formver.core.conversion.stdLibPostconditions
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AccEmbedding
@@ -169,8 +170,8 @@ class PostconditionScope(
         relation(signature.formalArgs, signature.returns)?.let(list::add)
     }
 
-    fun stdLib() {
-        list.addAll(signature.stdLibPostconditions(signature.returns))
+    fun stdLib(declaration: FirCallableSymbol<*>? = signature.symbol) {
+        list.addAll(signature.stdLibPostconditions(declaration))
     }
 }
 

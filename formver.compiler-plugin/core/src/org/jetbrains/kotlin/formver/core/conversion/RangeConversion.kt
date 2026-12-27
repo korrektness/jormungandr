@@ -92,9 +92,10 @@ private fun compare(a: ExpEmbedding, aKind: IntegerKind?, b: ExpEmbedding, bKind
  * unevaluated where [RangeTest.mayLeaveOutHigh] says so and the element is below the lower end. `x !in r` is the
  * negation of such a call.
  */
-fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbedding? {
-    val (range, element) = call.integerRangeTest(session) ?: return null
+internal fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall, test: RangeTest): ExpEmbedding? {
     val rangeCall = checkNotNull(call.explicitReceiver)
+    val range = rangeCall.rangeLiteral(session) ?: return null
+    val element = test.element.operand()?.takeIf { (it.kind == null) == (range.low.kind == null) } ?: return null
     executionAudit.consume(rangeCall)
     executionAudit.evaluate(rangeCall)
     fun isAboveLow(low: ExpEmbedding, x: ExpEmbedding) = compare(low, range.low.kind, x, element.kind, strict = false)
@@ -103,7 +104,7 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
     val low = operandOf(rangeCall, range.low.expression)
     val high = operandOf(rangeCall, range.high.expression)
     val x = operandOf(call, element.expression)
-    val mayLeaveOutHigh = allowsOpaqueExpression && !high.value.isPure() && call.rangeTest(session)?.mayLeaveOutHigh == true
+    val mayLeaveOutHigh = allowsOpaqueExpression && !high.value.isPure() && test.mayLeaveOutHigh
     if (!mayLeaveOutHigh) {
         return evaluateInOrder(listOf(low, high, x)).around { (lowValue, highValue, elementValue) ->
             And(isAboveLow(lowValue, elementValue), isBelowHigh(elementValue, highValue))
@@ -125,18 +126,6 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
         )
     }
 }
-
-/** The range literal and the element of this call when [convertRangeMembership] converts it. */
-private fun FirFunctionCall.integerRangeTest(session: FirSession): Pair<RangeLiteral, Operand>? {
-    val id = toResolvedCallableSymbol()?.callableId ?: return null
-    if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || arguments.size != 1) return null
-    val range = explicitReceiver?.rangeLiteral(session) ?: return null
-    return argument.operand()?.takeIf { (it.kind == null) == (range.low.kind == null) }?.let { range to it }
-}
-
-/** Whether [convertRangeMembership] converts [call], a call of [symbol]. */
-internal fun ProgramConversionContext.convertsRangeMembership(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): Boolean =
-    !symbol.hasUserModel(session) && call.integerRangeTest(session) != null
 
 /** How a coercion function compares two of its operands with `<`, and its result [type]. */
 private class Coercion(private val type: TypeEmbedding, val less: (ExpEmbedding, ExpEmbedding) -> ExpEmbedding) {

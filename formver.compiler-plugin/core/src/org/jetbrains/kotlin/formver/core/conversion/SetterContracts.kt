@@ -60,7 +60,6 @@ internal fun FirPropertyAccessorSymbol.hasTypedHeader(session: FirSession): Bool
 context(converter: ProgramConverter)
 internal fun FirPropertyAccessorSymbol.typedHeader(name: SymbolicName): SignatureWithTarget<NonInlineFunctionSignature> {
     val header = toFunctionSignature().toNamedSignature(name).toNonInlineSignature(this)
-    converter.trust.recordLibraryContract(propertySymbol, header.signature)
     val contract = if (exportsContract(converter.session)) converter.embedContract(this, header.signature, header.returnTarget) else null
     return header.toCompleteSignature(propertySymbol.source) {
         userFunctionContract()

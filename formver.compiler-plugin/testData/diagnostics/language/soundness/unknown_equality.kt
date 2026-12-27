@@ -90,6 +90,10 @@ fun <!VIPER_TEXT!>getOrPutTwice<!>(cells: @Unique @Borrowed MutableMap<Cell, Int
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>first == second<!>)
 }
 
+fun <!VERIFICATION_SKIPPED!>specifiedSharedQuery<!>(cells: List<Cell>, other: Cell) {
+    verify(<!PURITY_VIOLATION, UNCHECKED_LIBRARY_CALL!>cells.contains(other)<!>)
+}
+
 fun <!VERIFICATION_SKIPPED!>specifiedQuery<!>(cells: @Unique @Borrowed List<Cell>, other: Cell) {
     verify(<!PURITY_VIOLATION!>cells.contains(other) || !cells.contains(other)<!>)
 }

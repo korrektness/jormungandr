@@ -22,13 +22,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.calleeModel
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
-import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -114,7 +111,7 @@ internal fun StmtConversionContext.assumeRehashedTypes(
     }
 }
 
-private val equalityQueries: Set<CallableId> = listOf(
+internal val equalityQueries: Set<CallableId> = listOf(
     "Collection.contains", "List.contains", "List.indexOf", "Set.contains",
     "Map.containsKey", "Map.containsValue", "Map.get",
     "ArrayDeque.contains", "ArrayDeque.indexOf", "ArrayDeque.lastIndexOf",
@@ -123,18 +120,10 @@ private val equalityQueries: Set<CallableId> = listOf(
 /**
  * Converts a [call] with a bundled model that searches a collection for a value whose static type does not have known equality; see
  * [hasKnownEquality]. The search calls the value's `equals`, so it may throw or run code of the program, its result is
- * arbitrary, and a specification cannot contain it. Any other search registers its argument with
- * [registerFixedEquality], and this function returns `null` for it.
+ * arbitrary, and a specification cannot contain it.
  */
-internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
-    if (symbol.unwrapFakeOverrides().callableId !in equalityQueries) return null
-    if (symbol.calleeModel(session) != CalleeModel.BUNDLED) return null
-    val query = call.arguments.singleOrNull() ?: return null
-    if (hasKnownEquality(query.resolvedType)) {
-        registerFixedEquality(query.resolvedType)
-        return null
-    }
-    val receiver = call.dispatchReceiver ?: return null
+internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunctionCall, symbol: FirFunctionSymbol<*>, query: FirExpression): ExpEmbedding {
+    val receiver = checkNotNull(call.dispatchReceiver)
     val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
     return operands.around { unknownEqualitySearch(call, symbol, it, embedType(call.resolvedType)) }
 }
@@ -183,8 +172,8 @@ internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCal
  * key does not have known equality; see [hasKnownEquality]. The receiver must be read from `this`, parameters and `val`s without
  * accessor code; `null` for any other receiver or call, and when a model of `getOrPut` that the user supplies has a specification.
  */
-internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEmbedding? {
-    if (!call.isMutableMapGetOrPut() || hasUserSpecification(call)) return null
+internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall, userModel: FirFunctionSymbol<*>?): ExpEmbedding? {
+    if (!call.isMutableMapGetOrPut() || userModel?.checkedSpecification(session, checkerContext) != null) return null
     val receiver = call.extensionReceiver?.takeIf { it.isFixedPath(session) && ownsReceiverBefore(call, it) } ?: return null
     val get = modelledMember(StandardClassIds.Map, "get") ?: return null
     val put = modelledMember(StandardClassIds.MutableMap, "put") ?: return null
@@ -212,12 +201,6 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
             )
         }
     }
-}
-
-private fun StmtConversionContext.hasUserSpecification(call: FirFunctionCall): Boolean {
-    val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return false
-    return symbol.hasUserModel(session) &&
-            symbol.externalSpecificationSymbol(session).checkedSpecification(session, checkerContext) != null
 }
 
 private fun FirExpression.isFixedPath(session: FirSession): Boolean = when (this) {

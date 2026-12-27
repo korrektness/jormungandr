@@ -32,6 +32,12 @@
 
 /unknown_equality.kt: error: PURITY_VIOLATION
 
+/unknown_equality.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/unknown_equality.kt: warning: VERIFICATION_SKIPPED
+
+/unknown_equality.kt: error: PURITY_VIOLATION
+
 /unknown_equality.kt: warning: VERIFICATION_SKIPPED
 
 /unknown_equality.kt: warning: UNSUPPORTED_FEATURE

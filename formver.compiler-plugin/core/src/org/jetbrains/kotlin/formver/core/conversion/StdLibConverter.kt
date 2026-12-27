@@ -14,12 +14,19 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbedd
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Implies
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Or
-import org.jetbrains.kotlin.formver.core.embeddings.types.IntTypeEmbedding
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.StringLength
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.SubIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.core.names.NameMatcher
-import org.jetbrains.kotlin.formver.core.names.SpecialPackages
+import org.jetbrains.kotlin.name.StandardClassIds
 
 private val stringType = buildType { string() }
 private val intType = buildType { int() }
@@ -41,7 +48,6 @@ private fun NamedFunctionSignature.extremumPostconditions(
     returnVariable: VariableEmbedding,
     bound: (ExpEmbedding, ExpEmbedding) -> ExpEmbedding,
 ): List<ExpEmbedding> {
-    if (formalArgs.any { it.type.pretype != IntTypeEmbedding }) return listOf()
     val isOneOfArgs = formalArgs.map<_, ExpEmbedding> { EqCmp(returnVariable, it) }.reduce { acc, eq -> Or(acc, eq) }
     return listOf(isOneOfArgs) + formalArgs.map { bound(returnVariable, it) }
 }
@@ -94,32 +100,55 @@ private fun NamedFunctionSignature.indexSearchPostconditions(result: VariableEmb
     })
 }
 
-private fun NamedFunctionSignature.comparisonsPostconditions(result: VariableEmbedding): List<ExpEmbedding> {
-    NameMatcher.matchClassScope(name) {
-        ifInComparisonsPkg {
-            ifNoReceiver {
-                ifFunctionName("minOf") { return extremumPostconditions(result) { r, a -> LeIntInt(r, a) } }
-                ifFunctionName("maxOf") { return extremumPostconditions(result) { r, a -> GeIntInt(r, a) } }
-            }
-        }
-        return listOf()
-    }
+internal enum class StdLibContract { MIN, MAX, EMPTY, NOT_EMPTY, LAST_INDEX, REPEAT, INDEX_OF, LAST_INDEX_OF }
+
+private data class LibrarySignature(
+    val receiver: ClassId?, val result: ClassId, val parameters: List<ClassId>?,
+)
+
+private val contracts = with(StandardClassIds) {
+    val extrema = setOf(LibrarySignature(null, Int, listOf(Int, Int)), LibrarySignature(null, Int, listOf(Int, Int, Int)))
+    val emptiness = setOf(LibrarySignature(CharSequence, Boolean, emptyList()))
+    val search = setOf(Char, String).mapTo(mutableSetOf()) { LibrarySignature(CharSequence, Int, listOf(it, Int, Boolean)) }
+    mapOf(
+        "kotlin.comparisons.minOf" to (StdLibContract.MIN to extrema),
+        "kotlin.comparisons.maxOf" to (StdLibContract.MAX to extrema),
+        "kotlin.text.isEmpty" to (StdLibContract.EMPTY to emptiness),
+        "kotlin.text.isNotEmpty" to (StdLibContract.NOT_EMPTY to emptiness),
+        "kotlin.text.lastIndex" to (StdLibContract.LAST_INDEX to setOf(LibrarySignature(CharSequence, Int, null))),
+        "kotlin.text.repeat" to (StdLibContract.REPEAT to setOf(LibrarySignature(CharSequence, String, listOf(Int)))),
+        "kotlin.text.indexOf" to (StdLibContract.INDEX_OF to search),
+        "kotlin.text.lastIndexOf" to (StdLibContract.LAST_INDEX_OF to search),
+    )
 }
 
-private fun NamedFunctionSignature.textPostconditions(result: VariableEmbedding): List<ExpEmbedding> {
-    NameMatcher.matchClassScope(name) {
-        ifPackageName(SpecialPackages.text) {
-            ifFunctionName("isEmpty") { return emptinessPostconditions(result) { length -> EqCmp(length, IntLit(0)) } }
-            ifFunctionName("isNotEmpty") { return emptinessPostconditions(result) { length -> GtIntInt(length, IntLit(0)) } }
-            ifExtensionGetterName("lastIndex") { return lastIndexPostconditions(result) }
-            ifFunctionName("repeat") { return repeatPostconditions(result) }
-            ifFunctionName("indexOf") { return indexSearchPostconditions(result, last = false) }
-            ifFunctionName("lastIndexOf") { return indexSearchPostconditions(result, last = true) }
-        }
-        return listOf()
+private fun ConeKotlinType.nonNullClass(): ClassId? = if (isMarkedNullable) null else classId
+
+/** The built-in contract of this library declaration, independent of its Viper name and the types at a call site. */
+internal fun FirCallableSymbol<*>.stdLibContract(): StdLibContract? {
+    val id = callableId?.takeIf { it.classId == null } ?: return null
+    val (contract, signatures) = contracts[id.asSingleFqName().asString()] ?: return null
+    if (!isLibraryDeclaration() || contextParameterSymbols.isNotEmpty() || typeParameterSymbols.isNotEmpty()) return null
+    val receiver = resolvedReceiverTypeRef?.let { it.coneType.nonNullClass() ?: return null }
+    val result = resolvedReturnType.nonNullClass() ?: return null
+    val parameters = when {
+        this is FirNamedFunctionSymbol && !resolvedStatus.isSuspend ->
+            valueParameterSymbols.map { it.resolvedReturnType.nonNullClass() ?: return null }
+        this is FirPropertySymbol && isVal -> null
+        else -> return null
     }
+    return contract.takeIf { LibrarySignature(receiver, result, parameters) in signatures }
 }
 
-/** The contracts that SnaKt attaches to a library function by its package and name. */
-fun NamedFunctionSignature.stdLibPostconditions(returnVariable: VariableEmbedding): List<ExpEmbedding> =
-    comparisonsPostconditions(returnVariable).ifEmpty { textPostconditions(returnVariable) }
+internal fun NamedFunctionSignature.stdLibPostconditions(declaration: FirCallableSymbol<*>?): List<ExpEmbedding> =
+    when (declaration?.stdLibContract()) {
+        StdLibContract.MIN -> extremumPostconditions(returns) { r, a -> LeIntInt(r, a) }
+        StdLibContract.MAX -> extremumPostconditions(returns) { r, a -> GeIntInt(r, a) }
+        StdLibContract.EMPTY -> emptinessPostconditions(returns) { length -> EqCmp(length, IntLit(0)) }
+        StdLibContract.NOT_EMPTY -> emptinessPostconditions(returns) { length -> GtIntInt(length, IntLit(0)) }
+        StdLibContract.LAST_INDEX -> lastIndexPostconditions(returns)
+        StdLibContract.REPEAT -> repeatPostconditions(returns)
+        StdLibContract.INDEX_OF -> indexSearchPostconditions(returns, last = false)
+        StdLibContract.LAST_INDEX_OF -> indexSearchPostconditions(returns, last = true)
+        null -> emptyList()
+    }

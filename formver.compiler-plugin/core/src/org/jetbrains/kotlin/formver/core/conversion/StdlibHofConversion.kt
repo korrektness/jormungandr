@@ -137,12 +137,11 @@ private fun FirFunctionCall.hasMapReceiver(): Boolean =
 
 /** The lambda [call] passes to the loop template, if the receiver and callback are supported. */
 private fun StmtConversionContext.templateLambda(call: FirFunctionCall): LambdaExp? {
-    // The collection template reads the receiver's iteration observer, which needs it owned or immutable; any other
-    // receiver is iterated by the opaque library call.
-    if (call.isCollectionLoop(session) && call.extensionReceiver?.let { isImmutable(it) || ownsReceiverBefore(call, it) } != true) return null
-    // Without the trusted collection view, as in a common source set the bundled specifications do not reach, the
-    // call stays an opaque library call.
-    if (call.isCollectionLoop(session) && !hasCollectionIterationModels(call.hasMapReceiver())) return null
+    if (call.isCollectionLoop(session)) {
+        val receiver = call.extensionReceiver ?: return null
+        if (!isImmutableView(receiver) && !ownsReceiverBefore(call, receiver)) return null
+        if (!hasCollectionIterationModels(call.hasMapReceiver())) return null
+    }
     return lambdaArgument(call.arguments.last())
 }
 
@@ -167,9 +166,8 @@ private val builderFunctions = setOf(
  * runs inlined on a builder known only by its type, and the result is known only by its type. `null` for any other
  * call.
  */
-private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall): ExpEmbedding? {
-    val symbol = call.toResolvedCallableSymbol() ?: return null
-    if (!symbol.isLibraryDeclaration() || symbol.callableId !in builderFunctions || call.arguments.size != 1) return null
+private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
+    if (symbol.callableId !in builderFunctions || call.arguments.size != 1) return null
     val lambda = lambdaArgument(call.arguments.single()) ?: return null
     val builderType = lambda.function.receiverParameter?.typeRef?.coneType ?: return null
     val builder = declareAnonVar(embedType(builderType), unconstrainedValue(embedType(builderType)))
@@ -201,9 +199,9 @@ internal data class TemplateReceiver(
  * pure expression, the loop keeps that the test holds at that
  * index and at no index before it.
  */
-fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall): ExpEmbedding? {
-    convertBuilderCall(call)?.let { return it }
-    val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return null
+internal fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
+    if (!symbol.isLibraryDeclaration()) return null
+    convertBuilderCall(call, symbol)?.let { return it }
     val hof = stdlibHofKind(symbol, call.arguments.size, session) ?: return null
     if (hof.isScope) return convertScopeHof(call, symbol, hof)
     val lambda = templateLambda(call) ?: return null

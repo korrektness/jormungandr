@@ -577,7 +577,7 @@ class ProgramConverter(
                     callable.putIfAbsent(it.signature.name, it)
                 }
             } else {
-                trust.recordLibraryContract(symbol, namedSignature.signature)
+                trust.recordLibraryContract(symbol)
                 val pending = namedSignature.toNonInlineSignature(symbol)
                 callable.putIfAbsent(pending.signature.name, pending)
                 try {
