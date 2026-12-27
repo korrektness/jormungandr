@@ -35,3 +35,55 @@ method functionObjectNestedCall(f: Ref, g: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/function_object.kt: info: Generated Viper text for Positive:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Positive())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Positive()
+  fold acc(Positive_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Positive_unique(v_ret_0), write)
+}
+
+/function_object.kt: info: Generated Viper text for invoke:
+method invoke(this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Positive())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(n)
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_object.kt: info: Generated Viper text for declaredOperator:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method declaredOperator(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), Positive())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(1)
+  l0_result := invoke(f, anon_0)
+  assert intFromRef(l0_result) == 1
+  anon_1 := invoke(f, intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method invoke(this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Positive())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(n)

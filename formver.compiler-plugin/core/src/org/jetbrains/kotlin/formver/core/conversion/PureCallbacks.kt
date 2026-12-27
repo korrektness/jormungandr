@@ -44,7 +44,6 @@ import org.jetbrains.kotlin.name.StandardClassIds
 private val pureTypeAnnotation = ClassId.topLevel(FqName("org.jetbrains.kotlin.formver.plugin.Pure"))
 private val function1 = StandardClassIds.FunctionN(1)
 private val booleanNot = CallableId(StandardClassIds.Boolean, Name.identifier("not"))
-private val invoke1 = CallableId(function1, Name.identifier("invoke"))
 
 internal fun FirValueParameterSymbol.isPureCallback(session: FirSession): Boolean =
     resolvedReturnType.customAnnotations.any { it.toAnnotationClassId(session) == pureTypeAnnotation }
@@ -122,12 +121,9 @@ private val ConeKotlinType.callbackResult: PureCallbackResult
 private fun StmtConversionContext.callbackApplication(callback: ExpEmbedding, argument: ExpEmbedding, result: ConeKotlinType) =
     PureCallbackApplication(callback, argument, embedType(result), result.callbackResult)
 
-internal fun StmtConversionContext.convertPureCallbackInvoke(call: FirFunctionCall): ExpEmbedding? {
-    if (call.toResolvedCallableSymbol()?.callableId != invoke1) return null
-    val receiver = call.dispatchReceiver as? FirPropertyAccessExpression ?: return null
-    val (_, value) = pureCallbackParameter(receiver) ?: return null
-    return evaluateOperands(listOf(operandOf(call, call.argumentList.arguments.single())))
-        .around { (argument) -> callbackApplication(value, argument, call.resolvedType) }
+internal fun StmtConversionContext.pureCallbackInvocation(receiver: FirExpression, result: ConeKotlinType): ((ExpEmbedding) -> ExpEmbedding)? {
+    val (_, value) = pureCallbackParameter(receiver as? FirPropertyAccessExpression ?: return null) ?: return null
+    return { argument -> callbackApplication(value, argument, result) }
 }
 
 /** The expression that [this] returns, if its body is a single return and it has no receiver or context parameters. */

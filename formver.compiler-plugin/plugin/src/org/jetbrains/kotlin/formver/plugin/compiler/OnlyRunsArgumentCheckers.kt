@@ -41,6 +41,7 @@ import org.jetbrains.kotlin.formver.common.reportFailure
 import org.jetbrains.kotlin.formver.core.conversion.isSynchronized
 import org.jetbrains.kotlin.formver.core.conversion.onlyRunsArgument
 import org.jetbrains.kotlin.formver.core.conversion.synchronizesThreads
+import org.jetbrains.kotlin.formver.facts.isFunctionValueInvoke
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /** Checks where `@OnlyRunsArgument` is written, and that the body of an `actual` function with it keeps its promise. */
@@ -111,12 +112,15 @@ private class OnlyRunsArgumentBody(private val callback: FirValueParameterSymbol
     }
 
     private fun allowsCall(call: FirFunctionCall): Boolean {
-        if (call is FirImplicitInvokeCall && (call.dispatchReceiver as? FirPropertyAccessExpression)?.calleeReference?.symbol == callback) {
+        val callee = call.calleeReference.toResolvedCallableSymbol() as? FirNamedFunctionSymbol
+        if (callee?.isFunctionValueInvoke(session) == true && call.arguments.isEmpty() &&
+            (call.dispatchReceiver as? FirPropertyAccessExpression)?.calleeReference?.symbol == callback
+        ) {
             runs++
             return true
         }
         if (call.resolvedType.isNothing) return call.neverReturnsNormally()
-        val callee = call.calleeReference.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return false
+        if (callee == null) return false
         if (callee.callableId?.classId == StandardClassIds.Boolean && callee.name.asString() == "not") {
             return call.dispatchReceiver?.let(::allows) == true
         }

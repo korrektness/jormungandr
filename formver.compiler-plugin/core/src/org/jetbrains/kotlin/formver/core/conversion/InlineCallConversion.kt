@@ -23,19 +23,33 @@ import org.jetbrains.kotlin.formver.core.linearization.*
 import org.jetbrains.kotlin.utils.addIfNotNull
 
 /** The body [block] that the function or lambda [owner] contributes to an inline call. */
-data class InlineBody(val owner: FirBasedSymbol<*>, val block: FirBlock)
+data class InlineBody(val owner: FirFunctionSymbol<*>, val block: FirBlock)
+
+private data class InlineParameter(val slot: SubstitutedArgument, val formal: VariableEmbedding, val root: FirBasedSymbol<*>?)
+
+/** Parameters in call order. A function type takes context arguments before the extension receiver. */
+private fun StmtConversionContext.inlineParameters(owner: FirFunctionSymbol<*>, signature: FunctionSignature): List<InlineParameter> {
+    val slots = owner.formalSlots(dispatch = signature.dispatchReceiver != null)
+    val parameters = slots.zip(signature.formalArgs) { slot, formal ->
+        val root = when (slot) {
+            SubstitutedArgument.DispatchThis -> owner.dispatchReceiverRoot
+            is SubstitutedArgument.ExtensionThis -> slot.symbol
+            is SubstitutedArgument.ValueParameter -> slot.symbol
+        }
+        InlineParameter(slot, formal, root)
+    }
+    if (owner !is FirAnonymousFunctionSymbol || signature.extensionReceiver == null || owner.contextParameterSymbols.isEmpty()) return parameters
+    return parameters.toMutableList().apply { add(owner.contextParameterSymbols.size, removeAt(0)) }
+}
 
 /**
- * Inlines [inlined] at [callSite], with the parameters [paramNames] bound to [args]. [roots] are the symbols at which the
- * body's paths start for each parameter, `null` for a dispatch receiver, and [analysis] holds the uniqueness facts for
+ * Inlines [inlined] at [callSite], binding [args] in call order. [analysis] holds the uniqueness facts for
  * the body. [parentCtx] is the context the body is written in, for a lambda. The body owns nothing below [sharedRoots].
  * [checked] is the function whose preconditions the call must meet.
  */
 fun StmtConversionContext.insertInlineFunctionCall(
     inlined: InlineBody,
     calleeSignature: FunctionSignature,
-    paramNames: List<SubstitutedArgument>,
-    roots: List<FirBasedSymbol<*>?>,
     args: List<ExpEmbedding>,
     returnTargetName: String?,
     analysis: FunctionUniquenessAnalysis?,
@@ -52,8 +66,9 @@ fun StmtConversionContext.insertInlineFunctionCall(
     val declarations = mutableListOf<Declare>()
     val bindings = mutableListOf<RootBinding>()
     val uses = callUses(args.map { inlinedArgumentMode })
+    val parameters = inlineParameters(inlined.owner, calleeSignature)
     val callArgs = args.indices.map { index ->
-        val formal = calleeSignature.formalArgs[index]
+        val formal = parameters[index].formal
         val mode = bindingMode(call, formal, args[index])
         val arg = args[index]
         val from = arg.ownedPath()?.let { it.fields.lastOrNull()?.type ?: it.root.type }?.pretype as? ClassTypeEmbedding
@@ -66,11 +81,14 @@ fun StmtConversionContext.insertInlineFunctionCall(
         val (declaration, usage) = if (familyUpcast) {
             val temporary = declareAnonVar(formal.type, arg).copy(targetOwned = null)
             temporary to temporary.variable
-        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned != null)
+        } else inlineArgumentDeclaration(arg, formal.type, mode, reassigned != null)
         declarations.addIfNotNull(declaration?.copy(denotes = uses[index].denotes))
-        if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, uses[index].denotes, familyUpcast)) }
+        if (!formal.isUnused) usage.underlyingVariable?.let {
+            bindings.add(RootBinding(parameters[index].root, formal, it, arg, mode, uses[index].denotes, familyUpcast))
+        }
         usage
     }
+    val paramNames = parameters.map { it.slot }
     val subs = paramNames.zip(callArgs).toMap()
     val frame = ownershipFrame.inlined(
         analysis, call, bindings, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()), signatureHoldsOwnership, sharedRoots,

@@ -26,15 +26,12 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
-import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.conversion.Effect
 import org.jetbrains.kotlin.formver.core.conversion.callEffect
 import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.markedConstructionEffect
 import org.jetbrains.kotlin.formver.core.conversion.plainValueEffect
-import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
-import org.jetbrains.kotlin.formver.core.conversion.formalSlots
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.conversion.exceptionalExit
@@ -323,14 +320,6 @@ data class InlineNamedFunction(
         args: List<ExpEmbedding>,
         ctx: StmtConversionContext,
     ): ExpEmbedding {
-        val paramNames = symbol.formalSlots(dispatch = callableType.dispatchReceiverType != null)
-        val roots = paramNames.map {
-            when (it) {
-                SubstitutedArgument.DispatchThis -> with(ctx) { symbol.dispatchReceiverRoot }
-                is SubstitutedArgument.ExtensionThis -> it.symbol
-                is SubstitutedArgument.ValueParameter -> it.symbol
-            }
-        }
         val analysis = ctx.uniquenessAnalysisOf(symbol)
         if (analysis == null) {
             ctx.reportUnsupportedOwnership(
@@ -339,7 +328,7 @@ data class InlineNamedFunction(
                 )
             )
         }
-        return ctx.insertInlineFunctionCall(InlineBody(symbol, firBody), signature, paramNames, roots, args, signature.labelName, analysis,
+        return ctx.insertInlineFunctionCall(InlineBody(symbol, firBody), signature, args, signature.labelName, analysis,
             checked = symbol)
     }
 

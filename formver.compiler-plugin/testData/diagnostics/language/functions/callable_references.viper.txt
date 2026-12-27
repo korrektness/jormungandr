@@ -771,20 +771,18 @@ method nullableFilePath(path: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), File())
 {
   var anon_1: Ref
-  var anon_2: Ref
   var anon_0: Ref
   anon_0 := path
   if (isSubtype(typeOf(anon_0), stringType())) {
     inhale isSubtype(typeOf(anon_0), stringType())
-    anon_2 := anon_0
+    anon_1 := anon_0
   } else {
     assert old(throws_nullableFilePath(path))
     inhale false
   }
-  anon_1 := con(anon_2)
-  inhale typeOf(anon_1) == File()
-  fold acc(File_unique(anon_1), write)
-  v_ret_0 := anon_1
+  v_ret_0 := con(anon_1)
+  inhale typeOf(v_ret_0) == File()
+  fold acc(File_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
 }

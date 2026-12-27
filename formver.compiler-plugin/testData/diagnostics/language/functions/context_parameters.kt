@@ -95,6 +95,18 @@ fun <!VIPER_TEXT!>inlineContextLambda<!>() {
     verify(result == 5)
 }
 
+inline fun <!VIPER_TEXT!>callExtension<!>(explicit: Boolean, block: context(Int) Int.(Int) -> Int): Int {
+    var i = 0
+    return if (explicit) block.invoke(++i, ++i, ++i) else block(++i, ++i, ++i)
+}
+
+fun <!VIPER_TEXT!>contextAndReceiver<!>() {
+    val implicit = callExtension(false) { this }
+    val explicit = callExtension(true) { this }
+    verify(explicit == 2)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>implicit == 1<!>)
+}
+
 interface Bound {
     @Pure
     context(counter: Counter)

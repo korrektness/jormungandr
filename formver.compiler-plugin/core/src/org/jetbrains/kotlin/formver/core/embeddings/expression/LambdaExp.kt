@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
@@ -18,7 +17,6 @@ import org.jetbrains.kotlin.formver.core.conversion.MethodContextFactory
 import org.jetbrains.kotlin.formver.core.conversion.collectInvariants
 import org.jetbrains.kotlin.formver.core.conversion.isLoopInvariantsCall
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
-import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.capturedLocals
 import org.jetbrains.kotlin.formver.core.conversion.capturedReceivers
@@ -64,13 +62,8 @@ class LambdaExp(
             val call = ctx.callSite ?: throw SnaktInternalException(inlineBody.source, "An inline body is inserted outside a call.")
             if (ctx.recordRun(this, call)) ctx.attachLoopInvariants(invariants)
         }
-        val nonReceiverParamNames = function.symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
-        //TODO: can lambdas have dispatch receiver?
-        val receiverParamNames =
-            listOfNotNull(function.receiverParameter?.let { SubstitutedArgument.ExtensionThis(it.symbol) })
-        val roots = listOfNotNull(function.receiverParameter?.symbol) + function.symbol.signatureParameterSymbols
         if (runsInPlace) return ctx.insertInlineFunctionCall(
-            InlineBody(function.symbol, inlineBody), signature, receiverParamNames + nonReceiverParamNames, roots, args, labelName,
+            InlineBody(function.symbol, inlineBody), signature, args, labelName,
             ctx.uniquenessAnalysisOf(function.symbol), parentCtx,
             sharedRoots = function.capturedLocals + function.capturedReceivers().keys,
         )
@@ -85,8 +78,6 @@ class LambdaExp(
         return ctx.insertInlineFunctionCall(
             InlineBody(function.symbol, inlineBody),
             signature,
-            receiverParamNames + nonReceiverParamNames,
-            roots,
             args,
             labelName,
             analysis,

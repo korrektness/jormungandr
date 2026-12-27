@@ -26,10 +26,9 @@ class CallableReferenceValue(
 
     fun materialize(): LambdaExp = lambda?.invoke() ?: unsupportedUse()
 
-    fun call(args: List<ExpEmbedding>, result: TypeEmbedding, ctx: StmtConversionContext): ExpEmbedding {
-        val invocation = ctx.invoke(args, result)
-        return capture?.let { blockOf(it, invocation) } ?: invocation
-    }
+    /** Invokes the target after [capture] has run at the reference's position. */
+    fun callCaptured(args: List<ExpEmbedding>, result: TypeEmbedding, ctx: StmtConversionContext): ExpEmbedding =
+        ctx.invoke(args, result)
 
     fun unsupportedUse(): Nothing =
         throw UnsupportedFeatureException(source, "callable reference to $target cannot be materialized as a function value")

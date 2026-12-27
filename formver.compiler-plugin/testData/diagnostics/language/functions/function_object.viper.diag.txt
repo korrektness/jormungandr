@@ -1,0 +1,1 @@
+/function_object.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

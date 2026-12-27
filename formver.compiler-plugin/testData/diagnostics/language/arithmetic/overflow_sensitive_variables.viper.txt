@@ -528,14 +528,19 @@ method invoke(this: Ref, x: Ref) returns (v_ret_0: Ref)
 }
 
 /overflow_sensitive_variables.kt: info: Generated Viper text for invokeArgument:
+method invoke(this: Ref, x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Sink())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
 method invokeArgument(sink: Ref, a: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(sink), Sink())
   requires isSubtype(typeOf(a), intType())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
-  assert plusInts(a, intToRef(1)) == plusInts(a, intToRef(1))
-  inhale isSubtype(typeOf(anon), unitType())
+  anon := invoke(sink, plusInts(a, intToRef(1)))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

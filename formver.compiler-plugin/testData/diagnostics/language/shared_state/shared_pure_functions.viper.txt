@@ -1203,21 +1203,17 @@ method reference(c: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_3: Ref
-  var anon_4: Ref
   var before: Ref
+  var anon_4: Ref
   var anon_5: Ref
-  var anon_6: Ref
-  var anon_7: Ref
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, c, intToRef(1))
-  anon_4 := f_next(c, view(sel(sharedRoot().shared_bf_n, c)))
-  anon_3 := anon_4
+  anon_3 := f_next(c, view(sel(sharedRoot().shared_bf_n, c)))
   assert intFromRef(anon_3) == 2
-  anon_5 := f_next(c, view(sel(sharedRoot().shared_bf_n, c)))
-  before := anon_5
+  anon_4 := f_next(c, view(sel(sharedRoot().shared_bf_n, c)))
+  before := anon_4
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, c, intToRef(2))
-  anon_7 := f_next(c, view(sel(sharedRoot().shared_bf_n, c)))
-  anon_6 := anon_7
-  assert intFromRef(anon_6) == intFromRef(before)
+  anon_5 := f_next(c, view(sel(sharedRoot().shared_bf_n, c)))
+  assert intFromRef(anon_5) == intFromRef(before)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

@@ -414,6 +414,20 @@ fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): Evaluat
     return BoundOperands(emptyList(), operands.map { it.value })
 }
 
+/**
+ * Evaluates [operand] into a temporary of [type], also where it reads a variable, whose object the call may move. The
+ * temporary holds no ownership unless the caller sets [Declare.targetOwned].
+ */
+internal fun StmtConversionContext.savedOperand(operand: CallOperand, type: TypeEmbedding = operand.value.type): Declare =
+    declareAnonVar(type, evaluateNext(operand)).copy(denotes = operand.expression?.let(::pathsDenotedBy))
+
+/** An adapter checks its target's inputs only after all the function arguments have run. */
+internal fun StmtConversionContext.evaluateAdapterInputs(operands: List<CallOperand>): EvaluatedOperands {
+    if (operands.size < 2) return evaluateOperands(operands)
+    val snapshots = operands.map { savedOperand(it) }
+    return BoundOperands(snapshots, snapshots.map { it.variable })
+}
+
 /** As [evaluateOperands], for a use that may read the values in any order and more than once. */
 internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): EvaluatedOperands =
     if (operands.all { it.value.isPure() }) evaluateOperands(operands)

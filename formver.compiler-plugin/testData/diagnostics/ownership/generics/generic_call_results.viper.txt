@@ -1035,11 +1035,9 @@ method constructorReference() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Cell())
   ensures acc(Cell_unique(v_ret_0), write)
 {
-  var anon: Ref
-  anon := con(intToRef(1))
-  inhale typeOf(anon) == Cell()
-  fold acc(Cell_unique(anon), write)
-  v_ret_0 := anon
+  v_ret_0 := con(intToRef(1))
+  inhale typeOf(v_ret_0) == Cell()
+  fold acc(Cell_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
 }

@@ -2133,10 +2133,18 @@ fun caller(a: @Unique IntArray) {
 
 ### Lambda values
 
+For a function value, `f(x)` and `f.invoke(x)` have the same meaning. The function expression runs once before
+its arguments. In `f?.invoke(x)`, the argument and the call run only if `f` is non-null. A function type takes
+its context arguments first, then its extension receiver, then its value arguments. Both spellings run an inlined
+lambda in place and use the target's contract for a [known callable reference](#callable-references). An external
+model bound to the function type's `invoke` is unsupported. An `operator fun invoke` declared by a class or interface
+uses that declaration's contract and default arguments.
+
 A lambda that is not invoked in place, such as one stored in a local, passed to
 a function that is not inline or returned, evaluates to a fresh non-null value
 of its function type. Unless it supplies a [pure callback parameter](#pure-callback-parameters), calling it
-has no contract: its result is an arbitrary value of the result type.
+has no contract: its result is an arbitrary value of the result type. This includes a literal called directly,
+such as `{ 1 }()`. A call of an opaque function object can throw and is not a library call to `invoke`.
 
 A function type does not state that an input is owned, so the holder may pass one object twice. A lambda or anonymous
 function with a `@Unique` parameter or receiver is therefore an `UNSUPPORTED_FEATURE` as a lambda value.
@@ -2272,7 +2280,7 @@ A statically known reference to a supported function or constructor is checked
 at direct invocation, through a local `val` alias, or in a modeled scope
 function such as `let`. A bound reference evaluates and saves its receiver at
 creation. In a scope function with a separate receiver argument, the callback
-reference must follow that argument. A scope call with a bound external
+reference and the receiver argument are evaluated in the order written. A scope call with a bound external
 specification does not use the built-in adapter. The invocation checks the
 modeled target's obligations, including its preconditions and possible
 exceptions.

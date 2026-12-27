@@ -9,11 +9,11 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
-import org.jetbrains.kotlin.fir.expressions.FirImplicitInvokeCall
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
+import org.jetbrains.kotlin.fir.references.toResolvedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
-import org.jetbrains.kotlin.util.OperatorNameConventions
+import org.jetbrains.kotlin.formver.facts.isFunctionValueInvoke
 import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.collections.orEmpty
@@ -37,15 +37,6 @@ fun interface ImplicitArgumentTypeFactsResolver<TypeFact> {
     fun resolveImplicitArgumentsOf(call: FirCall): List<Pair<FirExpression, TypeFact>>
 }
 
-private val FirCall.invokeDispatchReceiver: FirExpression?
-    get() =
-        when (this) {
-            is FirImplicitInvokeCall -> dispatchReceiver
-            // This can happen if .invoke is called explicitly.
-            is FirFunctionCall if calleeReference.name == OperatorNameConventions.INVOKE -> dispatchReceiver
-            else -> null
-        }
-
 /**
  * Resolves the types of the parameters of a call.
  *
@@ -66,10 +57,8 @@ class CallArgumentTypeFactsMapper<TypeFact>(
      */
     context(context: CheckerContext)
     fun mapArgumentTypeFactsOf(call: FirCall): List<Pair<FirExpression, TypeFact>> {
-        val invokeReceiver = call.invokeDispatchReceiver
-
-        if (invokeReceiver != null) {
-            val invokeParameterTypeFacts = invokeParameterTypeFactsResolver.resolveInvokeParametersOf(invokeReceiver)
+        if (call is FirFunctionCall && call.calleeReference.toResolvedFunctionSymbol()?.isFunctionValueInvoke(context.session) == true) {
+            val invokeParameterTypeFacts = call.dispatchReceiver?.let { invokeParameterTypeFactsResolver.resolveInvokeParametersOf(it) }
 
             if (invokeParameterTypeFacts != null) {
                 // NOTE: In invoke calls context and receiver arguments are actually passed as explicit normal

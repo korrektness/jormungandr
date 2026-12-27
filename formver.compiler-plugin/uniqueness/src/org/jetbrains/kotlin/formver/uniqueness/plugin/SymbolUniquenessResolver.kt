@@ -51,7 +51,6 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.types.isSomeFunctionType
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
@@ -59,7 +58,6 @@ import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
@@ -67,6 +65,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 import org.jetbrains.kotlin.formver.readonly.plugin.postconditionsId
 import org.jetbrains.kotlin.formver.type.plugin.SymbolTypeFactResolver
 import org.jetbrains.kotlin.formver.facts.collectTails
+import org.jetbrains.kotlin.formver.facts.isFunctionValueInvoke
 import org.jetbrains.kotlin.formver.facts.removeCast
 import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 
@@ -257,16 +256,11 @@ internal fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
     // An unresolved callee is already a compiler error.
     val target = calleeReference.toResolvedFunctionSymbol() ?: return resolvedType.scopeUniqueness
     if (target.calleeModel(context.session) == CalleeModel.NONE) {
-        if (invokesFunctionValue(target)) return dispatchReceiver.resolveFunctionValueResultUniqueness()
+        if (target.isFunctionValueInvoke(context.session)) return dispatchReceiver.resolveFunctionValueResultUniqueness()
         if (target.returnsCallbackResult()) return callbackArgument(target).resolveCallbackResultUniqueness()
     }
     return target.resolveResultUniqueness()
 }
-
-context(context: CheckerContext)
-private fun FirFunctionCall.invokesFunctionValue(target: FirFunctionSymbol<*>): Boolean =
-    target.name == OperatorNameConventions.INVOKE &&
-            dispatchReceiver?.resolvedType?.isSomeFunctionType(context.session) == true
 
 private fun FirFunctionSymbol<*>.returnsCallbackResult(): Boolean =
     isLibraryDeclaration() && callableId in callbackResultFunctions

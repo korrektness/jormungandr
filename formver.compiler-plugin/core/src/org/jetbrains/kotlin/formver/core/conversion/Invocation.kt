@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.formver.common.KotlinCondition
@@ -56,21 +54,14 @@ internal fun StmtConversionContext.readUnmodelled(
 }
 
 /**
- * A call of the opaque function object [receiver] with [args], which is code that the program does not show. Its result is a
- * fresh value of [returnType]. The function may write to the arguments at the indices [borrowed] and may keep the others. A call that the program writes gives itself and its operands as [written].
- * [checkedInCaller] says that no condition of this function is checked where the call's exception leaves it.
+ * A call of the opaque function object at the head of [values]. The remaining values are its arguments. It may
+ * write to those at indices [borrowed] and keep the others. Its result is an arbitrary value of [returnType].
  */
 internal fun StmtConversionContext.invokeFunctionValue(
-    receiver: ExpEmbedding, args: List<ExpEmbedding>, borrowed: Set<Int>, returnType: TypeEmbedding,
-    written: Pair<FirElement, List<FirExpression>>? = null,
-    checkedInCaller: Boolean = false,
+    values: List<ExpEmbedding>, borrowed: Set<Int>, returnType: TypeEmbedding,
 ): ExpEmbedding {
-    if (checkedInCaller && exceptionEscape != null) return withExceptionEscape(null) {
-        invokeFunctionValue(receiver, args, borrowed, returnType, written)
-    }
-    val rules = unshownCalleeModes(args.size + 1, borrowed.mapTo(mutableSetOf()) { it + 1 })
-    val uses = written?.let { (call, operands) -> operandUses(call, operands, rules) } ?: rules.generated()
-    val operands = (listOf(receiver) + args).mapIndexed { index, value -> InvocationOperand(value, uses[index]) }
+    val uses = callUses(unshownCalleeModes(values.size, borrowed))
+    val operands = values.mapIndexed { index, value -> InvocationOperand(value, uses[index]) }
     val call = invokeUnmodelled(
         InvocationTarget.Unmodelled(Effect.Unknown, mayWrite = true), operands,
         exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT, Effect.Unknown).takeIf { mayThrow() },

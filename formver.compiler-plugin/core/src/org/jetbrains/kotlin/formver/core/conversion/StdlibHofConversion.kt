@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
+import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -15,16 +16,13 @@ import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
-import org.jetbrains.kotlin.fir.references.toResolvedSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedValueParameterSymbol
-import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.isString
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
-import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -453,66 +451,19 @@ private fun StmtConversionContext.convertScopeHof(
     symbol: FirFunctionSymbol<*>,
     hof: StdlibHof,
 ): ExpEmbedding? {
-    val arguments = call.parameterArguments(symbol)
-    val callbackParameter = symbol.valueParameterSymbols.last()
-    val (_, callbackArgument) = arguments.single { it.first == callbackParameter }
-    val callback = callbackArgument.unwrapArgument()
-    val explicitReceiver = hof == StdlibHof.With || hof == StdlibHof.Context
-    val receiver = if (explicitReceiver) {
-        val receiverParameter = symbol.valueParameterSymbols.first()
-        val (_, receiverArgument) = arguments.single { it.first == receiverParameter }
-        receiverArgument.unwrapArgument()
-    } else call.extensionReceiver
-    val callbackFirst = explicitReceiver && arguments.first().first == callbackParameter
-    val evaluated = scopeCallback(call, hof, receiver, callback, callbackFirst) ?: return null
-    val saved = receiver?.let { savedOperand(operandOf(call, it), embedType(it)) }
-    val invocation = evaluated.invoke(listOfNotNull(saved?.variable))
+    val slots = call.callSlots(symbol)
+    val sources = slots.sources.map { checkNotNull(it).unwrapArgument() }
+    val callback = sources.last()
+    if (callback !is FirCallableReferenceAccess && callback !is FirAnonymousFunctionExpression && callback !is FirPropertyAccessExpression) return null
+    val inputs = sources.dropLast(1)
+    val callbackFirst = !slots.isInFormalOrder(allowMissingTail = false)
+    val site = if (callbackFirst) InvocationSite.ScopeCallbackFirst else InvocationSite.Scope
+    val evaluated = prepareInvocation(call, callback, inputs, scopeCallbackResult(call, hof), site)
+    val saved = inputs.singleOrNull()?.let { savedOperand(operandOf(call, it), embedType(it)) }
+    val invocation = evaluated.invoke(listOfNotNull(saved?.let { CallOperand(null, it.variable) }))
     val declarations = if (callbackFirst) listOf(evaluated.declaration, saved) else listOf(saved, evaluated.declaration)
     return (declarations.filterNotNull() + scopeResult(call, hof, saved?.variable, invocation)).toBlock()
 }
-
-/** A callback of a scope function: [declaration], if present, evaluates it, and [invoke] calls it with the saved receiver. */
-private data class ScopeCallback(val declaration: Declare?, val invoke: (List<ExpEmbedding>) -> ExpEmbedding)
-
-/**
- * The [callback] of the scope function [call], or `null` when it is neither known nor a variable. A variable is saved when it
- * is [evaluatedFirst], before [receiver].
- */
-private fun StmtConversionContext.scopeCallback(
-    call: FirFunctionCall,
-    hof: StdlibHof,
-    receiver: FirExpression?,
-    callback: FirExpression,
-    evaluatedFirst: Boolean,
-): ScopeCallback? {
-    knownCallableReference(callback)?.let { resolveReference ->
-        requireSharedReferenceInvocation(call, listOfNotNull(receiver))
-        val reference = resolveReference()
-        executionAudit.evaluate(callback)
-        return ScopeCallback(reference.capture) { args ->
-            invokeCallableReference(call, reference.captured(), listOfNotNull(receiver), args, scopeCallbackResult(call, hof))
-        }
-    }
-    lambdaArgument(callback)?.let { lambda ->
-        executionAudit.evaluate(callback)
-        return ScopeCallback(null) { args -> withCallSite(call) { lambda.insertCall(args, this) } }
-    }
-    if (callback !is FirPropertyAccessExpression) return null
-    val operand = operandOf(call, callback)
-    val saved = if (evaluatedFirst) savedOperand(operand) else null
-    val function = saved?.variable ?: evaluateNext(operand)
-    val checkedInCaller = isInlinedParameterOfCheckedFunction(callback.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()?.let { localValue(it) })
-    return ScopeCallback(saved) { args ->
-        invokeFunctionValue(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof), checkedInCaller = checkedInCaller)
-    }
-}
-
-/**
- * Evaluates [operand] into a temporary of [type], also where it reads a variable, whose object the call may move. The
- * temporary holds no ownership unless the caller sets [Declare.targetOwned].
- */
-private fun StmtConversionContext.savedOperand(operand: CallOperand, type: TypeEmbedding = operand.value.type): Declare =
-    declareAnonVar(type, evaluateNext(operand)).copy(denotes = operand.expression?.let(::pathsDenotedBy))
 
 private fun StmtConversionContext.scopeCallbackResult(call: FirFunctionCall, hof: StdlibHof) = when (hof) {
     StdlibHof.Also, StdlibHof.Apply -> UnitLit.type

@@ -9,13 +9,7 @@ import org.jetbrains.kotlin.formver.common.FunctionBinding
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.types.isString
-import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
-import org.jetbrains.kotlin.fir.declarations.utils.isFun
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.fir.references.symbol
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.references.toResolvedSymbol
-import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.symbols.impl.*
@@ -27,7 +21,6 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
@@ -35,8 +28,7 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAcc
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
-import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
-import org.jetbrains.kotlin.formver.locality.plugin.Locality
+import org.jetbrains.kotlin.formver.facts.isFunctionValueInvoke
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.formver.uniqueness.plugin.receiverRequiringModelOwnership
@@ -61,10 +53,7 @@ private val callHandlers: List<CallHandler> = listOf(
     },
     { call, _ -> liftedLambda(call)?.let { constructLambda(it) } },
     { call, symbol ->
-        when (symbol.origin) {
-            FirDeclarationOrigin.SamConstructor -> convertSamValue(call, call.arguments.singleOrNull())
-            else -> convertExplicitReferenceInvocation(call)
-        }
+        if (symbol.origin == FirDeclarationOrigin.SamConstructor) convertSamValue(call, call.arguments.singleOrNull()) else null
     },
     { call, symbol ->
         typeResolver.classLawExpansion?.takeIf { it.isOwnAccess(call) }?.let { convertOwnObserverCall(it, call, symbol) }
@@ -80,7 +69,6 @@ private val callHandlers: List<CallHandler> = listOf(
         null
     },
     { call, symbol -> if (symbol.isFormverFunctionNamed("proof")) convertProofBlock(call) else null },
-    { call, _ -> convertPureCallbackInvoke(call) },
     { call, symbol -> convertCallThatOnlyRunsArgument(call, symbol) },
 )
 
@@ -147,6 +135,10 @@ internal fun StmtConversionContext.isSharedIteratorStep(call: FirFunctionCall): 
 private fun StmtConversionContext.convertCallOf(
     call: FirFunctionCall, symbol: FirFunctionSymbol<*>, binding: FunctionBinding?,
 ): ExpEmbedding {
+    if (symbol.isFunctionValueInvoke(session)) {
+        if (binding != null) throw UnsupportedFeatureException(call.source, "call of a function value with a bound model for ${symbol.callableId}")
+        return convertFunctionValueCall(call, symbol)
+    }
     val userModel = binding?.userModel
     val range = call.rangeTest(symbol, session)
     if (range != null) {
@@ -217,56 +209,4 @@ private fun convertOrdinaryFunctionCall(
         val inserted = data.insertCallAt(functionCall, callee, args, returnType, written)
         if (types.isEmpty()) inserted else (types + inserted).toBlock()
     }
-}
-
-/** The arguments of [call] that its callee borrows, and so does not keep. */
-internal fun StmtConversionContext.borrowedArguments(call: FirFunctionCall): Set<FirExpression> = context(checkerContext) {
-    CallArgumentLocalitiesMapper.mapArgumentTypeFactsOf(call).filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
-}
-
-internal fun convertImplicitInvoke(
-    implicitInvokeCall: FirImplicitInvokeCall,
-    data: StmtConversionContext,
-): ExpEmbedding {
-    data.convertPureCallbackInvoke(implicitInvokeCall)?.let { return it }
-    if (implicitInvokeCall.dispatchReceiver?.resolvedType?.toRegularClassSymbol(data.session)?.isFun == true) {
-        return convertFunctionCall(implicitInvokeCall, data)
-    }
-    implicitInvokeCall.dispatchReceiver?.let { data.convertReferenceInvocation(implicitInvokeCall, it) }?.let { return it }
-    val receiver =
-        implicitInvokeCall.dispatchReceiver as? FirPropertyAccessExpression ?: throw UnsupportedFeatureException(
-            implicitInvokeCall.source, "implicit invoke on a receiver that is not a variable"
-        )
-    val returnType = data.embedType(implicitInvokeCall.resolvedType)
-    val receiverSymbol = receiver.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()!!
-    val arguments = implicitInvokeCall.contextAndExplicitArguments.map { data.callOperand(implicitInvokeCall, it) }
-    return when (val exp = data.localValue(receiverSymbol)) {
-        is LambdaExp -> {
-            data.executionAudit.consume(receiver)
-            data.executionAudit.evaluate(receiver)
-            data.evaluateOperands(arguments).around { args ->
-                data.withCallSite(implicitInvokeCall, implicitInvokeCall.contextAndExplicitArguments) { exp.insertCall(args, this, returnType) }
-            }
-        }
-
-        else -> {
-            val operands = listOf(data.operandOf(implicitInvokeCall, receiver)) + arguments
-            val lent = data.borrowedArguments(implicitInvokeCall)
-            val borrowed = implicitInvokeCall.contextAndExplicitArguments.indices
-                .filterTo(mutableSetOf()) { implicitInvokeCall.contextAndExplicitArguments[it] in lent }
-            data.evaluateOperands(operands).around { values ->
-                val written = listOf(receiver) + implicitInvokeCall.contextAndExplicitArguments
-                data.invokeFunctionValue(
-                    values.first(), values.drop(1), borrowed, returnType, implicitInvokeCall to written,
-                    checkedInCaller = data.isInlinedParameterOfCheckedFunction(exp),
-                )
-            }
-        }
-    }
-}
-
-/** What the local variable or parameter [symbol] is bound to, or `null` for a member property and for a capture. */
-internal fun StmtConversionContext.localValue(symbol: FirBasedSymbol<*>): ExpEmbedding? {
-    val isMember = symbol is FirPropertySymbol && !symbol.isLocal
-    return if (isMember || capturedAccess(symbol) != null) null else embedLocalSymbol(symbol).ignoringMetaNodes()
 }

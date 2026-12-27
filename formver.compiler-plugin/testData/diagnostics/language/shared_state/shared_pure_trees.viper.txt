@@ -1011,23 +1011,19 @@ method reference(c: Ref, d: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   var anon_5: Ref
   var anon_6: Ref
-  var anon_7: Ref
-  var anon_8: Ref
   sharedRoot().shared_bf_next := upd(sharedRoot().shared_bf_next, c, d)
   anon_3 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
     c))
   before := anon_3
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, boundedplusIntInt(before,
     intToRef(1)))
-  anon_5 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+  anon_4 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
     c))
-  anon_4 := anon_5
-  anon_6 := coerce(sel(sharedRoot().shared_bf_n, d), intType())
-  assert intFromRef(anon_4) == intFromRef(anon_6)
-  anon_8 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+  anon_5 := coerce(sel(sharedRoot().shared_bf_n, d), intType())
+  assert intFromRef(anon_4) == intFromRef(anon_5)
+  anon_6 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
     c))
-  anon_7 := anon_8
-  assert intFromRef(anon_7) == intFromRef(before)
+  assert intFromRef(anon_6) == intFromRef(before)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

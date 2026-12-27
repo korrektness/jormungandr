@@ -91,7 +91,15 @@ fun <!VIPER_TEXT!>checkOptionalCallback<!>(callback: (() -> Int)?) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>callback != null<!>)
 }
 
-fun <!VERIFICATION_SKIPPED!>invokedDirectly<!>(): Int = <!UNSUPPORTED_FEATURE!>{ 1 }()<!>
+fun <!VIPER_TEXT!>invokedDirectly<!>(): Int = { 1 }()
+
+fun <!VIPER_TEXT!>safeInvocation<!>(callback: ((Int) -> Unit)?) {
+    var calls = 0
+    var threw = false
+    try { callback?.invoke(++calls) } catch (e: Exception) { threw = true }
+    verify(calls == if (callback == null) 0 else 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!threw<!>)
+}
 
 fun <!VIPER_TEXT!>checkedReader<!>(node: Node): () -> Int {
     val before = { -> verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>node is Leaf<!>); 0 }

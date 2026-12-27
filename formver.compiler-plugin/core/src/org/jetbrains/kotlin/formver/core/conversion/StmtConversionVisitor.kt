@@ -229,7 +229,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         if (parameter?.isPureCallback(data.session) == true) {
             throw UnsupportedFeatureException(propertyAccessExpression.source, "escape of @Pure callback parameter ${parameter.name}")
         }
-        data.knownCallableReference(propertyAccessExpression)?.let { return it() }
+        data.referenceAlias(propertyAccessExpression)?.let { return it }
         ((propertyAccessExpression.calleeReference.symbol as? FirPropertySymbol)?.let(data::resolveReceiverAlias)?.let { data.convert(it) }
             ?: data.delegatedRead(propertyAccessExpression))?.let { return it }
         val hasUserModel = propertyAccessExpression.toResolvedCallableSymbol()?.hasUserModel(data.session) == true
@@ -367,7 +367,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     override fun visitImplicitInvokeCall(
         implicitInvokeCall: FirImplicitInvokeCall,
         data: StmtConversionContext,
-    ): ExpEmbedding = convertImplicitInvoke(implicitInvokeCall, data)
+    ): ExpEmbedding = visitFunctionCall(implicitInvokeCall, data)
 
     override fun visitProperty(property: FirProperty, data: StmtConversionContext): ExpEmbedding {
         if (data.resolveReceiverAlias(property.symbol) != null) return UnitLit

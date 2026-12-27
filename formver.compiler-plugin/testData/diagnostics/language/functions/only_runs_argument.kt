@@ -164,12 +164,12 @@ actual inline fun <!VIPER_TEXT!>assert<!>(condition: () -> Boolean) {
 }
 
 @OnlyRunsArgument
-actual fun <!VIPER_TEXT!>direct<!>(action: () -> Unit) = action()
+actual fun <!VIPER_TEXT!>direct<!>(action: () -> Unit) = action.invoke()
 
 @OnlyRunsArgument
 actual fun <!INVALID_ONLY_RUNS_ARGUMENT, VIPER_TEXT!>twice<!>(action: () -> Unit) {
     action()
-    action()
+    action.invoke()
 }
 
 val <!VIPER_TEXT!>runs<!> = Counter(0)

@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniqueness
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.isLemma
-import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.locality.plugin.locality
@@ -56,7 +55,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationOperand
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
-import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -256,38 +254,25 @@ private fun StmtConversionContext.referenceTarget(
     return callee
 }
 
-internal fun StmtConversionContext.convertExplicitReferenceInvocation(call: FirFunctionCall): ExpEmbedding? {
-    if (call.calleeReference.name.asString() != "invoke") return null
-    val symbol = call.toResolvedCallableSymbol() ?: return null
-    val packageName = symbol.callableId?.packageName
-    if (packageName != FqName("kotlin") && packageName != FqName("kotlin.reflect")) return null
-    return call.dispatchReceiver?.let { convertReferenceInvocation(call, it) }
-}
-
-/** Finds a statically known callback without lowering a literal or its receiver until the result is called. */
-internal fun StmtConversionContext.knownCallableReference(expression: FirExpression): (() -> CallableReferenceValue)? = when (expression) {
-    is FirCallableReferenceAccess -> { { convertCallableReference(expression) } }
-    is FirPropertyAccessExpression -> (expression.calleeReference.symbol as? FirPropertySymbol)
-        ?.takeIf { it.isLocal && capturedAccess(it) == null }?.let(::resolveCallableReference)?.let { value ->
-            { executionAudit.consume(expression); value }
-        }
-    else -> null
-}
+internal fun StmtConversionContext.referenceAlias(access: FirPropertyAccessExpression): CallableReferenceValue? =
+    (access.calleeReference.symbol as? FirPropertySymbol)?.takeIf { it.isLocal && capturedAccess(it) == null }?.let(::resolveCallableReference)
 
 /** The result of [call], which passes [operands], converted to [arguments], to the target of [adapter]. */
 internal fun StmtConversionContext.invokeCallableReference(
-    call: FirElement,
+    call: FirFunctionCall,
     adapter: CallableReferenceValue,
     operands: List<FirExpression>,
     arguments: List<ExpEmbedding>,
     result: TypeEmbedding,
 ): ExpEmbedding {
+    val callee = call.toResolvedCallableSymbol()?.callableId ?: call.calleeReference.name
+    requireSharedReferenceOperands(call, callee.toString(), operands)
     requireImmutableInputs(call, operands, adapter.immutableInputs)
-    return withCallSite(call) { adapter.call(arguments, result, this) }
+    return withCallSite(call) { adapter.callCaptured(arguments, result, this) }
 }
 
 /** A built-in reference adapter is available only for a call with no bound external specification. */
-internal fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCallableSymbol<*>, call: FirElement) {
+private fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCallableSymbol<*>, call: FirElement) {
     if (callee.calleeModel(session) != CalleeModel.NONE) {
         throw UnsupportedFeatureException(call.source, "callable reference adapter for ${callee.callableId} with a bound external specification")
     }
@@ -297,11 +282,6 @@ internal fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCall
  * Callable adapters do not model ownership effects of the target in the caller's flow analysis, so no operand may
  * carry ownership: the target then reaches only shared values, which hold no path the caller owns.
  */
-internal fun StmtConversionContext.requireSharedReferenceInvocation(call: FirFunctionCall, arguments: List<FirExpression>) {
-    val callee = call.toResolvedCallableSymbol()?.callableId ?: call.calleeReference.name
-    requireSharedReferenceOperands(call, callee.toString(), arguments)
-}
-
 private fun StmtConversionContext.requireSharedReferenceOperands(site: FirElement, callable: String, operands: List<FirExpression>) {
     val analysis = ownershipFrame.analysis
     val index = operands.indexOfFirst { argument ->
@@ -314,24 +294,4 @@ private fun StmtConversionContext.requireSharedReferenceOperands(site: FirElemen
     reportUnsupportedOwnership(site.source, ConversionOwnershipCondition.OwnedReferenceOperand(
         callable, index.toLong() + 1L, operands[index].resolvedType.toString(),
     ))
-}
-
-internal fun StmtConversionContext.convertReferenceInvocation(call: FirFunctionCall, receiver: FirExpression): ExpEmbedding? {
-    val reference = knownCallableReference(receiver) ?: return null
-    val callee = checkNotNull(call.toResolvedCallableSymbol()) { "Callable reference invocation has no resolved ${call.calleeReference.name} callee" }
-    requireUnmodeledReferenceCall(callee, call)
-    val arguments = call.contextAndExplicitArguments
-    requireSharedReferenceInvocation(call, arguments)
-    val adapter = reference()
-    executionAudit.evaluate(receiver)
-    val operands = arguments.map { operandOf(call, it) }
-    val snapshots = operands.takeIf { it.size > 1 }?.map { declareAnonVar(it.value.type, it.value) }.orEmpty()
-    val inputs = if (snapshots.isEmpty()) operands else operands.zip(snapshots) { operand, saved ->
-        operand.copy(value = saved.variable)
-    }
-    return blockOf(
-        listOfNotNull(adapter.capture).toBlock(),
-        snapshots.toBlock(),
-        evaluateOperands(inputs).around { args -> invokeCallableReference(call, adapter.captured(), arguments, args, embedType(call)) },
-    )
 }

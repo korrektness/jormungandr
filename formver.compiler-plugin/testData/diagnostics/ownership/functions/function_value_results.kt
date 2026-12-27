@@ -37,7 +37,7 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>branches<!>(c: Source, b: Boolean): @Uni
     return <!UNIQUENESS_MISMATCH!>f()<!>
 }
 
-fun <!VERIFICATION_SKIPPED!>branchCall<!>(c: Source, b: Boolean): @Unique Cell = <!UNIQUENESS_MISMATCH, UNSUPPORTED_FEATURE!>(if (b) c::fresh else c::shared)()<!>
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>branchCall<!>(c: Source, b: Boolean): @Unique Cell = <!UNIQUENESS_MISMATCH!>(if (b) c::fresh else c::shared)()<!>
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inferredLocal<!>(c: Source): @Unique Cell {
     var f = c::fresh
@@ -57,7 +57,7 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>lambdaVal<!>(c: Source): @Unique Cell {
     return <!UNIQUENESS_MISMATCH!>f()<!>
 }
 
-fun <!VERIFICATION_SKIPPED!>lambdaLiteral<!>(c: Source): @Unique Cell = <!UNIQUENESS_MISMATCH, UNSUPPORTED_FEATURE!>{ c.fresh() }()<!>
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>lambdaLiteral<!>(c: Source): @Unique Cell = <!UNIQUENESS_MISMATCH!>{ c.fresh() }()<!>
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>lambdaMixed<!>(c: Source, b: Boolean): @Unique Cell {
     val f = <!UNSUPPORTED_OWNERSHIP, VERIFICATION_SKIPPED!>{ <!UNIQUENESS_MISMATCH!>if (b) c.fresh() else c.shared()<!> }<!>
@@ -87,4 +87,4 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inLet<!>(c: Source): @Unique Cell {
     return f.let { <!UNIQUENESS_MISMATCH!>it()<!> }
 }
 
-fun <!VERIFICATION_SKIPPED!>inferredResult<!>(c: Source) = <!UNIQUENESS_MISMATCH, UNSUPPORTED_FEATURE!>(if (c.kept.n > 0) c::fresh else c::shared)()<!>
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inferredResult<!>(c: Source) = <!UNIQUENESS_MISMATCH!>(if (c.kept.n > 0) c::fresh else c::shared)()<!>

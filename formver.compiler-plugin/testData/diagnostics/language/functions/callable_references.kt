@@ -159,7 +159,7 @@ fun <!VIPER_TEXT!>pathFile<!>(path: String?): File? = path?.let(::File)
 fun <!VIPER_TEXT!>nullableFilePath<!>(path: String?): File {
     throwsOnlyIf { false }
     val create: (String?) -> File = ::File
-    <!THROWS_CONDITION_NOT_ESTABLISHED!>return create(path)<!>
+    return <!THROWS_CONDITION_NOT_ESTABLISHED!>create(path)<!>
 }
 
 fun <!VIPER_TEXT!>trimString<!>(text: String): String = text.let(String::trim)
