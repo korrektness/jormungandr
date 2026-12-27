@@ -8,8 +8,6 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
-import org.jetbrains.kotlin.formver.core.parameterArguments
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.references.symbol
@@ -57,9 +55,7 @@ class ClassLawExpansion(
         check(classLawObserverFailure(symbol) == null) { "Invalid class-law observer reached conversion" }
         val function = classLawObserverBody(symbol)!!
         val signature = with(program) { function.toFunctionSignature() }.signature
-        val keys = listOf(SubstitutedArgument.DispatchThis) + function.signatureParameterSymbols.map {
-            SubstitutedArgument.ValueParameter(it)
-        }
+        val keys = function.formalSlots(dispatch = true, extension = null)
         if (args.size != signature.formalArgs.size || keys.size != signature.formalArgs.size) {
             throw UnsupportedFeatureException(function.source, "Mismatched observer argument arity in class law")
         }
@@ -114,16 +110,15 @@ fun StmtConversionContext.convertOwnObserverCall(
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,
 ): ExpEmbedding {
-    val receiver = operandOf(call, call.dispatchReceiver!!)
     if (call.resolvedArgumentMapping == null) {
+        val receiver = operandOf(call, call.dispatchReceiver!!)
         return evaluateOperands(listOf(receiver) + call.contextAndExplicitArguments.map { operandOf(call, it) })
             .around { expansion.call(symbol, it) }
     }
-    val passed = call.parameterArguments(symbol)
-    return evaluateInOrder(listOf(receiver) + passed.map { (_, argument) -> operandOf(call, argument) }).around { values ->
-        val byParameter = passed.map { it.first }.zip(values.drop(1)).toMap()
-        expansion.call(symbol, listOf(values.first()) + symbol.signatureParameterSymbols.map { parameter ->
-            byParameter[parameter] ?: throw UnsupportedFeatureException(call.source, "Omitted observer argument in class law")
+    val slots = call.callSlots(symbol)
+    return evaluateInOrder(slots.written.map { (_, argument) -> operandOf(call, argument) }).around { values ->
+        expansion.call(symbol, slots.inFormalOrder(values::get).map {
+            it ?: throw UnsupportedFeatureException(call.source, "Omitted observer argument in class law")
         })
     }
 }

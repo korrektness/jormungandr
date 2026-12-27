@@ -20,7 +20,6 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpressionEvaluator
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.PrivateConstantEvaluatorAPI
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
@@ -69,7 +68,7 @@ private fun FirEnumEntrySymbol.primaryConstructorArgument(
 ): FirExpression? {
     val call = entryConstructor?.fir?.delegatedConstructor ?: return null
     if (call.calleeReference.toResolvedConstructorSymbol() != primary) return null
-    return call.resolvedArgumentMapping?.entries?.singleOrNull { it.value.symbol == parameter }?.key?.unwrapArgument()
+    return call.callSlots(primary).parameters.singleOrNull { it.first.symbol == parameter }?.second?.unwrapArgument()
 }
 
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)

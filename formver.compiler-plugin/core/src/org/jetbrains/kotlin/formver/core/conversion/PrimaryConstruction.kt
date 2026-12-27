@@ -12,9 +12,6 @@ import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
-import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
-import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.facts.ConstructionPhases
 
 import org.jetbrains.kotlin.formver.facts.InitializationKind
@@ -153,17 +150,13 @@ internal class Construction(
     private val shared by lazy { constructed.librarySuperclassMayUseThis(program.session) }
     val parts = mutableSetOf<FirDeclaration>()
 
-    /**
-     * Passes the explicit arguments of [delegation] to [parent] in order, adding their evaluation to the actions and binding
-     * each parameter in [arguments]. A temporary owns its argument where the uniqueness checker says that [parent] takes ownership.
-     */
     private fun StmtConversionContext.passSuperArguments(
-        delegation: FirDelegatedConstructorCall,
-        parent: FirConstructorSymbol,
-        arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
-    ) {
+        delegation: FirDelegatedConstructorCall, slots: CallSlots,
+    ): MutableMap<SubstitutedArgument, ExpEmbedding> {
         rejectUncheckedPlatformValues(delegation)
-        for ((parameter, argument) in delegation.parameterArguments(parent)) {
+        val arguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
+        for ((slot, argument) in slots.parameters) {
+            val parameter = slot.symbol
             val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
             val value = if (argument is FirVarargArgumentsExpression) {
                 executionAudit.consume(argument)
@@ -172,8 +165,9 @@ internal class Construction(
             val rule = if (context(program.checkerContext) { parameter.isUnique() }) OperandMode.Give else OperandMode.MayKeep
             val use = operandUses(delegation, listOf(argument), listOf(rule)).single()
             actions.add(Declare(variable, value, targetOwned = use.mode.takesOwnership, denotes = use.denotes))
-            arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
+            arguments[slot] = variable
         }
+        return arguments
     }
 
     /** The call of the superclass constructor [parent] of a library class, which may keep its [arguments]. */
@@ -231,22 +225,22 @@ internal class Construction(
     private fun superArguments(
         context: StmtConversionContext, delegation: FirDelegatedConstructorCall, parent: FirConstructorSymbol,
     ): Map<SubstitutedArgument, ExpEmbedding> {
-        val parentArguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
-        with(context) { passSuperArguments(delegation, parent, parentArguments) }
-        val sourceParameters = if (parent.origin == FirDeclarationOrigin.Source) parent.signatureParameterSymbols else emptyList()
-        for (parameter in sourceParameters) {
-            val key = SubstitutedArgument.ValueParameter(parameter)
-            if (key in parentArguments) continue
+        val slots = delegation.callSlots(parent)
+        val parentArguments = with(context) { passSuperArguments(delegation, slots) }
+        if (parent.origin != FirDeclarationOrigin.Source) return parentArguments
+        for (argument in slots.omittedArguments(program.session, program.checkerContext.scopeSession)) {
+            val (key, default) = argument
+            val parameter = key.symbol
             val defaultConverter = MethodConverter(program, signature,
                 InlineParameterResolver(parentArguments, null, target), program.scopeIndexProducer.getFresh(),
                 OwnershipFrame.root(program.uniquenessAnalysisOf(parent), emptyList()),
                 captures = capturesOf(parent), constructionReceiver = receiver, constructionShared = shared)
             val defaultContext = if (anonymousSuperCall == null) defaultConverter.statementCtxt() else defaultConverter.statementContext()
             val value = program.freshAnonVar(program.embedType(parameter.resolvedReturnType))
-            val converted = parameter.fir.defaultValue?.let { default ->
-                defaultContext.withOldState(OldState.Current) { convertExpecting(default, parameter.resolvedReturnType) }
+            val converted = default?.expression?.let { expression ->
+                defaultContext.withOldState(OldState.Current) { convertExpecting(expression, parameter.resolvedReturnType) }
             }
-                ?: context.omittedArgument(delegation, parameter, value.type)
+                ?: context.emptyVararg(delegation, argument, value.type)
             actions.add(Declare(value, converted,
                 targetOwned = context(program.checkerContext) { parameter.isUnique() }))
             parentArguments[key] = value
@@ -368,9 +362,7 @@ internal class Construction(
         capturesOf(owner)
         val arguments: Map<SubstitutedArgument, ExpEmbedding> = if (anonymousSuperCall != null) {
             superArguments(anonymousSuperCall.creator, anonymousSuperCall.delegation, constructor)
-        } else signature.parameterVariables(constructor).associate { (parameter, value) ->
-            SubstitutedArgument.ValueParameter(parameter) to value
-        }
+        } else signature.constructorBindings(constructor)
         actions.add(AllocateObject(receiver, type, with(program) { constructionFields(owner) }, exact))
         if (owner.classId != StandardClassIds.Any) {
             initialize(constructor, arguments, delegated = anonymousSuperCall != null)

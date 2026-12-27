@@ -1051,8 +1051,11 @@ does one that the function has owned under a name. A write that stores the new o
 is evaluated before the call, is another object.
 
 `conversion/InitializationEffects.kt::onlyInitializes` decides from the source that a constructor changes no existing object. The visitor in
-`conversion/ConstructionCode.kt` lists the constructs that it allows and rejects every other one, also a call that omits an argument, unless it calls a constructor in the source, whose
-default values the visitor checks with its class. A read of an enum entry counts as a first use of the enum, described below. An assignment counts
+`conversion/ConstructionCode.kt` lists the constructs that it allows and rejects every other one. It rejects a call that runs a
+default argument unless it calls a constructor in the source, whose default values the visitor checks with its class. An omitted
+vararg without a default creates an empty array, but one with a default can write to an existing object even in a call of a
+`@Pure` function (`language/shared_state/quiet_construction.kt::createsWithInheritedDefault`). A read of an enum entry counts
+as a first use of the enum, described below. An assignment counts
 only on `this` of the class under construction. The check relies on constructors of `kotlin`, `kotlin.collections`, `java.lang` and `java.util`
 whose parameters are primitive values and strings to run no code of the program, apart from overrides that a superclass constructor calls.
 `uniqueness/src/org/jetbrains/kotlin/formver/uniqueness/plugin/LibrarySuperclass.kt::constructorMayUse` decides whether it can call one. It assumes that the constructors of a `Throwable` in these

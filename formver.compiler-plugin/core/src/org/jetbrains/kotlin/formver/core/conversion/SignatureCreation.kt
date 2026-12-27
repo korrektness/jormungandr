@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.eq
 import org.jetbrains.kotlin.formver.core.embeddings.types.contentsField
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isHeldParameter
-import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -19,7 +18,6 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedValueParameterSymbol
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
@@ -257,10 +255,10 @@ private fun FirConstructorSymbol.initializedProperties(session: FirSession): Map
     val delegation = fir.delegatedConstructor
     val parent = delegation?.calleeReference?.toResolvedConstructorSymbol()
     val inherited = parent?.initializedProperties(session).orEmpty()
-    val passedOn = parent?.let { delegation.parameterArguments(it) }.orEmpty().flatMap { (superParameter, argument) ->
+    val passedOn = parent?.let { delegation.callSlots(it).parameters }.orEmpty().flatMap { (slot, argument) ->
         val parameter = (argument as? FirPropertyAccessExpression)?.calleeReference?.toResolvedValueParameterSymbol()
             ?: return@flatMap emptyList()
-        inherited[superParameter].orEmpty().map { parameter to it }
+        inherited[slot.symbol].orEmpty().map { parameter to it }
     }
     return (declared + passedOn).groupBy({ it.first }, { it.second })
 }
@@ -383,7 +381,7 @@ private fun generatedCopyConditions(
     if (!original.isGeneratedCopy) return emptyList()
     val owner = original.resolvedReturnType.toRegularClassSymbol(converter.session) ?: return emptyList()
     if (owner.origin != FirDeclarationOrigin.Source || !converter.constructorFactsJustified(owner)) return emptyList()
-    val arguments = original.valueParameterSymbols.map { it.name }.zip(signature.params).toMap()
+    val arguments = signature.parameterVariables(original).associate { (parameter, value) -> parameter.name to value }
     return owner.propertySymbols.mapNotNull { property ->
         if (!property.isVal || property.correspondingValueParameterFromPrimaryConstructor == null) return@mapNotNull null
         val argument = arguments[property.name] ?: return@mapNotNull null

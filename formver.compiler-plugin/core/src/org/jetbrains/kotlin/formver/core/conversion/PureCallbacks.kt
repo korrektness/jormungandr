@@ -33,7 +33,6 @@ import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.isPure
-import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.locality.plugin.locality
 import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.name.CallableId
@@ -296,13 +295,11 @@ private class CallbackExpressions(
         }
         val function = target.function
         if (function.symbol in expanded) rejectedCall(call, "it is recursive")
-        val arguments = call.parameterArguments(function.symbol)
-        if (arguments.size != function.valueParameters.size) {
-            val passed = arguments.map { it.first }
-            val omitted = function.valueParameters.map { it.symbol }.filter { it !in passed }
-            rejectedCall(call, "it omits the argument for ${omitted.joinToString { it.name.asString() }}")
+        val slots = call.callSlots(function.symbol)
+        if (slots.hasOmissions) {
+            rejectedCall(call, "it omits the argument for ${slots.omitted.joinToString { it.value.symbol.name.asString() }}")
         }
-        val values = arguments.associate { (parameter, argument) -> parameter to convert(argument.unwrapArgument()) }
+        val values = slots.parameters.associate { (slot, argument) -> slot.symbol to convert(argument.unwrapArgument()) }
         return CallbackExpressions(context, argumentSource, values, expanded + function.symbol, expandedCall ?: call.source).convert(target.body)
     }
 }

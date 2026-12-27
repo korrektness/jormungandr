@@ -67,8 +67,6 @@ import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
 import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.types.isAny
-import org.jetbrains.kotlin.formver.core.defaultDeclaration
-import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
@@ -266,14 +264,9 @@ internal class TerminationGraph(
             declaration.body == null && declaration !is FirConstructor -> null
             else -> collect(listOfNotNull(declaration.body, (declaration as? FirConstructor)?.delegatedConstructor) +
                 initializers(declaration) + declaration.symbol.signatureParameterSymbols.indices
-                    .mapNotNull { declaration.symbol.defaultValueRun(it) }.filterNot { it is FirExpressionStub })
+                    .mapNotNull { declaration.symbol.defaultArgument(it, session, scopeSession)?.expression }.filterNot { it is FirExpressionStub })
         }
     }
-
-    /** The default value that Kotlin evaluates when a call of [this] function omits the parameter at [index]. */
-    private fun FirFunctionSymbol<*>.defaultValueRun(index: Int): FirExpression? =
-        signatureParameterSymbols[index].fir.defaultValue
-            ?: defaultDeclaration(index, session, scopeSession)?.signatureParameterSymbols?.get(index)?.fir?.defaultValue
 
     /**
      * What running [symbol] may initialize: the property initializers of its file when it is top-level; otherwise, when
@@ -376,14 +369,15 @@ internal class TerminationGraph(
         /** Visits the default values that [call] of [symbol] evaluates, since it omits their arguments. */
         private fun <T> defaultsOf(symbol: FirFunctionSymbol<*>, call: T) where T : FirCall, T : FirContextArgumentListOwner, T : FirElement {
             if (symbol.original().origin in libraryOrigins) return
-            val given = call.parameterArguments(symbol).mapTo(mutableSetOf()) { it.first }
-            symbol.signatureParameterSymbols.forEachIndexed { index, parameter ->
-                if (parameter in given) return@forEachIndexed
-                when (val default = symbol.defaultValueRun(index)) {
+            for ((_, argument) in call.callSlots(symbol).omittedArguments(session, scopeSession)) {
+                when (val default = argument?.expression) {
                     null -> {}
                     is FirExpressionStub -> reject("default value of a library function", call, runtimeOnly = true)
                     else -> {
-                        if (!runningDefaults.add(default)) return@forEachIndexed reject("recursive default value", call)
+                        if (!runningDefaults.add(default)) {
+                            reject("recursive default value", call)
+                            continue
+                        }
                         val outer = site
                         site = outer ?: call.source
                         default.accept(this)

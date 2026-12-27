@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirBooleanOperatorExpression
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirComparisonExpression
+import org.jetbrains.kotlin.fir.expressions.FirContextArgumentListOwner
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -32,10 +33,10 @@ import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
 import org.jetbrains.kotlin.fir.expressions.FirWhenBranch
 import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.FirReference
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
+import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
@@ -90,6 +91,7 @@ internal fun List<FirDeclaration>.hasPlainInitialization(rules: ConstructionRule
 
 private class ConstructionCodeVisitor(private val rules: ConstructionRules, private val initialized: FirRegularClassSymbol?) : FirVisitorVoid() {
     private val session = rules.session
+    private val scopeSession by lazy { ScopeSession() }
 
     var isAllowed = true
         private set
@@ -167,15 +169,15 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
     private fun FirPropertyAccessExpression.isOwnStorage(): Boolean =
         readsConstructed() && (toResolvedCallableSymbol() as? FirPropertySymbol)?.isGuaranteedDefault(session) == true
 
-    private fun FirCall.omitsUncheckedArgument(): Boolean {
+    private fun <T> T.omitsUncheckedArgument(): Boolean where T : FirCall, T : FirContextArgumentListOwner {
         val callee = when (this) {
             is FirDelegatedConstructorCall -> calleeReference.toResolvedConstructorSymbol()
             is FirFunctionCall -> toResolvedCallableSymbol() as? FirFunctionSymbol<*>
             else -> null
         } ?: return true
         if (callee is FirConstructorSymbol && callee.origin == FirDeclarationOrigin.Source) return false
-        val given = resolvedArgumentMapping.orEmpty().values.map { it.symbol }.toSet()
-        return callee.valueParameterSymbols.any { it !in given && !it.isVararg }
+        val slots = callSlots(callee)
+        return slots.hasOmissions && slots.omittedArguments(session, scopeSession).any { !it.isEmptyVararg }
     }
 }
 

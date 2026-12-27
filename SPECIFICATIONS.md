@@ -2102,8 +2102,9 @@ assumed to change none there.
 ### Vararg parameters
 
 A vararg parameter is an array: `vararg xs: Int` is an `IntArray`, and `vararg xs: T` is an `Array<out T>`. The
-callee holds it shared, and its contract may read the elements. Each call passes a fresh array holding its arguments in
-order, or an empty array when they are omitted. A spread `*a` contributes a copy of the elements of `a`: it reads
+callee holds it shared, and its contract may read the elements. A call that supplies vararg elements passes a fresh array
+holding them in order. If the call omits the vararg, Kotlin evaluates its default, including an inherited one, or passes an empty
+array if it has no default. A spread `*a` contributes a copy of the elements of `a`: it reads
 `a`, which stays owned when it was. A single element argument is shared, so passing a unique path as one moves it.
 When a platform-typed `a` is null, the call throws as it evaluates the spread, except that a null `Array` spread next to other
 arguments contributes no elements. As on the JVM, a spread in a vararg of a primitive type is copied once all elements are

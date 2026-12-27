@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
-import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Elvis
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
@@ -78,10 +77,9 @@ fun StmtConversionContext.convertArrayOf(call: FirFunctionCall, symbol: FirCalla
     return convertVarargArray(call, call.arguments.singleOrNull() as? FirVarargArgumentsExpression, embedType(call.resolvedType))
 }
 
-/** The value [call] passes for [parameter] of type [type], which it omits and which has no default value. */
-fun StmtConversionContext.omittedArgument(call: FirElement, parameter: FirValueParameterSymbol, type: TypeEmbedding): ExpEmbedding {
-    if (!parameter.isVararg) {
-        throw SnaktInternalException(call.source, "Omitted parameter `${parameter.name}` is not vararg and has no default value.")
+internal fun StmtConversionContext.emptyVararg(call: FirElement, argument: OmittedArgument, type: TypeEmbedding): ExpEmbedding {
+    if (!argument.isEmptyVararg) {
+        throw SnaktInternalException(call.source, "Omitted parameter `${argument.slot.symbol.name}` is not an empty vararg.")
     }
     return convertVarargArray(call, null, type)
 }

@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.expressions.*
@@ -89,7 +88,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
         else -> OldState.InlineEntry(inlineEntryLabelNameProducer.getFresh())
     }
     val preconditions = checked?.let { function ->
-        inlinePreconditions(function, calleeSignature, subs, returnTarget, frame, oldState)
+        inlinePreconditions(function, calleeSignature, paramNames, subs, returnTarget, frame, oldState)
     }.orEmpty()
 
     return withMethodCtx(methodCtxFactory) {
@@ -118,6 +117,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
 private fun StmtConversionContext.inlinePreconditions(
     function: FirFunctionSymbol<*>,
     calleeSignature: FunctionSignature,
+    slots: List<SubstitutedArgument>,
     arguments: Map<SubstitutedArgument, ExpEmbedding>,
     returnTarget: ReturnTarget,
     frame: OwnershipFrame,
@@ -126,14 +126,7 @@ private fun StmtConversionContext.inlinePreconditions(
     val specification = function.checkedSpecification(session, checkerContext) ?: return emptyList()
     val block = specification.spec.precond ?: return emptyList()
     val holder = specification.holder.symbol
-    val holderArguments = arguments + buildMap {
-        holder.extensionReceiverSymbol?.let { receiver ->
-            function.extensionReceiverSymbol?.let { put(SubstitutedArgument.ExtensionThis(receiver), arguments.getValue(SubstitutedArgument.ExtensionThis(it))) }
-        }
-        holder.signatureParameterSymbols.zip(function.signatureParameterSymbols).forEach { (parameter, own) ->
-            put(SubstitutedArgument.ValueParameter(parameter), arguments.getValue(SubstitutedArgument.ValueParameter(own)))
-        }
-    }
+    val holderArguments = if (holder == function) arguments else arguments + slots.rebind(arguments, holder)
     val factory = MethodContextFactory(calleeSignature, InlineParameterResolver(holderArguments, labelName = null, returnTarget), frame)
     return withNoScope {
         withMethodCtx(factory) {

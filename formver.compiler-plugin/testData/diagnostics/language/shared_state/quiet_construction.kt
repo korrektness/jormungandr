@@ -28,6 +28,25 @@ fun <!VIPER_TEXT!>createsOmitting<!>(c: Cell) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.n == 0<!>)
 }
 
+interface Query {
+    @Pure fun <!VIPER_TEXT!>ask<!>(c: Cell, vararg xs: Int = if (true) { c.n = 1; intArrayOf(1) } else intArrayOf()): Int
+}
+
+<!VIPER_TEXT!>class Reader<!> : Query {
+    @Pure override fun <!VIPER_TEXT!>ask<!>(c: Cell, vararg xs: Int): Int = 0
+}
+
+@OwnerToken <!VIPER_TEXT!>class VarargToken<!>(c: Cell, reader: Reader) {
+    var value = 0
+    init { value = reader.ask(c) }
+}
+
+fun <!VIPER_TEXT!>createsWithInheritedDefault<!>(c: Cell, reader: Reader) {
+    preconditions { c.n == 0; frozen(c) }
+    VarargToken(c, reader)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.n == 0<!>)
+}
+
 fun <!VIPER_TEXT!>createsPlain<!>(c: Cell) {
     preconditions { c.n == 0; frozen(c) }
     PlainToken(c, 2)

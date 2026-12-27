@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.markedConstructionEffect
 import org.jetbrains.kotlin.formver.core.conversion.plainValueEffect
 import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
-import org.jetbrains.kotlin.formver.core.conversion.extensionReceiverSymbol
+import org.jetbrains.kotlin.formver.core.conversion.formalSlots
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.conversion.exceptionalExit
@@ -323,11 +323,7 @@ data class InlineNamedFunction(
         args: List<ExpEmbedding>,
         ctx: StmtConversionContext,
     ): ExpEmbedding {
-        val paramNames = buildList {
-            if (callableType.dispatchReceiverType != null) add(SubstitutedArgument.DispatchThis)
-            symbol.extensionReceiverSymbol?.let { add(SubstitutedArgument.ExtensionThis(it)) }
-            addAll(symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) })
-        }
+        val paramNames = symbol.formalSlots(dispatch = callableType.dispatchReceiverType != null)
         val roots = paramNames.map {
             when (it) {
                 SubstitutedArgument.DispatchThis -> with(ctx) { symbol.dispatchReceiverRoot }

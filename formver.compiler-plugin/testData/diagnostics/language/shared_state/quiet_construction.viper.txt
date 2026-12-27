@@ -228,6 +228,308 @@ method createsOmitting(c: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/quiet_construction.kt: info: Generated Viper text for ask:
+field contents: Seq[Int]
+
+field n: Ref
+
+field sharedVersion: Int
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+ask.default.xs:
+field contents: Seq[Int]
+
+field n: Ref
+
+field sharedVersion: Int
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function ask(this: Ref, c: Ref, par_xs: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(par_xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Default_xs(this: Ref, c: Ref, par_xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(Query_unique(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+{
+  if (true) {
+    var anon_0: Ref
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
+    anon_0 := new()
+    inhale acc(IntArray_unique(anon_0), write)
+    inhale (unfolding acc(IntArray_unique(anon_0), write) in
+        anon_0.contents == Seq(intFromRef(intToRef(1))))
+    inhale isSubtype(typeOf(anon_0), IntArray())
+  } else {
+    var anon_1: Ref
+    anon_1 := new()
+    inhale acc(IntArray_unique(anon_1), write)
+    inhale (unfolding acc(IntArray_unique(anon_1), write) in
+        anon_1.contents == Seq[Int]())
+    inhale isSubtype(typeOf(anon_1), IntArray())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/quiet_construction.kt: info: Generated Viper text for Reader:
+field contents: Seq[Int]
+
+field n: Ref
+
+field sharedVersion: Int
+
+function Query_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Reader_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), Reader())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Reader()
+  fold acc(Reader_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Reader_unique(v_ret_0), write)
+}
+
+/quiet_construction.kt: info: Generated Viper text for ask:
+field contents: Seq[Int]
+
+field n: Ref
+
+field sharedVersion: Int
+
+function Query_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Reader_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+/quiet_construction.kt: info: Generated Viper text for VarargToken:
+field contents: Seq[Int]
+
+field n: Ref
+
+field sharedVersion: Int
+
+field value: Ref
+
+function Query_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Reader_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(c: Ref, reader: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(reader), Reader())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), VarargToken())
+  ensures isSubtype(typeOf(v_ret_0), VarargToken()) &&
+    acc(v_ret_0.value, write) &&
+    isSubtype(typeOf(v_ret_0.value), intType())
+{
+  var anon_3: Ref
+  var anon_2: Ref
+  v_ret_0 := new(value)
+  inhale typeOf(v_ret_0) == VarargToken()
+  v_ret_0.value := intToRef(0)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  if (true) {
+    var anon_0: Ref
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
+    anon_0 := new()
+    inhale acc(IntArray_unique(anon_0), write)
+    inhale (unfolding acc(IntArray_unique(anon_0), write) in
+        anon_0.contents == Seq(intFromRef(intToRef(1))))
+    inhale isSubtype(typeOf(anon_0), IntArray())
+    anon_2 := anon_0
+  } else {
+    var anon_1: Ref
+    anon_1 := new()
+    inhale acc(IntArray_unique(anon_1), write)
+    inhale (unfolding acc(IntArray_unique(anon_1), write) in
+        anon_1.contents == Seq[Int]())
+    inhale isSubtype(typeOf(anon_1), IntArray())
+    anon_2 := anon_1
+  }
+  anon_3 := Reader_f_ask(reader, c, anon_2)
+  v_ret_0.value := anon_3
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  fold acc(VarargToken_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(VarargToken_unique(v_ret_0), write)
+}
+
+/quiet_construction.kt: info: Generated Viper text for createsWithInheritedDefault:
+field contents: Seq[Int]
+
+field n: Ref
+
+field sharedVersion: Int
+
+field shared_n: FieldMap
+
+field shared_token: FieldMap
+
+field value: Ref
+
+function Query_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Query())
+  requires acc(Query_footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Reader_f_ask(this: Ref, c: Ref, xs: Ref): Ref
+  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(xs), IntArray())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(c: Ref, reader: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(reader), Reader())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_2), VarargToken())
+  ensures isSubtype(typeOf(ret_2), VarargToken()) &&
+    acc(ret_2.value, write) &&
+    isSubtype(typeOf(ret_2.value), intType())
+
+
+method createsWithInheritedDefault(c: Ref, reader: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(reader), Reader())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) ==
+    0
+  requires mark(c) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(c))) != mark(c)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := con(c, reader)
+  inhale typeOf(anon_0) == VarargToken()
+  fold acc(VarargToken_unique(anon_0), write)
+  anon_1 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /quiet_construction.kt: info: Generated Viper text for createsPlain:
 field n: Ref
 

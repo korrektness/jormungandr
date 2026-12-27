@@ -18,13 +18,11 @@ import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
-import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.domains.PictureDomain
 import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
 import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
@@ -47,8 +45,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.names.PictureName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
-import org.jetbrains.kotlin.formver.core.parameterArguments
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
@@ -270,28 +266,29 @@ internal fun ProgramConverter.checkPureVarReads(signature: NamedFunctionSignatur
 
 /**
  * Whether the arguments of the current call, which calls [callable], are `Unique` before it, by position. An argument
- * that [callable] takes as owned or as a value has no entry, nor has one that [passedOrDefault] does not find.
+ * that [callable] takes as owned or as a value has no entry. A default is known here only when it is a literal or
+ * names an earlier parameter whose argument is known.
  */
 internal fun StmtConversionContext.ownedArguments(callable: NonInlineCallable): Map<Int, Boolean> {
     val call = callSite as? FirFunctionCall ?: return emptyMap()
     val callee = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return emptyMap()
     if (callable.symbol?.unwrapUseSiteSubstitutionOverrides() != callee.unwrapUseSiteSubstitutionOverrides()) return emptyMap()
-    val passed = call.parameterArguments(callee).toMap()
-    return ownedArguments(callable, call,
-        listOfNotNull(call.boundDispatchReceiver, call.extensionReceiver) + callee.signatureParameterSymbols.map { passedOrDefault(it, passed) })
-}
-
-/**
- * The expression in the caller that gives the value of [parameter]: its argument in [passed], a literal default, or what
- * gives the value of the parameter that its default names. `null` for any other default.
- */
-@OptIn(SymbolInternals::class)
-private fun passedOrDefault(parameter: FirValueParameterSymbol, passed: Map<FirValueParameterSymbol, FirExpression>): FirExpression? =
-    passed[parameter] ?: when (val default = parameter.fir.defaultValue) {
-        is FirLiteralExpression -> default
-        is FirPropertyAccessExpression -> (default.toResolvedCallableSymbol() as? FirValueParameterSymbol)?.let { passedOrDefault(it, passed) }
-        else -> null
+    val slots = call.callSlots(callee)
+    if (!slots.hasOmissions) return ownedArguments(callable, call, slots.sources)
+    val sources = slots.written.toMap(mutableMapOf())
+    for ((slot, default) in slots.omittedArguments(session, checkerContext.scopeSession)) {
+        sources[slot] = when (val value = default?.expression) {
+            is FirLiteralExpression -> value
+            is FirPropertyAccessExpression -> {
+                val parameter = value.toResolvedCallableSymbol() as? FirValueParameterSymbol ?: continue
+                val bound = if (default.declaration == callee) sources else slots.formal.rebind(sources, default.declaration)
+                bound[SubstitutedArgument.ValueParameter(parameter)] ?: continue
+            }
+            else -> continue
+        }
     }
+    return ownedArguments(callable, call, slots.formal.map { sources[it] })
+}
 
 /**
  * Whether the [arguments] that [access] passes to [callable] are `Unique` before it, by position. A missing argument is

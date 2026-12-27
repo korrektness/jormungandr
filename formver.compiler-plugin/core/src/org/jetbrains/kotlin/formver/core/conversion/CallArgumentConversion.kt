@@ -16,12 +16,9 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
 import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.formver.core.defaultDeclaration
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
-import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
 import org.jetbrains.kotlin.formver.core.embeddings.callables.isVerifyFunction
@@ -32,33 +29,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
-import org.jetbrains.kotlin.formver.core.parameterArguments
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
-
-/** [written] is in evaluation order. [formal] includes the slots Kotlin fills with defaults. */
-internal data class CallSlots(
-    val written: List<Pair<SubstitutedArgument, FirExpression>>,
-    val formal: List<SubstitutedArgument>,
-) {
-    val sources: List<FirExpression?> get() = written.toMap().let { bySlot -> formal.map { bySlot[it] } }
-    val hasOmissions: Boolean get() = written.size < formal.size
-
-    fun inFormalOrder(allowMissingTail: Boolean): Boolean =
-        (allowMissingTail || !hasOmissions) && written.indices.all { written[it].first == formal[it] }
-}
-
-internal fun FirFunctionCall.callSlots(symbol: FirFunctionSymbol<*>): CallSlots {
-    val receivers = listOfNotNull(
-        boundDispatchReceiver?.let { SubstitutedArgument.DispatchThis to it },
-        extensionReceiver?.let {
-            SubstitutedArgument.ExtensionThis(checkNotNull(symbol.unwrapSubstitutionOverrides().extensionReceiverSymbol)) to it
-        },
-    )
-    return CallSlots(
-        receivers + parameterArguments(symbol).map { (parameter, expression) -> SubstitutedArgument.ValueParameter(parameter) to expression },
-        receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) },
-    )
-}
 
 internal fun StmtConversionContext.callOperand(call: FirFunctionCall, expression: FirExpression): CallOperand =
     if (expression is FirVarargArgumentsExpression) varargOperand(call, expression, embedType(expression.resolvedType))
@@ -127,12 +97,10 @@ internal fun StmtConversionContext.evaluateCallArguments(
     val slots = call.callSlots(symbol)
     val callbacks = symbol.pureCallbackParameterIndices(session)
     val operands = writtenCallOperands(call, symbol, slots, callbacks, flattenVararg = callee.isVerifyFunction)
-    if (slots.inFormalOrder(allowMissingTail = callee is FullySpecialKotlinFunction) && callbacks.isEmpty() && !reuseReceiver) {
+    if (slots.isInFormalOrder(allowMissingTail = callee is FullySpecialKotlinFunction) && callbacks.isEmpty() && !reuseReceiver) {
         return evaluateOperands(operands.map { it.second }).around { values -> use(values, operands.map { it.second.expression }) }
     }
-    val original = symbol.unwrapSubstitutionOverrides()
-    val defaultSource = if (original.isGeneratedCopy) original else symbol
-    val readsCopyDefaults = original.isGeneratedCopy && slots.hasOmissions
+    val readsCopyDefaults = slots.hasOmissions && symbol.defaultSource.isGeneratedCopy
     val formalTypes = slots.formal.zip(callee.callableType.formalArgTypes).toMap()
     var bindings = ArgumentBindings()
     operands.forEachIndexed { index, (parameter, operand) ->
@@ -149,26 +117,9 @@ internal fun StmtConversionContext.evaluateCallArguments(
         )
     }
     val complete = if (!slots.hasOmissions) bindings
-        else bindDefaultArguments(bindings, call, symbol, original, defaultSource, formalTypes)
+        else bindDefaultArguments(bindings, call, slots, formalTypes)
     val result = use(slots.formal.map { checkedValue(complete.operands.getValue(it)) }, slots.sources)
     return if (complete.prelude.isEmpty()) result else complete.prelude.add(result).toBlock()
-}
-
-/** [values], bound to the receivers and value parameters of [declaration], which [symbol] overrides. */
-private fun inheritedBindings(
-    values: Map<SubstitutedArgument, ExpEmbedding>,
-    symbol: FirFunctionSymbol<*>,
-    original: FirFunctionSymbol<*>,
-    declaration: FirFunctionSymbol<*>,
-): Map<SubstitutedArgument, ExpEmbedding> = buildMap {
-    values[SubstitutedArgument.DispatchThis]?.let { put(SubstitutedArgument.DispatchThis, it) }
-    declaration.extensionReceiverSymbol?.let { receiver ->
-        val bound = values.getValue(SubstitutedArgument.ExtensionThis(checkNotNull(original.extensionReceiverSymbol)))
-        put(SubstitutedArgument.ExtensionThis(receiver), bound)
-    }
-    for ((formal, declared) in symbol.signatureParameterSymbols.zip(declaration.signatureParameterSymbols)) {
-        values[SubstitutedArgument.ValueParameter(formal)]?.let { put(SubstitutedArgument.ValueParameter(declared), it) }
-    }
 }
 
 /**
@@ -187,47 +138,40 @@ private fun StmtConversionContext.compiledDefault(
     return blockOf(runUnmodelled(passed.map { InvocationOperand(it, OperandUse(defaultValueMode, denotes = null)) }), value)
 }
 
-@OptIn(SymbolInternals::class)
 private fun StmtConversionContext.bindDefaultArguments(
     initial: ArgumentBindings,
     call: FirFunctionCall,
-    symbol: FirFunctionSymbol<*>,
-    original: FirFunctionSymbol<*>,
-    defaultSource: FirFunctionSymbol<*>,
+    slots: CallSlots,
     formalTypes: Map<SubstitutedArgument, TypeEmbedding>,
 ): ArgumentBindings {
     var bindings = initial
+    val symbol = slots.callee
     val calleeAnalysis = uniquenessAnalysisOf(symbol)
-    for ((index, parameterSymbol) in symbol.signatureParameterSymbols.withIndex()) {
-        val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
-        if (parameter in bindings.operands) continue
-        val sourceParameter = defaultSource.signatureParameterSymbols[index]
-        val declaration = if (sourceParameter.fir.defaultValue != null) defaultSource
-            else original.defaultDeclaration(index, session, checkerContext.scopeSession)
-        val defaultValue = declaration?.signatureParameterSymbols?.get(index)?.fir?.defaultValue
+    for (argument in slots.omittedArguments(session, checkerContext.scopeSession)) {
+        val (parameter, default) = argument
         val type = formalTypes.getValue(parameter)
-        val value = when (defaultValue) {
-            null -> omittedArgument(call, parameterSymbol, type)
+        val value = when (val defaultValue = default?.expression) {
+            null -> emptyVararg(call, argument, type)
             is FirExpressionStub -> compiledDefault(symbol, type, bindings)
             else -> {
-                val inherited = declaration != defaultSource
+                val inherited = default.declaration != symbol.defaultSource
                 val defaultCtx = MethodContextFactory(
                     signature,
                     InlineParameterResolver(
-                        if (inherited) inheritedBindings(bindings.values, symbol, original, checkNotNull(declaration))
+                        if (inherited) slots.formal.rebind(bindings.values, default.declaration)
                         else bindings.values,
                         symbol.name.asString(),
                         defaultResolvedReturnTarget,
                     ),
                     ownershipFrame = ownershipFrame.forDefault(
-                        if (inherited) uniquenessAnalysisOf(checkNotNull(declaration)) else calleeAnalysis,
+                        if (inherited) uniquenessAnalysisOf(default.declaration) else calleeAnalysis,
                         call,
                         ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()),
                         signatureHoldsOwnership,
                     ),
                     parent = this,
                 )
-                convertMappedDefault(defaultCtx, defaultValue, parameterSymbol.resolvedReturnType)
+                convertMappedDefault(defaultCtx, defaultValue, parameter.symbol.resolvedReturnType)
             }
         }
         bindings = bindings.with(parameter, bindOperand(CallOperand(null, value), type = type))

@@ -6,9 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
-import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
-import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.fir.FirElement
@@ -164,12 +162,28 @@ private fun isStableInitializer(initializer: FirExpression, parameters: Set<FirV
     return stable
 }
 
-private fun sourceDelegatedArguments(
-    delegation: FirDelegatedConstructorCall?, constructor: FirConstructorSymbol?,
-): List<Pair<FirValueParameterSymbol, FirExpression>> =
-    if (delegation != null && constructor != null && constructor.origin == FirDeclarationOrigin.Source) {
-        delegation.parameterArguments(constructor)
-    } else emptyList()
+context(program: ProgramConversionContext)
+private fun stableArguments(
+    context: StmtConversionContext, slots: CallSlots, parameters: Set<FirValueParameterSymbol>, receiver: ExpEmbedding, target: ReturnTarget,
+): Map<SubstitutedArgument, ExpEmbedding>? {
+    if (slots.parameters.any { !isStableInitializer(it.second, parameters) }) return null
+    val defaults = slots.omittedArguments(program.session, program.checkerContext.scopeSession)
+    val parentParameters = slots.callee.signatureParameterSymbols.toSet()
+    if (defaults.any { (_, default) -> default == null || !isStableInitializer(default.expression, parentParameters) }) return null
+    val arguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
+    for ((slot, argument) in slots.parameters) {
+        arguments[slot] = context.convertExpecting(argument, slot.symbol.resolvedReturnType)
+    }
+    arguments[SubstitutedArgument.DispatchThis] = receiver
+    for ((key, default) in defaults) {
+        val defaultContext = MethodConverter(program, context.signature,
+            InlineParameterResolver(arguments.toMap(), null, target),
+            program.scopeIndexProducer.getFresh(), OwnershipFrame.root(null, emptyList()),
+        ).statementCtxt()
+        arguments[key] = defaultContext.convert(checkNotNull(default).expression)
+    }
+    return arguments
+}
 
 /**
  * Stable initializer equalities exported by constructor contracts. Those of `var` properties need the permissions that a
@@ -183,9 +197,7 @@ fun constructorInitializerConditions(
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(program.session) ?: return emptyList()
     if (owner.origin != FirDeclarationOrigin.Source || !program.constructorFactsJustified(owner)) return emptyList()
     val receiver = PlaceholderVariableEmbedding(DispatchReceiverName, result.type, isUnique = true)
-    val substitutions = signature.parameterVariables(symbol).associate { (symbol, value) ->
-        SubstitutedArgument.ValueParameter(symbol) to value
-    } + (SubstitutedArgument.DispatchThis to receiver)
+    val substitutions = signature.constructorBindings(symbol) + (SubstitutedArgument.DispatchThis to receiver)
     val fields = linkedMapOf<FirPropertySymbol, ExpEmbedding>()
     val initializers = linkedMapOf<FirPropertySymbol, () -> ExpEmbedding>()
     val writes = owner.constructionWrites(program.session)
@@ -198,35 +210,15 @@ fun constructorInitializerConditions(
         ).statementCtxt()
         val delegation = constructor.fir.delegatedConstructor
         val superConstructor = delegation?.calleeReference?.toResolvedConstructorSymbol()
-        val delegatedArguments = sourceDelegatedArguments(delegation, superConstructor)
-        val superArgumentsStable = superConstructor != null && superConstructor.origin == FirDeclarationOrigin.Source &&
-            delegatedArguments.all { (_, argument) ->
-                isStableInitializer(argument, constructor.signatureParameterSymbols.toSet())
-            } &&
-            superConstructor.signatureParameterSymbols.all { parameter ->
-                delegatedArguments.any { it.first == parameter } ||
-                    parameter.fir.defaultValue?.let { isStableInitializer(it, superConstructor.signatureParameterSymbols.toSet()) } == true
+        val parameters = constructor.signatureParameterSymbols.toSet()
+        if (superConstructor?.origin == FirDeclarationOrigin.Source) {
+            stableArguments(context, delegation.callSlots(superConstructor), parameters, receiver, target)?.let {
+                collect(superConstructor, it)
             }
-        if (superConstructor != null && superArgumentsStable) {
-            val superArguments = delegatedArguments.map { (parameter, argument) ->
-                SubstitutedArgument.ValueParameter(parameter) to context.convertExpecting(argument, parameter.resolvedReturnType)
-            }.toMap().toMutableMap<SubstitutedArgument, ExpEmbedding>()
-            superArguments[SubstitutedArgument.DispatchThis] = receiver
-            for (parameter in superConstructor.signatureParameterSymbols) {
-                val key = SubstitutedArgument.ValueParameter(parameter)
-                if (key in superArguments) continue
-                val defaultValue = parameter.fir.defaultValue ?: error("Missing superclass constructor argument")
-                val defaultContext = MethodConverter(program, signature,
-                    InlineParameterResolver(superArguments.toMap(), null, target),
-                    program.scopeIndexProducer.getFresh(), OwnershipFrame.root(null, emptyList()),
-                ).statementCtxt()
-                superArguments[key] = defaultContext.convert(defaultValue)
-            }
-            collect(superConstructor, superArguments)
         }
         declaringClass.fir.declarations.filterIsInstance<FirProperty>().forEach { property ->
             property.initializer?.let { initializer ->
-                if (!isStableInitializer(initializer, constructor.signatureParameterSymbols.toSet())) return@let
+                if (!isStableInitializer(initializer, parameters)) return@let
                 initializers[property.symbol] = {
                     context.convert(initializer)
                 }
