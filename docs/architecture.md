@@ -151,7 +151,7 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 | SAM conversion | `conversion/SamValues.kt` |
 | Inline function | `conversion/InlineCallConversion.kt::insertInlineFunctionCall` |
 | `==`, `<`, string templates, and the `equals` and `hashCode` of a searched value | `ImplicitCalls.kt` in `facts` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
-| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/PropertyAccessConversion.kt::embedPropertyAccess` |
+| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/PropertyAccessConversion.kt::embedPropertyAccess`. `conversion/PropertyEmbeddingConstruction.kt::buildPropertyEmbedding` chooses the getter and setter |
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
