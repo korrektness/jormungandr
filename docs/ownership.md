@@ -192,10 +192,11 @@ case means that a claim about a forgotten value fails there.
 - Premises: the property can be overridden, has a custom getter or setter, or is delegated.
 - Transition: the access is a call. It takes its receivers in the modes that the accessor declares, so an accessor that
   does not borrow its receiver gives the receiver away. A `@Pure` getter whose result carries no object only reads its
-  receiver ([M1](#m1-read)).
+  receiver ([M1](#m1-read)). A setter takes the value as the property declares, even on a shared receiver. A value
+  given to a setter cannot have holes because it leaves the caller, unlike a store into an owned path ([V1](#v1-store-to-a-path-declared-unique)).
 - Rejects: what the modes reject.
 - Cases: `ownership/classes/accessor_receiver.kt::borrowed extension getter keeps receiver`;
-  `ownership/classes/accessor_receiver.kt::custom getter moves receiver,open property moves receiver` (`INVALID_MOVED_ACCESS`).
+  `ownership/classes/accessor_receiver.kt::custom getter moves receiver,open property moves receiver,setter takes ownership even on a shared receiver` (`INVALID_MOVED_ACCESS`).
 
 ### Locals and stores
 

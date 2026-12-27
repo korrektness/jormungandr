@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
@@ -90,6 +92,9 @@ class CallTransfer(private val operands: Map<FirExpression, OperandTransfer>, va
 
 /** The mode of each operand of one call, in the order in which the call takes them. */
 internal typealias OperandModes = List<Pair<FirExpression, OperandMode>>
+
+/** A call or store's modes and the value, if any, that stays in an owned path instead of escaping. */
+internal data class OperandDecision(val modes: OperandModes, val stored: FirExpression? = null)
 
 context(context: CheckerContext)
 internal fun OperandModes.toTransfer(handOver: UniquenessState): CallTransfer = CallTransfer(
@@ -180,9 +185,12 @@ internal fun FirDelegatedConstructorCall.operandModes(readOnly: ReadOnlyContext)
 
 /** The modes of the receivers of [this] property access, which takes them only where it calls an accessor. */
 context(context: CheckerContext)
-internal fun FirQualifiedAccessExpression.accessorModes(readOnly: ReadOnlyContext, model: ModelAccessFact?): OperandModes {
+internal fun FirQualifiedAccessExpression.accessorModes(
+    readOnly: ReadOnlyContext,
+    model: ModelAccessFact?,
+    property: FirPropertySymbol? = accessorCallProperty(context.session),
+): OperandModes {
     val session = context.session
-    val property = accessorCallProperty(session)
     val takesReceivers = this !in readOnly && stringBuilderIntrinsic(session) == null && property != null &&
             !(property.isPure(session) && !resolvedType.carriesObject())
     if (!takesReceivers) return allReceiverExpressions.map { it to OperandMode.Read }
@@ -192,20 +200,52 @@ internal fun FirQualifiedAccessExpression.accessorModes(readOnly: ReadOnlyContex
     return allReceiverExpressions.map { it to operandMode(owned = it in owned, lent = it in lent) }
 }
 
-/**
- * The modes of the operands of [this] assignment, given the facts [before] it takes any: the stored value, which it takes first,
- * and the receivers of the target. A setter takes the value as its property declares. Any other store takes ownership of it
- * where the target is an owned path, and otherwise may keep it.
- */
+/** The uniqueness a write requires, independently of whether the caller keeps the object as owned after the write. */
+internal data class StoreTarget(
+    val inferred: FirBasedSymbol<*>?,
+    val required: Uniqueness,
+    val setter: FirPropertySymbol?,
+    val takesOwnership: Boolean,
+)
+
 context(context: CheckerContext)
-internal fun FirVariableAssignment.storeModes(readOnly: ReadOnlyContext, before: UniquenessFlowFacts): OperandModes {
-    val target = assignedExpression as? FirQualifiedAccessExpression ?: return listOf(rValue to OperandMode.MayKeep)
-    val setterProperty = target.accessorCallProperty(context.session)
-    val owns = if (setterProperty != null) setterProperty.resolveUniqueness() == Uniqueness.Unique
-    else target.wholeInferredLocal() == null && target.resolveUniqueness() == Uniqueness.Unique && !before.hasLostOwner(target)
-    val afterValue = before.copy(paths = rValue.resolveAccessState().move(before.paths))
-    return listOf(rValue to operandMode(owned = owns, lent = false)) +
-            target.accessorModes(readOnly, afterValue.classify(target))
+internal fun FirExpression.storeTarget(): StoreTarget {
+    val setter = (this as? FirQualifiedAccessExpression)?.accessorCallProperty(context.session)
+    if (setter != null) {
+        val required = setter.resolveUniqueness()
+        return StoreTarget(null, required, setter, required == Uniqueness.Unique)
+    }
+    val inferred = wholeInferredLocal()
+    if (inferred != null) return StoreTarget(inferred, Uniqueness.Shared, null, takesOwnership = false)
+    val declared = resolveUniqueness()
+    val required = if (storesOnlyUnique(context.session)) Uniqueness.Unique else declared
+    return StoreTarget(null, required, null, declared == Uniqueness.Unique)
+}
+
+/** A store takes the value before the receivers. A required unique value cannot be shared even for an unowned slot. */
+internal data class StoreModes(
+    val target: StoreTarget,
+    private val value: FirExpression,
+    private val mode: OperandMode,
+    val receivers: OperandModes,
+) {
+    val decision: OperandDecision get() = OperandDecision(
+        listOf(value to mode) + receivers,
+        value.takeIf { mode == OperandMode.Give && target.setter == null }?.unwrapArgument(),
+    )
+    val sharesSource: Boolean get() = mode == OperandMode.MayKeep && target.required == Uniqueness.Shared
+}
+
+context(context: CheckerContext)
+internal fun FirVariableAssignment.storeModes(readOnly: ReadOnlyContext, before: UniquenessFlowFacts, source: AccessState): StoreModes {
+    val access = assignedExpression as? FirQualifiedAccessExpression
+    val target = assignedExpression.storeTarget()
+    val owns = access != null && target.takesOwnership && (target.setter != null || !before.hasLostOwner(access))
+    val model = if (access != null && target.setter != null) {
+        before.copy(paths = source.move(before.paths)).classify(access)
+    } else null
+    val receivers = access?.accessorModes(readOnly, model, target.setter).orEmpty()
+    return StoreModes(target, rValue, operandMode(owned = owns, lent = false), receivers)
 }
 
 /** The modes of the operands of [this] `==`, `!=` or string template, whose implicit calls may keep some of them. */

@@ -40,6 +40,19 @@ fun `custom setter moves receiver`(b: @Unique Box): Int {
     return <!INVALID_MOVED_ACCESS!>b<!>.value
 }
 
+interface Sink {
+    var box: @Unique Box
+}
+
+fun fresh(): @Unique Box = Box(1)
+
+fun `setter takes ownership even on a shared receiver`(sink: Sink, shared: Box) {
+    val source = fresh()
+    sink.box = source
+    <!INVALID_MOVED_ACCESS!>source<!>.member()
+    sink.box = <!UNIQUENESS_MISMATCH!>shared<!>
+}
+
 fun `open property moves receiver`(b: @Unique Box): Int {
     val t = b.tag
     return t + <!INVALID_MOVED_ACCESS!>b<!>.value

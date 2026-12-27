@@ -107,10 +107,9 @@ internal object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheck
             }
         is QualifiedAccessNode -> fir.receiverUses()
         is VariableAssignmentNode -> {
-            val target = fir.lValue
+            val target = fir.assignedExpression
             val receiverUses = (target as? FirQualifiedAccessExpression)?.receiverUses().orEmpty()
-            val takesUnique = target.storesOnlyUnique(context.session) || target.resolveUniqueness() == Uniqueness.Unique
-            if (target.wholeInferredLocal() == null && takesUnique)
+            if (target.storeTarget().required == Uniqueness.Unique)
                 receiverUses + UniqueUse(fir.rValue, FactPosition.ASSIGNMENT)
             else receiverUses
         }

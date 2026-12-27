@@ -49,7 +49,7 @@ internal class GraphUniquenessStatesResolver(session: FirSession) : FirExtension
         context: CheckerContext
     ): UniquenessStateFlows {
         val maxPathLength = context(context) { graph.longestPathLength() }
-        val decisions = mutableMapOf<CFGNode<*>, OperandModes>()
+        val decisions = mutableMapOf<CFGNode<*>, OperandDecision>()
         val analyzer = graph.uniquenessStatesAnalyzer(context, maxPathLength) { node, modes -> decisions[node] = modes }
         val outputs = graph.traverseToFixedPoint(analyzer)
         return UniquenessStateFlows(outputs, maxPathLength, decisions)
@@ -59,10 +59,10 @@ internal class GraphUniquenessStatesResolver(session: FirSession) : FirExtension
 /**
  * The output flows and operand modes at the fixed point, and the path length that joins truncate to.
  */
-class UniquenessStateFlows(
+class UniquenessStateFlows internal constructor(
     private val outputs: Map<CFGNode<*>, PathAwareUniquenessStateFlow>,
     private val maxPathLength: Int,
-    internal val operandDecisions: Map<CFGNode<*>, OperandModes>,
+    internal val operandDecisions: Map<CFGNode<*>, OperandDecision>,
 ) {
     operator fun get(node: CFGNode<*>): PathAwareUniquenessStateFlow? = outputs[node]
 
@@ -114,7 +114,7 @@ private fun UniquenessState.sharingInferredCaptures(graph: ControlFlowGraph): Un
 private fun ControlFlowGraph.uniquenessStatesAnalyzer(
     context: CheckerContext,
     maxPathLength: Int,
-    recordModes: (CFGNode<*>, OperandModes) -> Unit,
+    recordModes: (CFGNode<*>, OperandDecision) -> Unit,
 ): GraphUniquenessStatesAnalyzer {
     val declaration = declaration
     val ownState = if (declaration is FirFunction) {

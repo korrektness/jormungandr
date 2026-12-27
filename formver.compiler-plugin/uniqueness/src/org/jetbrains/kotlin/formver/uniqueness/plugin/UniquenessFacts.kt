@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousObjectEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -49,7 +48,6 @@ import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.formver.locality.plugin.localityCheckerFactories
-import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
 /**
  * Uniqueness facts about one function or construction initializer with no uniqueness or locality diagnostic.
@@ -290,7 +288,6 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     context(context: CheckerContext)
     private fun FirDeclaration.buildAnalysis(graph: ControlFlowGraph): FunctionUniquenessAnalysis {
         val flows = graph.resolveUniquenessStateFlows()
-        val readOnly = ReadOnlyContext.of(graph, context)
 
         val nodesByElement = graph.uniquenessAnalysisTargetNodes.groupBy { it.fir }
         val states = EnclosingStateVisitor()
@@ -299,9 +296,9 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
             states.before[element] = flows.readInputUniquenessStateOf(first) ?: flows.readOutputUniquenessStateOf(first)
             states.after[element] = flows.readOutputUniquenessStateOf(nodes.last())
         }
-        val accesses = nodesByElement.accessFacts(flows, readOnly) + (graph.literalConstructorGraphs() + defaultLambdaGraphs()).flatMap { separate ->
+        val accesses = nodesByElement.accessFacts(flows) + (graph.literalConstructorGraphs() + defaultLambdaGraphs()).flatMap { separate ->
             separate.uniquenessAnalysisTargetNodes.groupBy { it.fir }
-                .accessFacts(separate.resolveUniquenessStateFlows(), ReadOnlyContext.of(separate, context)).toList()
+                .accessFacts(separate.resolveUniquenessStateFlows()).toList()
         }
 
         acceptChildren(states, states.before[this])
@@ -310,8 +307,8 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
 }
 
 context(context: CheckerContext)
-private fun Map<FirElement, List<CFGNode<*>>>.accessFacts(flows: UniquenessStateFlows, readOnly: ReadOnlyContext): Map<FirElement, AnalysisAccessFacts> =
-    mapNotNull { (element, nodes) -> flows.accessFacts(nodes, readOnly)?.let { element to it } }.toMap()
+private fun Map<FirElement, List<CFGNode<*>>>.accessFacts(flows: UniquenessStateFlows): Map<FirElement, AnalysisAccessFacts> =
+    mapNotNull { (element, nodes) -> flows.accessFacts(nodes)?.let { element to it } }.toMap()
 
 /**
  * The graphs of the constructors of the object literals that the code of [this] graph creates, those created within their
@@ -341,12 +338,12 @@ internal data class AnalysisAccessFacts(
 )
 
 context(context: CheckerContext)
-private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>, readOnly: ReadOnlyContext): AnalysisAccessFacts? {
+private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>): AnalysisAccessFacts? {
     var insideCall: UniquenessState? = null
     var input: UniquenessFlowFacts? = null
     var transfer: CallTransfer? = null
     for (node in nodes) {
-        transfer = transferAt(node, readOnly) ?: transfer
+        transfer = transferAt(node) ?: transfer
         if (node is FunctionCallEnterNode && node.firAsFunctionCallOrNull != null) insideCall = readOutputUniquenessStateOf(node)
         else if (node !is QualifiedAccessNode) continue
         input = readInputFactsOf(node) ?: input
@@ -357,13 +354,8 @@ private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>, readOnly: 
 
 /** What the call, property access or store that [node] enters or makes does with its operands, or `null` for any other node. */
 context(context: CheckerContext)
-internal fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnlyContext): CallTransfer? {
-    if (node is VariableAssignmentNode) {
-        val before = readInputFactsOf(node) ?: UniquenessFlowFacts(readOutputUniquenessStateOf(node))
-        return node.fir.storeModes(readOnly, before).toTransfer(before.paths)
-    }
-    return operandDecisions[node]?.toTransfer(readInputUniquenessStateOf(node) ?: readOutputUniquenessStateOf(node))
-}
+internal fun UniquenessStateFlows.transferAt(node: CFGNode<*>): CallTransfer? =
+    operandDecisions[node]?.modes?.toTransfer(readInputUniquenessStateOf(node) ?: readOutputUniquenessStateOf(node))
 
 private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {
     val before = mutableMapOf<FirElement, UniquenessState>()

@@ -2,6 +2,10 @@
 
 /accessor_receiver.kt: error: 'b' is accessed after it was moved.
 
+/accessor_receiver.kt: error: 'source' is accessed after it was moved.
+
+/accessor_receiver.kt: error: Assignment uniqueness mismatch: expected 'unique', actual 'shared'.
+
 /accessor_receiver.kt: error: 'b' is accessed after it was moved.
 
 /accessor_receiver.kt: error: 'b' is accessed after it was moved.

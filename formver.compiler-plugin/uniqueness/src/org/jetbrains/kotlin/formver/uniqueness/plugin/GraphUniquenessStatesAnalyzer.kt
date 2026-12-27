@@ -24,7 +24,6 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
-import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
@@ -155,8 +154,10 @@ internal class GraphUniquenessStatesAnalyzer(
     private val context: CheckerContext,
     private val readOnlyContext: ReadOnlyContext,
     private val specifiedLambdas: Set<FirAnonymousFunction>,
-    private val recordModes: (CFGNode<*>, OperandModes) -> Unit,
+    private val recordDecision: (CFGNode<*>, OperandDecision) -> Unit,
 ) : PathAwareControlFlowGraphVisitor<Unit, UniquenessFlowFacts>() {
+    private fun recordModes(node: CFGNode<*>, modes: OperandModes) = recordDecision(node, OperandDecision(modes))
+
     override fun mergeInfo(
         a: UniquenessStateFlow,
         b: UniquenessStateFlow,
@@ -313,40 +314,29 @@ internal class GraphUniquenessStatesAnalyzer(
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
         val assignment = node.fir
-        val leftValue = assignment.lValue
-        val written = assignment.assignedExpression
-        val rightValue = assignment.rValue
-
         with(context) {
-            val leftAccessState = leftValue.resolveAccessState()
-
-            return data.transformingValues { data ->
-                val uniquenessState = data.getOrInitialize()
-                val rightAccessState = rightValue.resolveAccessState()
-                var newUniquenessState = uniquenessState.assign(leftAccessState, rightAccessState, movesSource = true) {
-                    if (written is FirQualifiedAccessExpression) {
-                        val model = data.facts().copy(paths = it).classify(written)
-                        it.passReceiversToAccessor(written.accessorModes(readOnlyContext, model))
-                    } else it
+            val left = assignment.lValue.resolveAccessState()
+            val right = assignment.rValue.resolveAccessState()
+            val before = data.joinFactsOverEdgeKinds() ?: UniquenessFlowFacts(initialState)
+            val store = assignment.storeModes(readOnlyContext, before, right)
+            recordDecision(node, store.decision)
+            val target = store.target.inferred
+            val source = assignment.rValue.wholeInferredLocal()
+            val slot = left.enumeratePaths().singleOrNull()?.singleOrNull()
+            return data.transformingValues { flow ->
+                val facts = flow.facts()
+                var paths = facts.paths.assign(left, right, movesSource = true) { it.passReceiversToAccessor(store.receivers) }
+                if (target != null) paths = paths.weakenInferredLocal(target, assignment.rValue, facts)
+                val captured = slot?.takeIf { it in facts.capturedSlots }
+                if (source != null && (store.sharesSource || captured != null)) {
+                    paths = paths.shareInferredLocal(source, facts.paths)
+                    if (target != null) paths = paths.shareInferredLocal(target, paths)
                 }
-                val target = leftValue.wholeInferredLocal()
-                if (target != null) {
-                    newUniquenessState = newUniquenessState.weakenInferredLocal(target, rightValue, data.facts())
+                if (captured != null) {
+                    val stored = paths.children[captured] ?: UniquenessState(Uniqueness.Shared)
+                    paths = paths.putChild(captured, stored.sharedKeepingMoves())
                 }
-                val source = rightValue.wholeInferredLocal()
-                val storesShared = !leftValue.storesOnlyUnique(context.session) && leftValue.resolveUniqueness() == Uniqueness.Shared
-                if (source != null && (target != null || storesShared)) {
-                    newUniquenessState = newUniquenessState.shareInferredLocal(source, uniquenessState)
-                    if (target != null) newUniquenessState = newUniquenessState.shareInferredLocal(target, newUniquenessState)
-                }
-                val slot = leftAccessState.enumeratePaths().singleOrNull()?.singleOrNull()
-                    ?.takeIf { it in data.facts().capturedSlots }
-                if (slot != null) {
-                    source?.let { newUniquenessState = newUniquenessState.shareInferredLocal(it, uniquenessState) }
-                    val stored = newUniquenessState.children[slot] ?: UniquenessState(Uniqueness.Shared)
-                    newUniquenessState = newUniquenessState.putChild(slot, stored.sharedKeepingMoves())
-                }
-                data.withPaths(newUniquenessState)
+                flow.withPaths(paths)
             }
         }
     }

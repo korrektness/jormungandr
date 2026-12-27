@@ -260,7 +260,10 @@ private fun FirExpression.thisReceiver(): FirThisReceiverExpression? = when (thi
 
 /** What this assignment writes to, also when the assignment is a desugared `++` or `--`. */
 internal val FirVariableAssignment.assignedExpression: FirExpression
-    get() = (lValue as? FirDesugaredAssignmentValueReferenceExpression)?.expressionRef?.value ?: lValue
+    get() = lValue.assignmentTarget
+
+internal val FirExpression.assignmentTarget: FirExpression
+    get() = (this as? FirDesugaredAssignmentValueReferenceExpression)?.expressionRef?.value ?: this
 
 /** This class and all its supertypes. */
 fun FirClassSymbol<*>.withSupertypes(session: FirSession): Set<FirClassSymbol<*>> = buildSet {

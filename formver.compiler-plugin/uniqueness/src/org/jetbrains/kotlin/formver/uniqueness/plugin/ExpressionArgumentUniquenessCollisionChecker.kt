@@ -160,11 +160,11 @@ internal val QualifiedAccessArgumentUniquenessCollisionChecker =
 internal object SetterArgumentUniquenessCollisionChecker : FirExpressionChecker<FirVariableAssignment>(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirVariableAssignment) {
-        val access = expression.lValue as? FirQualifiedAccessExpression ?: return
-        val property = access.accessorCallProperty(context.session) ?: return
-        val valueUniqueness = property.resolveUniqueness()
+        val access = expression.assignedExpression as? FirQualifiedAccessExpression ?: return
+        val target = access.storeTarget()
+        if (target.setter == null) return
         for ((argument, uniqueness) in QualifiedAccessArgumentUniquenessMapper.mapArgumentTypeFactsOf(access)) {
-            if (valueUniqueness != Uniqueness.Unique && uniqueness != Uniqueness.Unique) continue
+            if (!target.takesOwnership && uniqueness != Uniqueness.Unique) continue
             checkPathCollision(
                 argument.accessedPaths(),
                 if (argument.source?.kind is KtFakeSourceElementKind.ImplicitContextParameterArgument) expression.source

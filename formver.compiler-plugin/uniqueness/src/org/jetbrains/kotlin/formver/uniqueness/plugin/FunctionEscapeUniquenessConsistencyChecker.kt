@@ -3,7 +3,6 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.formver.common.*
-import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -13,14 +12,10 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclaratio
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
-import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
-import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ThrowExceptionNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.ESCAPE_UNIQUENESS_INCONSISTENCY
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.CONTEXT_ESCAPE_UNIQUENESS_INCONSISTENCY
@@ -31,18 +26,13 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.CONTEXT_E
  * owned path without calling a setter stays in that state.
  */
 context(context: CheckerContext)
-private fun UniquenessStateFlows.escapesAt(node: CFGNode<*>, readOnly: ReadOnlyContext): Collection<FirExpression> {
+private fun UniquenessStateFlows.escapesAt(node: CFGNode<*>): Collection<FirExpression> {
     if (node is ThrowExceptionNode) return listOf(node.fir.exception)
     if (node is JumpNode) return listOfNotNull((node.fir as? FirReturnExpression)?.result)
-    val transfer = transferAt(node, readOnly) ?: return emptyList()
-    val stored = (node as? VariableAssignmentNode)?.fir?.takeIf { it.storesInOwnedPath(transfer) }?.rValue?.unwrapArgument()
+    val transfer = transferAt(node) ?: return emptyList()
+    val stored = operandDecisions.getValue(node).stored ?: return transfer.taken
     return transfer.taken.filter { it != stored }
 }
-
-context(context: CheckerContext)
-private fun FirVariableAssignment.storesInOwnedPath(transfer: CallTransfer): Boolean =
-    transfer[rValue]?.mode == OperandMode.Give &&
-            (assignedExpression as? FirQualifiedAccessExpression)?.accessorCallProperty(context.session) == null
 
 context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun reportEscapeUniquenessInconsistency(
@@ -94,7 +84,6 @@ context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun checkEscapes(graph: ControlFlowGraph) {
     val uniquenessStateFlows = graph.resolveUniquenessStateFlows()
     val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows) }
-    val readOnly = ReadOnlyContext.of(graph, context)
 
     for (node in graph.uniquenessAnalysisTargetNodes) {
         if (node.isDead) continue
@@ -103,7 +92,7 @@ private fun checkEscapes(graph: ControlFlowGraph) {
             uniquenessStateFlows.readInputUniquenessStateOf(node) ?: EmptyUniquenessState
         }
 
-        for (escapingExpression in uniquenessStateFlows.escapesAt(node, readOnly)) {
+        for (escapingExpression in uniquenessStateFlows.escapesAt(node)) {
             val escapeAccessState = escapingExpression.resolveAccessState()
 
             for (accessPath in escapeAccessState.enumeratePaths()) {

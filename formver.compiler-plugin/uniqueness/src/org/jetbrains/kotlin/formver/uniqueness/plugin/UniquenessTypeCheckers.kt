@@ -40,13 +40,7 @@ private object WrittenVariableUniquenessResolver : SymbolTypeFactResolver<Unique
 
 private object AssignmentTargetUniquenessResolver : ExpressionTypeFactResolver<Uniqueness> {
     context(context: CheckerContext)
-    override fun resolveTypeFactOf(expression: FirExpression): Uniqueness {
-        return when {
-            expression.wholeInferredLocal() != null -> Uniqueness.Shared
-            expression.storesOnlyUnique(context.session) -> Uniqueness.Unique
-            else -> expression.resolveUniqueness()
-        }
-    }
+    override fun resolveTypeFactOf(expression: FirExpression): Uniqueness = expression.assignmentTarget.storeTarget().required
 }
 
 internal val AssignmentUniquenessChecker = AssignmentTypeFactChecker(
