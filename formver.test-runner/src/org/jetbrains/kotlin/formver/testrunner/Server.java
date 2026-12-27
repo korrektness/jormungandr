@@ -14,10 +14,12 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.net.URLConnection;
 import java.net.UnixDomainSocketAddress;
+import java.nio.channels.FileChannel;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,14 +35,19 @@ import java.util.concurrent.TimeUnit;
  * while the request classpath's content and the semantic request properties are unchanged; otherwise its registered
  * resources are closed ({@code Lifetime} in the bridge) and a new one replaces it. It serves one request at a
  * time on a Unix domain socket and exits when it has been idle for the given time, when it is told to stop, when a
- * request carries a different key, or after a request that left metaspace nearly full.
+ * request carries a different key, or after a request that left metaspace nearly full. With {@code SNAKT_BUILD_SLOT}
+ * each run requires a lease and only a bounded number of servers stay warm across checkouts.
  *
- * <p>Usage: {@code Server <socket> <key> <shared classpath file> <idle seconds> <log file>}.
+ * <p>Usage: {@code Server <socket> <key> <shared classpath file> <idle seconds> <log file> <warm server budget>}.
  */
 public final class Server {
     /** Metaspace use, after a collection, above which the server retires rather than take another request. */
     private static final double METASPACE_RETIRE_FRACTION = 0.75;
 
+    private static final String BUILD_SLOT = System.getenv("SNAKT_BUILD_SLOT");
+    private static final int MAX_WARM_SERVERS = 4;
+    private final FileChannel warmServers;
+    private boolean keepWarm;
     private final Path socket;
     private final String key;
     private final ClassLoader shared;
@@ -55,7 +62,8 @@ public final class Server {
     private URLClassLoader retained;
     private String retainedKey;
 
-    private Server(Path socket, String key, ClassLoader shared, long idleSeconds) {
+    private Server(Path socket, String key, ClassLoader shared, long idleSeconds, FileChannel warmServers) {
+        this.warmServers = warmServers;
         this.socket = socket;
         this.key = key;
         this.shared = shared;
@@ -92,7 +100,9 @@ public final class Server {
         // Unnamed, as Gradle's are: a named loader prefixes every stack frame it loaded with its name.
         ClassLoader shared = new URLClassLoader(urls(sharedEntries), ClassLoader.getPlatformClassLoader());
 
-        try (ServerSocketChannel server = ServerSocketChannel.open(StandardProtocolFamily.UNIX)) {
+        try (ServerSocketChannel server = ServerSocketChannel.open(StandardProtocolFamily.UNIX);
+             FileChannel warmServers = BUILD_SLOT == null ? null :
+                 FileChannel.open(Path.of(args[5]), StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
             server.bind(UnixDomainSocketAddress.of(socket));
             // The client waits for this line; from here on the output goes to the log, since the client is gone.
             System.out.println("ready " + ProcessHandle.current().pid());
@@ -100,7 +110,7 @@ public final class Server {
             PrintStream logStream = new PrintStream(new FileOutputStream(log.toFile(), true), true);
             System.setOut(logStream);
             System.setErr(logStream);
-            new Server(socket, key, shared, idleSeconds).serve(server);
+            new Server(socket, key, shared, idleSeconds, warmServers).serve(server);
         }
     }
 
@@ -171,6 +181,35 @@ public final class Server {
 
     /** Runs one request; returns whether the server should exit after answering it. */
     private boolean run(Properties request, Properties response) throws IOException {
+        if (BUILD_SLOT == null) return execute(request, response);
+        try (BuildSlot slot = new BuildSlot(BUILD_SLOT)) {
+            slot.awaitReady();
+            boolean exit = execute(request, response);
+            if (!exit && !canStayWarm()) {
+                response.setProperty("retiring", MAX_WARM_SERVERS + " JVMs are already warm");
+                exit = true;
+            }
+            if (exit) closeRetained();
+            else System.gc();
+            return exit;
+        } catch (IOException e) {
+            fail(response, e);
+            return true;
+        }
+    }
+
+    private boolean canStayWarm() throws IOException {
+        if (keepWarm) return true;
+        for (int i = 0; i < MAX_WARM_SERVERS; i++) {
+            if (warmServers.tryLock(i, 1, false) != null) {
+                keepWarm = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean execute(Properties request, Properties response) throws IOException {
         Properties savedProperties = (Properties) System.getProperties().clone();
         ClassLoader savedContext = Thread.currentThread().getContextClassLoader();
         boolean exit = false;

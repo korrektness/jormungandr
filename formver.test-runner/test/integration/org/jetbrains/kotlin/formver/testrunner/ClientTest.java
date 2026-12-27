@@ -29,6 +29,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -247,6 +248,13 @@ class ClientTest {
         assertEquals(0, run(spec("a", "input.txt")));
         Record second = Record.read(record);
         assertNotEquals(first.pid, second.pid);
+    }
+
+    @Test
+    void aMissingBuildSlotHelperFailsWithoutRunningTests() throws Exception {
+        Path spec = spec("a", List.of(), List.of(), "SNAKT_BUILD_SLOT=" + tmp.resolve("missing"));
+        assertEquals(2, run(spec));
+        assertFalse(Files.exists(record));
     }
 
     @Test

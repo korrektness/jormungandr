@@ -175,7 +175,7 @@ public final class Client {
                 }
             }
             if (response == null) {
-                slot.start(spec, key, keyText);
+                slot.start(spec, key, keyText, stateRoot);
                 response = slot.send(request);
             }
             return report(response, filters, spec);
@@ -332,7 +332,7 @@ public final class Client {
             Files.deleteIfExists(keyFile);
         }
 
-        void start(Spec spec, String key, String keyText) throws IOException, RunnerException {
+        void start(Spec spec, String key, String keyText, Path stateRoot) throws IOException, RunnerException {
             Files.deleteIfExists(socket);
             Files.write(sharedClasspathFile, spec.sharedClasspath);
             Files.deleteIfExists(log);
@@ -347,6 +347,7 @@ public final class Client {
             command.add(sharedClasspathFile.toString());
             command.add(Long.toString(spec.idleSeconds));
             command.add(log.toString());
+            command.add(stateRoot.resolve("warm-servers").toString());
             ProcessBuilder builder = new ProcessBuilder(command)
                 .directory(spec.workingDir.toFile())
                 .redirectErrorStream(false)

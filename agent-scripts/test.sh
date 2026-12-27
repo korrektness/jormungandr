@@ -107,14 +107,15 @@ case "${SNAKT_TEST_RUNNER:-on}" in
 esac
 
 if [[ "$STOP" -eq 1 ]]; then
-    if [[ ! -x "$LOCALITY_RUNNER/client" ]]; then
-        ./gradlew "$LOCALITY_TASK"RunnerSpec --daemon -q
-    fi
+    for client in "$LOCALITY_RUNNER/client" formver.compiler-plugin/build/test-runner/*/client; do
+        if [[ -x "$client" ]]; then
+            exec "$client" stop --working-dir "$PWD"
+        fi
+    done
+    ./gradlew "$LOCALITY_TASK"RunnerSpec --daemon -q
     exec "$LOCALITY_RUNNER/client" stop --working-dir "$PWD"
 fi
 
-# --daemon: a Gradle daemon serves the next run too, and exits after idling for
-# Gradle's idle timeout, three hours by default.
 args=(--daemon -q)
 if [[ -z "$PATTERN" ]]; then
     args+=(-Pkotlin.incremental=false)

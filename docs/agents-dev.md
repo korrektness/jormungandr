@@ -123,9 +123,36 @@ and relevant environment. `cache/` holds the existing raw verification cache rep
 test harness; consumer compilation does not emit them. Up-to-date tasks produce
 no verification attempts. Gradle command records carry cache sampling and daemon flags.
 
+## Shared build slot
+
+The POSIX `gradlew` uses `SNAKT_BUILD_SLOT` (an executable path or command name), or looks for
+`bots-build-job` on `PATH` when the variable is unset. If neither is present, Gradle and the kept JVMs run
+without admission. An invalid override or a helper failure fails the operation. The gate and interactive
+shells need the helper on their respective paths and must use the same pool.
+
+The helper has two commands:
+
+- `run -- COMMAND [ARG…]` waits for the slot, runs the command with inherited streams, forwards cancellation
+  and returns its status after its descendants exit. `gradlew` uses it before starting Java, including for
+  cache hits and consumer builds. It selects single-use Gradle and in-process Kotlin compilation so a daemon
+  cannot outlive the slot.
+- `lease` waits for the same slot and writes `READY` and a newline to stdout. Closing stdin cancels the wait
+  or releases the slot; the helper must then exit successfully. The kept server owns the pipe through request
+  cleanup, even when the client disconnects. A helper that dies during a run takes the server down too.
+
+Regenerate a `RunnerSpec` after changing the helper: the generated client uses the absolute path recorded in
+its spec, which also determines whether it can reuse the JVM. Servers without that entry do not discover a
+helper themselves, so the runner's integration tests stay inside Gradle's admission. Do not wrap a whole
+script in `run`: its Gradle and server requests would wait for the slot it holds.
+
+With admission, the wrapper defaults to four Gradle workers, four processors visible to Java and two
+concurrent declaration jobs. These are parallelism settings, not CPU or memory quotas. To limit retained
+heaps and solver pools, at most four managed JVMs per runner state root stay warm, for up to five idle
+minutes. Others finish their request and retire without waiting for space.
+
 ## Shared Gradle daemons
 
-All sessions of a bot user share one Gradle daemon registry and cache in `~/.gradle`.
+Sessions with the same Gradle user home share a Gradle daemon registry and cache.
 Sharing is fine, but `./gradlew --stop` stops every session's daemons, including
 single-use `--no-daemon` builds. For throwaway measurements, use `--no-daemon` or your
 own `GRADLE_USER_HOME`; never run `--stop`.

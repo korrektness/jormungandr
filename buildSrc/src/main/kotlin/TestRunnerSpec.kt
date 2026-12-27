@@ -137,6 +137,10 @@ fun testRunnerEnvironment(providers: ProviderFactory): Map<String, String> =
     listOf(
         "PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "XDG_CACHE_HOME", "JAVA_TOOL_OPTIONS",
         "SNAKT_TEST_DUMP_DIR", "SNAKT_VERIFICATION_TIMINGS", "BOTS_WISP", "WISP_TMPDIR",
+    ).plus(
+        if (providers.environmentVariable("SNAKT_BUILD_SLOT").isPresent)
+            listOf("SNAKT_BUILD_SLOT", "BOTS_BUILD_FIRST", "BOTS_BUILD_FIRST_FILE", "BOTS_BUILD_WAITS", "BOTS_CARGO_LOCKS")
+        else emptyList()
     ).mapNotNull { name -> providers.environmentVariable(name).orNull?.let { name to it } }.toMap()
 
 /**
@@ -180,7 +184,7 @@ fun Project.registerTestRunnerSpec(
         gradleUserHome.set(gradle.gradleUserHomeDir)
         workingDir.set(providers.provider { test.get().workingDir.absolutePath })
         resultsDir.set(layout.buildDirectory.dir("test-results/${test.name}-runner").map { it.asFile.absolutePath })
-        idleSeconds.set(1800L)
+        idleSeconds.set(if ("SNAKT_BUILD_SLOT" in environment) 300L else 1800L)
         specFile.set(outputDir.map { it.file("spec.properties") })
         clientScript.set(outputDir.map { it.file("client") })
     }

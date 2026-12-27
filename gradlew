@@ -201,6 +201,34 @@ if "$cygwin" || "$msys" ; then
 fi
 
 
+if [ "${SNAKT_BUILD_SLOT+x}" = x ]; then
+    slot=$(command -v -- "$SNAKT_BUILD_SLOT") || die "SNAKT_BUILD_SLOT '$SNAKT_BUILD_SLOT' is not executable"
+else
+    slot=$(command -v bots-build-job) || slot=
+fi
+if [ -n "$slot" ]; then
+    case $slot in
+        /*) ;;
+        *) slot=$PWD/$slot ;;
+    esac
+    [ -f "$slot" ] && [ -x "$slot" ] || die "Build slot helper '$slot' is not executable"
+    export SNAKT_BUILD_SLOT="$slot"
+    export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-XX:ActiveProcessorCount=4"
+    options=true
+    for arg do
+        shift
+        if "$options"; then
+            case $arg in
+                --daemon|--no-daemon|-Pkotlin.compiler.execution.strategy=*) continue ;;
+                --) options=false ;;
+            esac
+        fi
+        set -- "$@" "$arg"
+    done
+    set -- --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+        -Dorg.gradle.workers.max=4 -Pformver.verificationJobs=2 "$@"
+fi
+
 # Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
 
@@ -248,4 +276,7 @@ eval "set -- $(
         tr '\n' ' '
     )" '"$@"'
 
+if [ -n "$slot" ]; then
+    exec "$slot" run -- "$JAVACMD" "$@"
+fi
 exec "$JAVACMD" "$@"
