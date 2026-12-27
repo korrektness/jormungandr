@@ -40,7 +40,7 @@ import org.jetbrains.kotlin.formver.type.plugin.QualifiedAccessArgumentTypeFactM
 import org.jetbrains.kotlin.formver.type.plugin.ReturnResultTypeFactResolver
 import org.jetbrains.kotlin.formver.type.plugin.ThrowExceptionTypeFactResolver
 import org.jetbrains.kotlin.formver.type.plugin.UnifyingExpressionTypeFactResolver
-import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
+import org.jetbrains.kotlin.formver.facts.checkedReceiver
 
 private object TerminalLocalityResolver : ExpressionTypeFactResolver<Locality> {
     context(context: CheckerContext)

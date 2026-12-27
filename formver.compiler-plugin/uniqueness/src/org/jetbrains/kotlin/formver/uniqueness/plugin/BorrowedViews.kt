@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.readonly.plugin.isPure
-import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
+import org.jetbrains.kotlin.formver.facts.checkedReceiver
 import org.jetbrains.kotlin.formver.readonly.plugin.isSpecificationCall
 
 /** Stable source paths for locals in lexical read-only regions. Values are still evaluated at their declarations. */

@@ -38,9 +38,9 @@ import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
-import org.jetbrains.kotlin.formver.type.plugin.collectTails
-import org.jetbrains.kotlin.formver.type.plugin.removeCast
-import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
+import org.jetbrains.kotlin.formver.facts.collectTails
+import org.jetbrains.kotlin.formver.facts.removeCast
+import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isMarkedImmutable
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveImmutability
 import org.jetbrains.kotlin.name.StandardClassIds

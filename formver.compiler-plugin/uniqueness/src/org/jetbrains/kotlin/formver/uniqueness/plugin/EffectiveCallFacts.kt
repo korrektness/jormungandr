@@ -25,9 +25,9 @@ import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
 import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
-import org.jetbrains.kotlin.formver.type.plugin.collectTails
-import org.jetbrains.kotlin.formver.type.plugin.removeCast
-import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
+import org.jetbrains.kotlin.formver.facts.collectTails
+import org.jetbrains.kotlin.formver.facts.removeCast
+import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 
 /** The selection made before a receiver-gated access takes any operands. */
 data class ModelAccessFact(val checked: Boolean, val result: Uniqueness) {

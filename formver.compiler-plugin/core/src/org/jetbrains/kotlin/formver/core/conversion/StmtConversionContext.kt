@@ -51,7 +51,7 @@ import org.jetbrains.kotlin.formver.core.isInvariantBuilderFunctionNamed
 import org.jetbrains.kotlin.formver.core.linearization.*
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
-import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
+import org.jetbrains.kotlin.formver.facts.checkedReceiver
 
 /**
  * Interface for statement conversion.

@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.readonly.plugin.*
-import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
+import org.jetbrains.kotlin.formver.facts.checkedReceiver
 
 /** Classifies each owned-view use in its lexical read-only region; inline formals are an explicit boundary. */
 internal object BorrowedViewEscapeChecker : FirFunctionChecker(MppCheckerKind.Common) {

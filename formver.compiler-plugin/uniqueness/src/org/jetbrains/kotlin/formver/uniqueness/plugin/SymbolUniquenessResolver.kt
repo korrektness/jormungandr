@@ -66,9 +66,9 @@ import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 import org.jetbrains.kotlin.formver.readonly.plugin.postconditionsId
 import org.jetbrains.kotlin.formver.type.plugin.SymbolTypeFactResolver
-import org.jetbrains.kotlin.formver.type.plugin.collectTails
-import org.jetbrains.kotlin.formver.type.plugin.removeCast
-import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
+import org.jetbrains.kotlin.formver.facts.collectTails
+import org.jetbrains.kotlin.formver.facts.removeCast
+import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 
 fun FirReceiverParameterSymbol.resolveUniqueness(): Uniqueness =
     resolvedType.scopeUniqueness

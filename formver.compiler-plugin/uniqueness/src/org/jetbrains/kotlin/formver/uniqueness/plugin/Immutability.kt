@@ -32,9 +32,9 @@ import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.Immutability
 import org.jetbrains.kotlin.formver.type.plugin.ExpressionTypeFactResolver
 import org.jetbrains.kotlin.formver.type.plugin.TypeFactJudgment
-import org.jetbrains.kotlin.formver.type.plugin.collectTails
-import org.jetbrains.kotlin.formver.type.plugin.removeCast
-import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
+import org.jetbrains.kotlin.formver.facts.collectTails
+import org.jetbrains.kotlin.formver.facts.removeCast
+import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 import org.jetbrains.kotlin.formver.uniqueness.attribute.immutabilityAttribute
 
 /** Whether [this] type is annotated `@Immutable`. */

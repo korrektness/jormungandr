@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
-import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
+import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CallableReferenceNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph

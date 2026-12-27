@@ -25,8 +25,8 @@ import org.jetbrains.kotlin.formver.type.plugin.ReturnTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.ThrowTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.TypeFactMismatchExplainer
 import org.jetbrains.kotlin.formver.type.plugin.ValueParameterTypeFactChecker
-import org.jetbrains.kotlin.formver.type.plugin.removeCast
-import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
+import org.jetbrains.kotlin.formver.facts.removeCast
+import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 
 /**
  * The uniqueness an assignment or initializer requires of the value written to a variable. An inferred local accepts

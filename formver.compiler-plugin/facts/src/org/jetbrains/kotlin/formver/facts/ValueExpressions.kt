@@ -1,0 +1,88 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.formver.facts
+
+import org.jetbrains.kotlin.fir.expressions.FirBlock
+import org.jetbrains.kotlin.fir.expressions.FirCatch
+import org.jetbrains.kotlin.fir.expressions.FirCheckNotNullCall
+import org.jetbrains.kotlin.fir.expressions.FirCheckedSafeCallSubject
+import org.jetbrains.kotlin.fir.expressions.FirDesugaredAssignmentValueReferenceExpression
+import org.jetbrains.kotlin.fir.expressions.FirElvisExpression
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirOperation
+import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
+import org.jetbrains.kotlin.fir.expressions.FirTryExpression
+import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
+import org.jetbrains.kotlin.fir.expressions.FirWhenBranch
+import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
+import org.jetbrains.kotlin.fir.expressions.argument
+import org.jetbrains.kotlin.fir.lastExpression
+import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
+import org.jetbrains.kotlin.utils.yieldIfNotNull
+
+@OptIn(UnresolvedExpressionTypeAccess::class)
+val FirCheckedSafeCallSubject.checkedReceiver: FirExpression?
+    get() = originalReceiverRef.value.takeIf { it.coneTypeOrNull != null }
+
+/**
+ * Strips smart casts, safe-call subjects, `!!` and desugared assignment references, like Kotlin's `unwrapExpression`,
+ * but stops at a safe-call subject whose [checkedReceiver] is unknown.
+ */
+fun FirExpression.unwrapResolvedExpression(): FirExpression =
+    when (this) {
+        is FirSmartCastExpression -> originalExpression.unwrapResolvedExpression()
+        is FirCheckedSafeCallSubject -> checkedReceiver?.unwrapResolvedExpression() ?: this
+        is FirCheckNotNullCall -> argumentList.arguments.first().unwrapResolvedExpression()
+        is FirDesugaredAssignmentValueReferenceExpression -> expressionRef.value.unwrapResolvedExpression()
+        else -> this
+    }
+
+/**
+ * Strips [FirExpression] from cast operations.
+ */
+fun FirExpression.removeCast(): FirExpression =
+    when (this) {
+        is FirCheckNotNullCall ->
+            argumentList.arguments.single().unwrapResolvedExpression().removeCast()
+        is FirTypeOperatorCall -> when (operation) {
+            FirOperation.AS, FirOperation.SAFE_AS ->
+                argument.unwrapResolvedExpression().removeCast()
+            else -> this
+        }
+        else -> this
+    }
+
+/**
+ * Collects all the tails of a conditional expression. Note that these tails do not include the expression itself. If
+ * the expression is not conditional it returns an empty sequence.
+ *
+ * TODO: Extend this strategy to consider short-circuiting boolean operators as conditional expressions. Currently this
+ *  is not a problem because these kind of operations cannot return references, which is actually what we are interested
+ *  in for our uniqueness and locality analyses.
+ */
+fun FirExpression.collectTails(): Sequence<FirExpression> =
+    when (val expression = unwrapResolvedExpression()) {
+        is FirWhenExpression ->
+            sequence {
+                yieldAll(expression.branches.map(FirWhenBranch::result))
+            }
+        is FirElvisExpression ->
+            sequence {
+                yield(expression.lhs)
+                yield(expression.rhs)
+            }
+        is FirTryExpression ->
+            sequence {
+                yield(expression.tryBlock)
+                yieldAll(expression.catches.map(FirCatch::block))
+            }
+        is FirBlock ->
+            sequence {
+                yieldIfNotNull(expression.lastExpression)
+            }
+        else ->
+            emptySequence()
+    }
