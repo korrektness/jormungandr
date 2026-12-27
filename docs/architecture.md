@@ -106,9 +106,37 @@ Update `SPECIFICATIONS.md` with every change that users can observe.
 
 ## Code paths for calls and accesses
 
+### Adding or tracing a call
+
+Find the form in the table below, then follow its converter to the owners in [Design rules](#design-rules). For a new
+form, reuse those owners rather than deciding argument order, operand modes or invocation effects in the converter. Check
+sibling rows that use the changed decision, including generated calls and calls inside construction. The
+[ownership model](ownership.md#operands) states the rules; the `snakt-encoding` skill covers the other conversion checks.
+
+For example, consider `receiver().f(second = effectB(), first = effectA())`, where `f` also has an omitted parameter
+with a default. For an ordinary call:
+
+1. `CallSlots.kt::callSlots` maps the receiver and written arguments to slots in written order; `omittedArguments`
+   resolves the omitted parameter's default. Formal order is separate: `first` precedes `second` in the signature.
+2. `evaluateCallArguments` uses the binders in `CheckedConversions.kt` to evaluate `receiver()`, `effectB()` and
+   `effectA()` once, in that order, then evaluates the default. It binds values for reuse in formal order and puts
+   platform null checks at Kotlin's evaluation points. An exception in an earlier operand prevents later evaluation.
+3. `CallTransfer` supplies the modes and paths for the written operands; `OperandModes.kt` and `OperandPaths.kt` carry
+   them into conversion. The call takes the values after evaluation, subject to the overlap and later-move rules in
+   [O1–O3](ownership.md#operands). Generated operands use the fallback described in [Design rules](#design-rules).
+4. `insertCallAt` selects the invocation treatment. `InvocationLinearizer` orders the effects and exceptional exit of a
+   method invocation; a Viper function call uses its own linearization path. The default's own calls have their own effects.
+
+For other forms, the table identifies the entry point; do not assume they all use `evaluateCallArguments` or have the
+same receiver and default timing. Use the `FirUtils.kt` argument helpers, not `argumentList` alone, which omits context
+arguments and receivers. Bind an operand used twice or only in one branch at its evaluation point. Add a row and a
+[call-form fixture](developing.md#call-forms) when introducing a distinct path. Check the independent FIR analyses listed
+after the table.
+
+### Conversion paths
+
 Kotlin has many forms of call, and they do not share one conversion function. A change to how arguments, receivers,
-exceptions, ownership or trust are handled usually applies to several rows of the table below. The [design rules](#design-rules)
-say what the rows share.
+exceptions, ownership or trust are handled usually applies to several rows of the table below.
 
 `conversion/CheckedConversions.kt` holds the operand binders. `operandOf` and `convertExpecting` convert an operand with the null
 check of a platform type, and `convertCondition` does the same for a condition. `evaluateOperands` and `evaluateInOrder` order the
@@ -170,8 +198,6 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 | Call and body of a function with a `changes` clause, and shared facts across a constructor call | `conversion/ChangesClause.kt`, `conversion/InitializationEffects.kt`, `conversion/ConstructionCode.kt`, `linearization/CallChanges.kt`, `linearization/Linearizer.kt::checkChange,checkUnknownChange` |
 | Array that a class law indexes, and `@Held` | `uniqueness/plugin/HeldArrays.kt`, `uniqueness/plugin/HeldArrayChecker.kt`, `conversion/SharedColumns.kt` |
 | Owner mark, token slot, `live` and `frozen` | `uniqueness/plugin/OwnerMarks.kt`, `plugin/compiler/OwnerMarkCheckers.kt`, `conversion/OwnerMarkEncoding.kt`, `linearization/OwnerMarkWrites.kt` |
-
-A new row needs one in the [table of call-form fixtures](developing.md#call-forms) too.
 
 These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
 `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,

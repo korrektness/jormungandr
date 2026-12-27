@@ -13,21 +13,12 @@ code paths for calls. For a change that touches `@Unique`, `@Borrowed` or the fo
 ## Before editing
 
 1. Write a throwaway fixture that shows the current behaviour, as `snakt-fixtures` describes.
-2. Go through [the code paths for calls and accesses](../../../docs/architecture.md#code-paths-for-calls-and-accesses) and
-   decide for each row whether the change applies. Fix every row it applies to in the same change, because a fix to one
-   path that leaves its siblings wrong is the most common logic error in this repository.
+2. Follow [Adding or tracing a call](../../../docs/architecture.md#adding-or-tracing-a-call) for changes to calls or their shared decisions.
 3. Try the variants that take different branches: owned and shared receiver, nullable and platform type, source and
    library callee, `@Pure` body, specification block, inlined body, constructor and `init` block.
 
 ## While editing
 
-- **Arguments.** Get them from `contextAndExplicitArguments`, `functionCallArguments` or `parameterArguments` in
-  `FirUtils.kt`, because `argumentList` alone leaves out context arguments and receivers. Convert them with `operandOf` and
-  `evaluateOperands` in `CheckedConversions.kt`, which add the null checks of platform types at the point where Kotlin
-  makes them. A call with an operand that no binder evaluated fails with an internal error.
-- **Evaluation order.** Share the applicable call checks, but place operand evaluation, null checks and exceptional exits
-  where Kotlin puts them for that call form. Evaluate each operand once. Bind it with `declareAnonVar` when the lowering
-  uses it twice or in only one branch.
 - **Skipped nodes.** When a lowering accounts for a FIR node without converting it, call `executionAudit.consume` on the node.
   Otherwise the declaration fails with an internal error.
 - **Unproven facts.** Record each fact that SnaKt assumes in the trust report and in the soundness register; the
