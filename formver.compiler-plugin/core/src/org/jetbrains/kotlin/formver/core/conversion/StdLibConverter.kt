@@ -33,75 +33,6 @@ private fun FunctionSignature.ifStringReceiver(property: (ExpEmbedding) -> ExpEm
     return Implies(Is(receiver, stringType), property(StringLength(receiver.withType(stringType))))
 }
 
-sealed interface StdLibReceiverInterface {
-    fun match(function: NamedFunctionSignature): Boolean
-}
-
-data object TextPackage : StdLibReceiverInterface {
-    override fun match(function: NamedFunctionSignature): Boolean =
-        NameMatcher.matchClassScope(function.name) {
-            ifPackageName(SpecialPackages.text) {
-                return true
-            }
-            return false
-        }
-}
-
-data object NoInterface : StdLibReceiverInterface {
-    override fun match(function: NamedFunctionSignature): Boolean =
-        NameMatcher.matchClassScope(function.name) {
-            ifInCollectionsPkg {
-                ifNoReceiver {
-                    return true
-                }
-            }
-            return false
-        }
-}
-
-data object ComparisonsInterface : StdLibReceiverInterface {
-    override fun match(function: NamedFunctionSignature): Boolean =
-        NameMatcher.matchClassScope(function.name) {
-            ifInComparisonsPkg {
-                ifNoReceiver {
-                    return true
-                }
-            }
-            return false
-        }
-}
-
-sealed interface StdLibCondition {
-    val stdLibInterface: StdLibReceiverInterface
-    val functionName: String
-
-    fun match(function: NamedFunctionSignature): Boolean {
-        NameMatcher.matchClassScope(function.name) {
-            ifFunctionName(functionName) {
-                return true
-            }
-            return false
-        }
-    }
-}
-
-sealed interface StdLibPostcondition : StdLibCondition {
-    companion object {
-        val all = listOf(
-            MinOfPostcondition,
-            MaxOfPostcondition,
-            CharSequenceIsEmptyPostcondition,
-            CharSequenceIsNotEmptyPostcondition,
-            CharSequenceLastIndexPostcondition,
-            CharSequenceRepeatPostcondition,
-            CharSequenceIndexOfPostcondition,
-            CharSequenceLastIndexOfPostcondition,
-        )
-    }
-
-    fun getEmbeddings(returnVariable: VariableEmbedding, function: NamedFunctionSignature): List<ExpEmbedding>
-}
-
 /**
  * The result of `minOf`/`maxOf` on `Int` arguments is one of the arguments and is ordered against each of them
  * by [bound]. Overloads on other types get no specification.
@@ -115,92 +46,33 @@ private fun NamedFunctionSignature.extremumPostconditions(
     return listOf(isOneOfArgs) + formalArgs.map { bound(returnVariable, it) }
 }
 
-data object MinOfPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = function.extremumPostconditions(returnVariable) { r, a -> LeIntInt(r, a) }
-
-    override val stdLibInterface = ComparisonsInterface
-    override val functionName = "minOf"
-}
-
-data object MaxOfPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = function.extremumPostconditions(returnVariable) { r, a -> GeIntInt(r, a) }
-
-    override val stdLibInterface = ComparisonsInterface
-    override val functionName = "maxOf"
-}
-
-data object CharSequenceIsEmptyPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = listOf(function.ifStringReceiver { length -> EqCmp(returnVariable, EqCmp(length, IntLit(0))) })
-
-    override val stdLibInterface = TextPackage
-    override val functionName = "isEmpty"
-}
-
-data object CharSequenceIsNotEmptyPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = listOf(function.ifStringReceiver { length -> EqCmp(returnVariable, GtIntInt(length, IntLit(0))) })
-
-    override val stdLibInterface = TextPackage
-    override val functionName = "isNotEmpty"
-}
+private fun NamedFunctionSignature.emptinessPostconditions(
+    result: VariableEmbedding,
+    holds: (ExpEmbedding) -> ExpEmbedding,
+): List<ExpEmbedding> = listOf(ifStringReceiver { length -> EqCmp(result, holds(length)) })
 
 /** The getter of the extension property `lastIndex`, whose embedding returns `Any?`. */
-data object CharSequenceLastIndexPostcondition : StdLibPostcondition {
-    override fun match(function: NamedFunctionSignature): Boolean {
-        NameMatcher.matchClassScope(function.name) {
-            ifExtensionGetterName(functionName) {
-                return true
-            }
-            return false
-        }
-    }
-
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = listOf(function.ifStringReceiver { length ->
+private fun NamedFunctionSignature.lastIndexPostconditions(result: VariableEmbedding): List<ExpEmbedding> =
+    listOf(ifStringReceiver { length ->
         And(
-            Is(returnVariable, intType),
-            EqCmp(returnVariable.withType(intType), SubIntInt(length, IntLit(1))),
+            Is(result, intType),
+            EqCmp(result.withType(intType), SubIntInt(length, IntLit(1))),
         )
     })
 
-    override val stdLibInterface = TextPackage
-    override val functionName = "lastIndex"
-}
-
-data object CharSequenceRepeatPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        val countArg = function.params[0]
-        val widen = IntegerOperators.unary.getValue(IntegerOperators.Unary(IntegerKind.Int, "toLong", IntegerKind.Long))
-        val multiply = IntegerOperators.binary.getValue(
-            IntegerOperators.Binary(IntegerKind.Long, IntegerKind.Long, "times", IntegerKind.Long)
+private fun NamedFunctionSignature.repeatPostconditions(result: VariableEmbedding): List<ExpEmbedding> {
+    val countArg = params[0]
+    val widen = IntegerOperators.unary.getValue(IntegerOperators.Unary(IntegerKind.Int, "toLong", IntegerKind.Long))
+    val multiply = IntegerOperators.binary.getValue(
+        IntegerOperators.Binary(IntegerKind.Long, IntegerKind.Long, "times", IntegerKind.Long)
+    )
+    // Widen the length calculation so the contract is defined for all Int counts.
+    return listOf(ifStringReceiver { length ->
+        Implies(
+            GeIntInt(countArg, IntLit(0)),
+            EqCmp(widen(StringLength(result)), multiply(widen(length), widen(countArg))),
         )
-        // Widen the length calculation so the contract is defined for all Int counts.
-        return listOf(function.ifStringReceiver { length ->
-            Implies(
-                GeIntInt(countArg, IntLit(0)),
-                EqCmp(widen(StringLength(returnVariable)), multiply(widen(length), widen(countArg))),
-            )
-        })
-    }
-
-    override val stdLibInterface = TextPackage
-    override val functionName = "repeat"
+    })
 }
 
 /**
@@ -222,37 +94,32 @@ private fun NamedFunctionSignature.indexSearchPostconditions(result: VariableEmb
     })
 }
 
-data object CharSequenceIndexOfPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = function.indexSearchPostconditions(returnVariable, last = false)
-
-    override val stdLibInterface = TextPackage
-    override val functionName = "indexOf"
-}
-
-data object CharSequenceLastIndexOfPostcondition : StdLibPostcondition {
-    override fun getEmbeddings(
-        returnVariable: VariableEmbedding,
-        function: NamedFunctionSignature
-    ): List<ExpEmbedding> = function.indexSearchPostconditions(returnVariable, last = true)
-
-    override val stdLibInterface = TextPackage
-    override val functionName = "lastIndexOf"
-}
-
-fun NamedFunctionSignature.stdLibPostconditions(returnVariable: VariableEmbedding): List<ExpEmbedding> {
-    StdLibPostcondition.all.groupBy {
-        it.stdLibInterface
-    }.forEach { (stdLibInterface, postconditions) ->
-        if (stdLibInterface.match(this)) {
-            postconditions.forEach {
-                if (it.match(this)) {
-                    return it.getEmbeddings(returnVariable, this)
-                }
+private fun NamedFunctionSignature.comparisonsPostconditions(result: VariableEmbedding): List<ExpEmbedding> {
+    NameMatcher.matchClassScope(name) {
+        ifInComparisonsPkg {
+            ifNoReceiver {
+                ifFunctionName("minOf") { return extremumPostconditions(result) { r, a -> LeIntInt(r, a) } }
+                ifFunctionName("maxOf") { return extremumPostconditions(result) { r, a -> GeIntInt(r, a) } }
             }
         }
+        return listOf()
     }
-    return listOf()
 }
+
+private fun NamedFunctionSignature.textPostconditions(result: VariableEmbedding): List<ExpEmbedding> {
+    NameMatcher.matchClassScope(name) {
+        ifPackageName(SpecialPackages.text) {
+            ifFunctionName("isEmpty") { return emptinessPostconditions(result) { length -> EqCmp(length, IntLit(0)) } }
+            ifFunctionName("isNotEmpty") { return emptinessPostconditions(result) { length -> GtIntInt(length, IntLit(0)) } }
+            ifExtensionGetterName("lastIndex") { return lastIndexPostconditions(result) }
+            ifFunctionName("repeat") { return repeatPostconditions(result) }
+            ifFunctionName("indexOf") { return indexSearchPostconditions(result, last = false) }
+            ifFunctionName("lastIndexOf") { return indexSearchPostconditions(result, last = true) }
+        }
+        return listOf()
+    }
+}
+
+/** The contracts that SnaKt attaches to a library function by its package and name. */
+fun NamedFunctionSignature.stdLibPostconditions(returnVariable: VariableEmbedding): List<ExpEmbedding> =
+    comparisonsPostconditions(returnVariable).ifEmpty { textPostconditions(returnVariable) }
