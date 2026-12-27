@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.AccessorCallPrope
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.asPropertyAccess
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 import org.jetbrains.kotlin.formver.core.linearization.*
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
@@ -47,19 +48,25 @@ fun FirPropertySymbol.findFinalParentProperty(): FirPropertySymbol? =
     else propertyIntersections.firstNotNullOfOrNull { it.findFinalParentProperty() }
 
 
-private fun StmtConversionContext.accessorArguments(
-    access: FirPropertyAccessExpression, symbol: FirPropertySymbol,
+/** Whether access requires a full accessor argument list rather than a single receiver or none. */
+internal val FirPropertySymbol.needsAccessorArguments: Boolean
+    get() = contextParameterSymbols.isNotEmpty() || dispatchReceiverType != null && receiverParameterSymbol != null
+
+private fun StmtConversionContext.accessorCall(
+    access: FirPropertyAccessExpression, symbol: FirPropertySymbol, site: FirElement, type: TypeEmbedding,
     convertOperand: StmtConversionContext.(FirExpression, ConeKotlinType?) -> ExpEmbedding,
-): List<ExpEmbedding> {
+): PropertyAccessEmbedding {
     check(access.contextArguments.size == symbol.contextParameterSymbols.size) {
         "Property ${symbol.callableId} takes ${symbol.contextParameterSymbols.size} context arguments, got ${access.contextArguments.size}"
     }
-    return listOfNotNull(
-        access.dispatchReceiver?.let { convertOperand(it, symbol.dispatchReceiverType) },
-        access.extensionReceiver?.let { convertOperand(it, symbol.resolvedReceiverType) },
-    ) + access.contextArguments.zip(symbol.contextParameterSymbols) { argument, parameter ->
-        convertOperand(argument, parameter.resolvedReturnType)
-    }
+    val receivers = access.writtenReceivers()
+    val expected = access.declaredArgumentTypes(symbol, session)
+    val arguments = receivers.map { convertOperand(it, expected.getValue(it)) }
+    val property = embedProperty(symbol)
+    return AccessorCallPropertyAccess(
+        arguments, property, type, symbol.accessEffect(session),
+        ownedArguments((property.getter as CustomGetter).getterMethod, site, receivers),
+    )
 }
 
 /** The capture or the constructor parameter that [access] stands for in the code being converted. */
@@ -101,16 +108,7 @@ fun StmtConversionContext.embedPropertyAccess(
         is FirPropertySymbol -> {
             val type = embedType(accessExpression.resolvedType)
             when {
-                calleeSymbol.contextParameterSymbols.isNotEmpty() ||
-                        accessExpression.dispatchReceiver != null && accessExpression.extensionReceiver != null -> {
-                    val arguments = accessorArguments(accessExpression, calleeSymbol, convertReceiver)
-                    val property = embedProperty(calleeSymbol)
-                    val receivers = listOfNotNull(accessExpression.dispatchReceiver, accessExpression.extensionReceiver)
-                    AccessorCallPropertyAccess(
-                        arguments, property, type, calleeSymbol.accessEffect(session),
-                        ownedArguments((property.getter as CustomGetter).getterMethod, accessElement, receivers + accessExpression.contextArguments),
-                    )
-                }
+                calleeSymbol.needsAccessorArguments -> accessorCall(accessExpression, calleeSymbol, accessElement, type, convertReceiver)
 
                 accessExpression.dispatchReceiver != null -> {
                     val property = calleeSymbol.findFinalParentProperty()?.let {

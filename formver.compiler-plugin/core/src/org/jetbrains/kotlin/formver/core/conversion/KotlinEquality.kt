@@ -5,11 +5,9 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.formver.facts.equalsImplementation
 import org.jetbrains.kotlin.formver.facts.hashCodeImplementation
 import org.jetbrains.kotlin.formver.facts.hasIdentityEquality
-import org.jetbrains.kotlin.formver.facts.implicitlyKeptOperands
 import org.jetbrains.kotlin.formver.facts.sealedInheritors
 import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -481,7 +479,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         val leftVar = ctx.freshAnonVar(left.type)
         val rightVar = ctx.freshAnonVar(right.type)
         val executed = blockOf(
-            passToGeneratedCode(listOf(leftVar to left, rightVar to right), comparedUses()),
+            passToGeneratedCode(listOf(leftVar to left, rightVar to right), ctx.comparedUses(call)),
             executedGuarded(kind, leftVar, rightVar, leftNullable).let { comparison ->
                 val target = if (kind == EqualityKind.Dynamic) ctx.singletonOperand(call) else null
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
@@ -494,11 +492,6 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             unsupportedSpecification = "`==` in a specification on a value whose `equals` may change or is not known"
                 .takeIf { specifiesUnknown && !maySpecifyUnknown },
         )
-    }
-
-    private fun comparedUses(): List<OperandUse> {
-        val mayKeep = context(ctx.checkerContext) { call.implicitlyKeptOperands().isNotEmpty() }
-        return ctx.operandUses(call, call.arguments, call.arguments.map { unshownComparisonMode(mayKeep) })
     }
 
     private fun executedGuarded(

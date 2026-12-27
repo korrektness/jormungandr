@@ -22,7 +22,6 @@ import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
-import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.functionCallArguments
 import org.jetbrains.kotlin.formver.facts.NodeKind
 import org.jetbrains.kotlin.formver.facts.nodeKind
@@ -101,14 +100,11 @@ class ExecutionAudit {
 
 private fun identitySet(): MutableSet<FirElement> = Collections.newSetFromMap(IdentityHashMap())
 
-private fun FirPropertyAccessExpression.receiversAndContextArguments(): List<FirExpression> =
-    listOfNotNull(boundDispatchReceiver, extensionReceiver) + contextArguments
-
 /** The operands of [this] call or access, apart from literals of values and functions. */
 private fun FirElement.auditedOperands(): List<FirExpression> = when (this) {
     is FirFunctionCall -> functionCallArguments
-    is FirPropertyAccessExpression -> receiversAndContextArguments()
-    is FirVariableAssignment -> (lValue as? FirPropertyAccessExpression)?.receiversAndContextArguments().orEmpty() + rValue
+    is FirPropertyAccessExpression -> writtenReceivers()
+    is FirVariableAssignment -> (lValue as? FirPropertyAccessExpression)?.writtenReceivers().orEmpty() + rValue
     is FirDelegatedConstructorCall -> contextArguments + argumentList.arguments
     is FirEqualityOperatorCall, is FirStringConcatenationCall -> (this as FirCall).argumentList.arguments
     else -> emptyList()

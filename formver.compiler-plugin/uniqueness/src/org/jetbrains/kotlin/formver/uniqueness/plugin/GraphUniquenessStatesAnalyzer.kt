@@ -398,7 +398,7 @@ internal class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow = passImplicitOperands(node, data)
 
     private fun passImplicitOperands(node: CFGNode<FirCall>, data: PathAwareUniquenessStateFlow): PathAwareUniquenessStateFlow = with(context) {
-        val modes = node.fir.implicitOperandModes(readOnlyContext)
+        val modes = node.fir.implicitOperandModes(node.fir in readOnlyContext)
         recordModes(node, modes)
         data.transformingValues { flow ->
             val before = flow.getOrInitialize()

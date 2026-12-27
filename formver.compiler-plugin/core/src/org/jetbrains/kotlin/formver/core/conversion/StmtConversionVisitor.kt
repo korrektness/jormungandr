@@ -133,7 +133,6 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val written = stringConcatenationCall.arguments.filter { it !is FirLiteralExpression }
         val operands = data.evaluateOperands(written.map { data.operand(it, expected = null) })
         return data.withDeferredToString(stringConcatenationCall, operands.around { values ->
-            val expressions = written.iterator()
             val evaluated = values.iterator()
             val parts = buildList<Pair<FirExpression?, ExpEmbedding>> {
                 val literal = StringBuilder()
@@ -144,7 +143,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                     }
                     if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
                     literal.clear()
-                    add(expressions.next() to evaluated.next())
+                    add(arg to evaluated.next())
                 }
                 if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
             }
@@ -231,7 +230,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
         data.referenceAlias(propertyAccessExpression)?.let { return it }
         ((propertyAccessExpression.calleeReference.symbol as? FirPropertySymbol)?.let(data::resolveReceiverAlias)?.let { data.convert(it) }
-            ?: data.delegatedRead(propertyAccessExpression))?.let { return it }
+            ?: data.callDelegate(propertyAccessExpression))?.let { return it }
         val hasUserModel = propertyAccessExpression.toResolvedCallableSymbol()?.hasUserModel(data.session) == true
         if (!hasUserModel) {
             (data.convertIntrinsicPropertyRead(propertyAccessExpression)
@@ -248,8 +247,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 if (data.isGuaranteedDefaultProperty(symbol)) {
                     expansion.initializedField(symbol)?.let { return it }
                 } else {
-                    val operands = (listOf(propertyAccessExpression.dispatchReceiver!!) + propertyAccessExpression.contextArguments)
-                        .map { data.operandOf(propertyAccessExpression, it) }
+                    val operands = propertyAccessExpression.writtenReceivers().map { data.operandOf(propertyAccessExpression, it) }
                     return data.evaluateOperands(operands).around { expansion.call(symbol, it) }
                 }
             }
@@ -434,7 +432,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.isOwnerMark(data.session) == true)
             throw UnsupportedFeatureException(variableAssignment.source, "an assignment to an `@OwnerMark` property")
         data.executionAudit.consume(lValue)
-        data.delegatedWrite(lValue, variableAssignment.rValue)?.let { return it }
+        data.callDelegate(lValue, variableAssignment)?.let { return it }
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.unwrapSubstitutionOverrides()?.setterSymbol?.exportsContract(data.session) == true) {
             lValue.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }
         }

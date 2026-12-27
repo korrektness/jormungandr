@@ -48,8 +48,9 @@ internal fun StmtConversionContext.convertPropertyComponent(call: FirFunctionCal
     val property = embedProperty(symbol)
     val receiver = read.dispatchReceiver!!
     return evaluateOperands(listOf(operandOf(call, receiver))).around { (value) ->
-        ClassPropertyAccess(value, property, embedType(call), ownsFor(call, receiver, property),
-            sharedAccess(call, receiver, property, symbol)).withThreadEffect(symbol, this).getValue(this)
+        val access = ClassPropertyAccess(value, property, embedType(call), ownsFor(call, receiver, property),
+            sharedAccess(call, receiver, property, symbol)).withThreadEffect(symbol, this)
+        withCallSite(call, listOf(receiver)) { access.getValue(this) }
     }
 }
 

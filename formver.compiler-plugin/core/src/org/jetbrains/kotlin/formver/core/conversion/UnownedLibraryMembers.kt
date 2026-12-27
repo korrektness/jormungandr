@@ -83,11 +83,11 @@ private inline fun StmtConversionContext.withModelReceiver(
     }
     if (canUseOwnedModel(access, callee, receiver, element)) return if (immutable) null else special()
     val mayWrite = access is FirFunctionCall && (unknownEquality || !callee.isPure(session))
-    return uncheckedMember(access, callee, receiver, mayWrite)
+    return uncheckedMember(access, callee, receiver, mayWrite, element)
 }
 
 private fun StmtConversionContext.uncheckedMember(
-    access: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>, receiver: FirExpression, mayWrite: Boolean,
+    access: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>, receiver: FirExpression, mayWrite: Boolean, site: FirElement,
 ): ExpEmbedding {
     val uncheckedResult = context(checkerContext) { access.uncheckedModelResultUniqueness(callee) }
     val member = callee.callableId?.asSingleFqName()?.asString() ?: callee.name.asString()
@@ -97,7 +97,7 @@ private fun StmtConversionContext.uncheckedMember(
     val operands = listOf(receiver) + arguments
     val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val effect = access.callEffect(session)
-    val uses = operandUses(access, operands, unshownCalleeModes(operands.size))
+    val uses = operandUses(site, operands, unshownCalleeModes(operands.size))
     val mayThrowHere = mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true
     return evaluated.around { values ->
         val invocation = invokeUnmodelled(

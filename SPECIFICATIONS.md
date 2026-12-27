@@ -110,9 +110,10 @@ A write to a Java field is dropped, as a write through a shared path is (see
 [Unique and shared paths](#unique-and-shared-paths)); a later read gives an arbitrary value. An access of a Java field
 through a null receiver of platform type throws.
 
-A read of a local or final delegated property calls its delegate's `getValue`, and a write calls `setValue`, under
-that function's contract; with none, the call is opaque. The delegate of a property that is not local is an arbitrary
-value of its type, since construction, which sets it, is not converted. When `getValue` or `setValue` is a member
+For a local or final delegated property with at most one receiver and no context parameters, a read calls the
+delegate's `getValue` directly, and a write calls `setValue`, under that function's contract; with none, the call is
+opaque. The delegate of a property that is not local is an arbitrary value of its type, since construction, which sets
+it, is not converted. When `getValue` or `setValue` is a member
 extension of an outer class, the outer object it is called on is an arbitrary value of its type too; for a local delegated
 property, such an accessor is unsupported. Other delegated properties are read and
 written through their accessors.

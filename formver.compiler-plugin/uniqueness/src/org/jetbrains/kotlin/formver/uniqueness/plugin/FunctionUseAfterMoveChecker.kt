@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.FirElement
-import org.jetbrains.kotlin.formver.facts.implicitlyKeptOperands
 import org.jetbrains.kotlin.formver.facts.keyKeptBeforeDefault
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
@@ -83,8 +82,11 @@ private fun FirElement.qualifiedAccesses(): List<FirQualifiedAccessExpression> =
 private data class InterleavedOperands(val node: CFGNode<*>, val operands: List<FirExpression>, val kept: List<FirExpression>)
 
 context(context: CheckerContext)
-private fun CFGNode<*>.interleavedOperands(): InterleavedOperands? = when (this) {
-    is StringConcatenationCallNode -> InterleavedOperands(this, fir.argumentList.arguments, fir.implicitlyKeptOperands())
+private fun CFGNode<*>.interleavedOperands(flows: Lazy<UniquenessStateFlows>): InterleavedOperands? = when (this) {
+    is StringConcatenationCallNode -> {
+        val modes = flows.value.operandDecisions.getValue(this).modes
+        InterleavedOperands(this, fir.argumentList.arguments, modes.mapNotNull { (part, mode) -> part.takeIf { mode == OperandMode.MayKeep } })
+    }
     is FunctionCallEnterNode -> firAsFunctionCallOrNull?.keyKeptBeforeDefault()?.let { (key, default) ->
         InterleavedOperands(this, listOf(key, default), listOfNotNull(key.takeIf { it.wholeInferredLocal() == null }))
     }
@@ -100,7 +102,7 @@ context(context: CheckerContext)
 private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessStateFlows>): List<EarlyAccess> {
     val readOnly = ReadOnlyContext.of(this, context)
     val nodes = uniquenessAnalysisTargetNodes.filterNot { it.isDead }.toList()
-    return nodes.filterNot { it.fir in readOnly }.mapNotNull { it.interleavedOperands() }.flatMap { interleaved ->
+    return nodes.filterNot { it.fir in readOnly }.mapNotNull { it.interleavedOperands(flows) }.flatMap { interleaved ->
         val node = interleaved.node
         val kept = interleaved.kept
         val parts = interleaved.operands

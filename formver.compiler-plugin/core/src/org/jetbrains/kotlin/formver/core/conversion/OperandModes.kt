@@ -7,13 +7,16 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationTarget
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
@@ -22,6 +25,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.formver.uniqueness.plugin.CallTransfer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
+import org.jetbrains.kotlin.formver.uniqueness.plugin.implicitOperandModes
+import org.jetbrains.kotlin.formver.uniqueness.plugin.operandMode
 
 // The modes of operands. The uniqueness checker decides them for what the program writes, and `operandUses` reads its answer.
 // Every other mode comes from one of the rules below, for code that the program does not write and for a body that the
@@ -41,13 +46,19 @@ internal fun StmtConversionContext.operandUses(
     if (rules.size != operands.size) throw SnaktInternalException(
         site.source, "A call with ${rules.size} operands is written with ${operands.size}.",
     )
+    if (operands.all { it == null }) return rules.generated()
     val transfer = transferAt(site) ?: return rules.generated()
     return operands.zip(rules) { operand, rule ->
-        if (operand == null) return@zip OperandUse(rule, denotes = null)
-        val answer = transfer[operand]
-            ?: throw SnaktInternalException(operand.source, "No mode recorded for operand ${operand.render()} of ${site.render()}.")
-        OperandUse(answer.mode, operandPaths(operand, answer.paths))
+        if (operand == null) OperandUse(rule, denotes = null) else checkedUse(transfer, site, operand)
     }
+}
+
+private fun CallTransfer.answer(site: FirElement, operand: FirExpression) = this[operand]
+    ?: throw SnaktInternalException(operand.source, "No mode recorded for operand ${operand.render()} of ${site.render()}.")
+
+private fun StmtConversionContext.checkedUse(transfer: CallTransfer, site: FirElement, operand: FirExpression): OperandUse {
+    val answer = transfer.answer(site, operand)
+    return OperandUse(answer.mode, operandPaths(operand, answer.paths))
 }
 
 private fun StmtConversionContext.transferAt(site: FirElement): CallTransfer? {
@@ -58,9 +69,7 @@ private fun StmtConversionContext.transferAt(site: FirElement): CallTransfer? {
 
 /** The mode that the uniqueness checker gives [operand] at [site], or `null` where it gives no answer. */
 internal fun StmtConversionContext.checkedMode(site: FirElement, operand: FirExpression): OperandMode? =
-    transferAt(site)?.let {
-        it[operand]?.mode ?: throw SnaktInternalException(operand.source, "No mode recorded for operand ${operand.render()} of ${site.render()}.")
-    }
+    transferAt(site)?.answer(site, operand)?.mode
 
 /** The use of [element], an argument for a vararg parameter of [call], which the callee may keep where the checker gives no answer. */
 internal fun StmtConversionContext.elementUse(call: FirElement, element: FirExpression): OperandUse =
@@ -70,8 +79,10 @@ internal fun StmtConversionContext.elementUse(call: FirElement, element: FirExpr
  * What a call does with its operands, whose callee declares the modes [declared]. A call that the program writes takes the checker's
  * answer for each operand it writes. The rule for any other call, and any other operand such as an omitted argument, is [declared].
  */
-internal fun StmtConversionContext.callUses(declared: List<OperandMode>): List<OperandUse> {
-    val written = writtenOperands ?: return declared.generated()
+internal fun StmtConversionContext.callUses(
+    declared: List<OperandMode>, written: List<FirExpression?>? = writtenOperands,
+): List<OperandUse> {
+    if (written == null) return declared.generated()
     val site = callSite ?: throw SnaktInternalException(null, "Written operands without a call site.")
     return operandUses(site, written, declared)
 }
@@ -81,12 +92,8 @@ internal fun StmtConversionContext.callUses(declared: List<OperandMode>): List<O
  * answers. Its field need not be one of a receiver that it writes, as for a captured local, so only the value is certain to be
  * written.
  */
-internal fun StmtConversionContext.storeUses(target: InvocationTarget.PropertyWrite): List<OperandUse> {
-    val rules = generatedStoreModes(target)
-    val written = writtenOperands ?: return rules.generated()
-    val site = callSite ?: throw SnaktInternalException(null, "Written operands without a call site.")
-    return operandUses(site, listOf(written.dropLast(1).singleOrNull(), written.last()), rules)
-}
+internal fun StmtConversionContext.storeUses(target: InvocationTarget.PropertyWrite): List<OperandUse> =
+    callUses(generatedStoreModes(target), writtenOperands?.let { listOf(it.dropLast(1).singleOrNull(), it.last()) })
 
 /** The operands that [this] call of [callee] writes, in the order of the formal arguments of [callee]. */
 internal fun FirFunctionCall.writtenOperands(callee: FirFunctionSymbol<*>): List<FirExpression?> = callSlots(callee).sources
@@ -95,17 +102,12 @@ internal fun FirFunctionCall.writtenOperands(): List<FirExpression?> =
     writtenOperands(toResolvedCallableSymbol() as FirFunctionSymbol<*>)
 
 /** The receivers of [this] property access, in the order in which its accessor takes them. */
-internal fun FirQualifiedAccessExpression.writtenReceivers(): List<FirExpression?> =
-    listOfNotNull(dispatchReceiver, extensionReceiver) + contextArguments
+internal fun FirQualifiedAccessExpression.writtenReceivers(): List<FirExpression> =
+    listOfNotNull(boundDispatchReceiver, extensionReceiver) + contextArguments
 
 /** What a callee may do with the argument that it takes for this formal parameter, as the parameter declares it. */
 private val VariableEmbedding.declaredMode: OperandMode
-    get() = when {
-        isUnused || isHeldFormal -> OperandMode.Read
-        isUnique -> if (isBorrowed) OperandMode.LendOwned else OperandMode.Give
-        isBorrowed -> OperandMode.Lend
-        else -> OperandMode.MayKeep
-    }
+    get() = if (isUnused || isHeldFormal) OperandMode.Read else operandMode(owned = isUnique, lent = isBorrowed)
 
 /** The rule for a generated call of this callable's Viper method: each of the [count] arguments is taken as declared. */
 internal fun NonInlineCallable.declaredModes(count: Int): List<OperandMode> = formalArgs.take(count).map { it.declaredMode }
@@ -177,5 +179,9 @@ internal val adapterOperandMode: OperandMode = OperandMode.Read
 /** The rule for the receiver of an unmodelled read without a checker's answer: it is only read. */
 internal val unreadReceiverMode: OperandMode = OperandMode.Read
 
-/** The rule for an operand of an `==` without a checker's answer: it may be kept when a call that the comparison makes may keep one. */
-internal fun unshownComparisonMode(mayKeep: Boolean): OperandMode = if (mayKeep) OperandMode.MayKeep else OperandMode.Read
+/** The operands of a comparison, using the implicit call rule only where no analysis supplies their modes and paths. */
+internal fun StmtConversionContext.comparedUses(call: FirEqualityOperatorCall): List<OperandUse> {
+    val transfer = transferAt(call)
+    if (transfer != null) return call.arguments.map { checkedUse(transfer, call, it) }
+    return context(checkerContext) { call.implicitOperandModes(readOnly = false).map { it.second }.generated() }
+}

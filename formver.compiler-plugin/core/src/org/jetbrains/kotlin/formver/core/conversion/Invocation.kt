@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandUse
-import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -37,17 +35,14 @@ internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbed
 )
 
 /**
- * An unmodelled read evaluates [receiver], has [effect] and yields an arbitrary [type] value. [access] is the property access of
- * the program that reads through [receiver], which takes the mode of its dispatch receiver.
+ * An unmodelled storage read evaluates [receiver] at the current property access, has [effect] and yields an arbitrary [type] value.
  */
 internal fun StmtConversionContext.readUnmodelled(
     type: TypeEmbedding, receiver: ExpEmbedding?, effect: Effect, mayWrite: Boolean = false,
-    access: FirQualifiedAccessExpression? = null,
 ): ExpEmbedding {
-    val use = access?.takeIf { receiver != null }?.let { operandUses(it, listOf(it.dispatchReceiver), listOf(unreadReceiverMode)) }?.single()
     val read = invokeUnmodelled(
         InvocationTarget.Unmodelled(effect, mayWrite),
-        listOfNotNull(receiver?.let { InvocationOperand(it, use ?: OperandUse(unreadReceiverMode, denotes = null)) }),
+        listOfNotNull(receiver?.let { InvocationOperand(it, callUses(listOf(unreadReceiverMode)).single()) }),
         exit = null,
     )
     return blockOf(read, unconstrainedValue(type))

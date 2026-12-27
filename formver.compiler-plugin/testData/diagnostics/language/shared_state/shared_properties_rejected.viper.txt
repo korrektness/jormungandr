@@ -2097,19 +2097,21 @@ method acrossEntryKeyInTry(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
   var l1_key: Ref
   var anon_0: Ref
   var anon_1: Ref
+  var anon_2: Ref
   var e: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  anon_0 := g_key(entry)
-  l1_key := anon_0
-  inhale isSubtype(typeOf(l1_key), intType())
+  anon_1 := g_key(entry)
+  anon_0 := anon_1
   exhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
-  anon_1 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
-  assert intFromRef(anon_1) == 1
+  l1_key := anon_0
+  inhale isSubtype(typeOf(l1_key), intType())
+  anon_2 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
+  assert intFromRef(anon_2) == 1
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), IllegalStateException())

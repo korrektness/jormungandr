@@ -85,7 +85,10 @@ operands that the program does not write, such as those of a generated call, and
 was stored in, and the temporaries that hold new objects. `denotedObjects` there answers for an expression without a checker
 answer: an operand that the program does not write, an operand with a path whose root has no variable in the converted code, or
 the value of a `return`. A converter that inserts a call that the program writes names its operands with `withCallSite`. In a body
-that the checker answers for, a named operand without a recorded mode is an internal error.
+that the checker answers for, a named operand without a recorded mode is an internal error. Use the site that the checker saw:
+`componentN` passes its receiver to a synthetic property read, but its transfer belongs to the call. A template passes a
+generated accumulator and a written part to `String.plus`. The `getValue` or `setValue` inside a delegated accessor is a
+different call from the property access, so its generated arguments use the delegate method's signature.
 
 ## Where a change goes
 
@@ -151,7 +154,7 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 | SAM conversion | `conversion/SamValues.kt` |
 | Inline function | `conversion/InlineCallConversion.kt::insertInlineFunctionCall` |
 | `==`, `<`, string templates, and the `equals` and `hashCode` of a searched value | `ImplicitCalls.kt` in `facts` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
-| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/PropertyAccessConversion.kt::embedPropertyAccess`. `conversion/PropertyEmbeddingConstruction.kt::buildPropertyEmbedding` chooses the getter and setter |
+| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/PropertyAccessConversion.kt::embedPropertyAccess`. `conversion/PropertyEmbeddingConstruction.kt::buildPropertyEmbedding` chooses the getter and setter. `embeddings/properties/CustomAccessors.kt` invokes them; a pure function representing immutable storage is not a call to user code. |
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |

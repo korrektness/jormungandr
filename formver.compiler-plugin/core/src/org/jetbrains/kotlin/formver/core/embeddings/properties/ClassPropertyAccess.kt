@@ -5,20 +5,14 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.properties
 
-import org.jetbrains.kotlin.formver.core.conversion.generatedCallModes
-import org.jetbrains.kotlin.formver.core.conversion.callUses
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgettingRead
 import org.jetbrains.kotlin.formver.core.conversion.Effect
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
-import org.jetbrains.kotlin.formver.core.conversion.declareAnonVar
 import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
-import org.jetbrains.kotlin.formver.core.conversion.mayThrow
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Invocation
-import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.propertyWrite
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withSharedAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withNewTypeInvariants
@@ -42,17 +36,15 @@ class ClassPropertyAccess(
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
         val getter = storedRead?.first ?: property.getter!!
         val sharedAccess = storedRead?.second ?: sharedAccess
-        val read = if (getter is CustomGetter && ctx.mayThrow())
-            getter.getterMethod.insertCall(listOf(receiver), ctx, type)
-        else if (getter is CustomGetter) getter.getterMethod.insertCall(listOf(receiver), ctx.callUses(getter.getterMethod.generatedCallModes(1)))
-        else getter.getValue(receiver, ctx.typeResolver, receiverOwned)
+        if (getter is CustomGetter) return getter.read(
+            listOf(receiver), ctx, type, mapOf(0 to receiverOwned),
+            forgetShared = sharedAccess == SharedAccess.VOLATILE, storage = property.hasDefaultBehaviour,
+        )
+        val read = getter.getValue(receiver, ctx.typeResolver, receiverOwned)
         val value = when {
             read is FieldAccess -> read.copy(sharedAccess = sharedAccess)
-            read is FunctionCall -> read.copy(ownedArguments = mapOf(0 to receiverOwned)).let {
-                if (sharedAccess == SharedAccess.VOLATILE) ForgettingRead(it) else it
-            }
-            sharedAccess != SharedAccess.VOLATILE || getter is CustomGetter && !getter.getterMethod.isPure -> read
-            else -> ForgettingRead(read)
+            sharedAccess == SharedAccess.VOLATILE -> ForgettingRead(read)
+            else -> read
         }
         return value.withNewTypeInvariants(type) {
             proven = true
@@ -79,20 +71,9 @@ class AccessorCallPropertyAccess(
     val effect: Effect,
     private val ownedArguments: Map<Int, Boolean>,
 ) : PropertyAccessEmbedding {
-    override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
-        val getter = (property.getter as CustomGetter).getterMethod
-        val read = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type)
-        else getter.insertCall(arguments, ctx.callUses(getter.generatedCallModes(arguments.size))).let {
-            if (it is FunctionCall) it.copy(ownedArguments = ownedArguments) else it
-        }
-        val value = if (effect.keepsSharedState || !getter.isPure) read else ForgettingRead(read)
-        return value.withNewTypeInvariants(type) {
-            proven = true
-        }
-    }
+    override fun getValue(ctx: StmtConversionContext): ExpEmbedding =
+        (property.getter as CustomGetter).read(arguments, ctx, type, ownedArguments, forgetShared = !effect.keepsSharedState)
 
-    override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding {
-        val setter = (property.setter as CustomSetter).setterMethod
-        return setter.insertCall(arguments + value, ctx, setter.callableType.returnType)
-    }
+    override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
+        (property.setter as CustomSetter).write(arguments, value, ctx)
 }

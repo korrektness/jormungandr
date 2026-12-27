@@ -250,12 +250,13 @@ internal fun FirVariableAssignment.storeModes(readOnly: ReadOnlyContext, before:
 
 /** The modes of the operands of [this] `==`, `!=` or string template, whose implicit calls may keep some of them. */
 context(context: CheckerContext)
-internal fun FirCall.implicitOperandModes(readOnly: ReadOnlyContext): OperandModes {
-    val kept = if (this in readOnly) emptyList() else implicitlyKeptOperands()
+fun FirCall.implicitOperandModes(readOnly: Boolean): List<Pair<FirExpression, OperandMode>> {
+    val kept = if (readOnly) emptyList() else implicitlyKeptOperands()
     return arguments.map { it to if (it in kept) OperandMode.MayKeep else OperandMode.Read }
 }
 
-private fun operandMode(owned: Boolean, lent: Boolean): OperandMode = when {
+/** The mode of an operand that a parameter takes according to its ownership and borrowing annotations. */
+fun operandMode(owned: Boolean, lent: Boolean): OperandMode = when {
     owned -> if (lent) OperandMode.LendOwned else OperandMode.Give
     lent -> OperandMode.Lend
     else -> OperandMode.MayKeep

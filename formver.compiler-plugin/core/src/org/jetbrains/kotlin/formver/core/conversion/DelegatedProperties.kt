@@ -9,11 +9,11 @@ import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
-import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -30,7 +30,6 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.functionCallArguments
 
@@ -47,7 +46,7 @@ internal fun StmtConversionContext.delegateAccess(
     val receiver = evaluateOperands(listOfNotNull(access.dispatchReceiver?.let { operand(it, null) }))
     return object : PropertyAccessEmbedding {
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding =
-            receiver.around { ctx.readUnmodelled(ctx.embedType(access), it.singleOrNull(), symbol.accessEffect(ctx.session), access = access) }
+            receiver.around { ctx.readUnmodelled(ctx.embedType(access), it.singleOrNull(), symbol.accessEffect(ctx.session)) }
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
             throw UnsupportedFeatureException(access.source, "a write to the delegate of a delegated property")
@@ -59,32 +58,25 @@ internal fun StmtConversionContext.declareLocalDelegate(symbol: FirPropertySymbo
     declareLocalVariable(symbol.delegateFieldSymbol!!, convert(symbol.delegate!!), embedType(symbol.delegate!!))
 
 /**
- * Whether reads and writes of [symbol] call its delegate directly: it is a delegated property, local or final, with at
- * most one receiver.
+ * A read of [access] or a write by [assignment] calls `getValue` or `setValue` directly for a local or final delegated
+ * property with at most one receiver and no context parameters. Other accesses return null for ordinary conversion.
+ * The property receiver and assigned value are evaluated in source order. The generated call takes them as its own
+ * parameters declare, not as the property accessor declares. An enclosing dispatch receiver has an arbitrary value.
  */
-private fun isCalledThroughDelegate(symbol: Any?): Boolean =
-    symbol is FirPropertySymbol && symbol.hasDelegate && (symbol.isLocal || symbol.isFinal) &&
-        (symbol.dispatchReceiverType == null || symbol.receiverParameterSymbol == null)
-
-/**
- * A read of the delegated property [access] denotes, or a write of the value [value] converts to it: the `getValue` or
- * `setValue` call of its accessor, under that function's contract, with the receiver of [access] as `thisRef`. The
- * receiver is evaluated before [value], and null-checked as a [CallOperand]. An object of an enclosing class that the
- * accessor passes, as the dispatch receiver of a member extension, is an arbitrary value of its type.
- */
-private fun StmtConversionContext.callDelegate(
-    access: FirPropertyAccessExpression,
-    value: (StmtConversionContext.() -> CallOperand)?,
-): ExpEmbedding {
-    val symbol = access.calleeReference.symbol as FirPropertySymbol
-    val accessor = if (value == null) symbol.getterSymbol else symbol.setterSymbol
+internal fun StmtConversionContext.callDelegate(
+    access: FirPropertyAccessExpression, assignment: FirVariableAssignment? = null,
+): ExpEmbedding? {
+    val symbol = access.calleeReference.symbol as? FirPropertySymbol ?: return null
+    if (!symbol.hasDelegate || symbol.needsAccessorArguments) return null
+    if (!symbol.isLocal && !symbol.isFinal) return null
+    val accessor = if (assignment == null) symbol.getterSymbol else symbol.setterSymbol
     val call = delegateCall(accessor)
     val parameter = accessor?.valueParameterSymbols?.singleOrNull()
     val callee = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
         ?: throw SnaktInternalException(call.source, "A delegated property accessor calls no function.")
-    val receiver = access.dispatchReceiver?.let { operand(it, symbol.dispatchReceiverType, isDispatchReceiver = true) }
-        ?: access.extensionReceiver?.let { operand(it, symbol.resolvedReceiverType) }
-    val evaluated = evaluateInOrder(listOfNotNull(receiver, value?.invoke(this)))
+    val receiver = access.writtenReceivers().singleOrNull()?.let { operandOf(access, it).copy(site = assignment ?: access) }
+    val value = assignment?.let { operand(it.rValue, access.resolvedType) }
+    val evaluated = evaluateInOrder(listOfNotNull(receiver, value))
     requireLawfulTypeArguments(call, callee)
     call.dispatchReceiver?.let { registerLawfulClassArguments(it.resolvedType) }
     val embedding = embedAnyFunction(callee)
@@ -130,19 +122,6 @@ private fun delegateCall(accessor: FirPropertyAccessorSymbol?): FirFunctionCall 
     return call as? FirFunctionCall
         ?: throw SnaktInternalException(accessor?.source, "A delegated property accessor does not call its delegate.")
 }
-
-/** A read of [access] through its delegate, or null when [access] is not called through its delegate. */
-internal fun StmtConversionContext.delegatedRead(access: FirPropertyAccessExpression): ExpEmbedding? =
-    if (isCalledThroughDelegate(access.calleeReference.symbol)) callDelegate(access, value = null) else null
-
-/**
- * A write of [rValue] to [access] through its delegate, with the platform null check of an assignment, or null when
- * [access] is not called through its delegate.
- */
-internal fun StmtConversionContext.delegatedWrite(access: FirPropertyAccessExpression, rValue: FirExpression): ExpEmbedding? =
-    if (isCalledThroughDelegate(access.calleeReference.symbol)) {
-        callDelegate(access) { operand(rValue, access.resolvedType) }
-    } else null
 
 /**
  * An arbitrary value of the type of [reference] when it is the property reference a delegated property accessor passes
