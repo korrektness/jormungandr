@@ -49,20 +49,20 @@ internal class GraphUniquenessStatesResolver(session: FirSession) : FirExtension
         context: CheckerContext
     ): UniquenessStateFlows {
         val maxPathLength = context(context) { graph.longestPathLength() }
-        return UniquenessStateFlows(
-            graph.traverseToFixedPoint(graph.uniquenessStatesAnalyzer(context, maxPathLength)),
-            maxPathLength,
-        )
+        val decisions = mutableMapOf<CFGNode<*>, OperandModes>()
+        val analyzer = graph.uniquenessStatesAnalyzer(context, maxPathLength) { node, modes -> decisions[node] = modes }
+        val outputs = graph.traverseToFixedPoint(analyzer)
+        return UniquenessStateFlows(outputs, maxPathLength, decisions)
     }
 }
 
 /**
- * The result of the uniqueness analysis of a graph: the output flow of each node, and the path length that joins
- * truncate to.
+ * The output flows and operand modes at the fixed point, and the path length that joins truncate to.
  */
 class UniquenessStateFlows(
     private val outputs: Map<CFGNode<*>, PathAwareUniquenessStateFlow>,
     private val maxPathLength: Int,
+    internal val operandDecisions: Map<CFGNode<*>, OperandModes>,
 ) {
     operator fun get(node: CFGNode<*>): PathAwareUniquenessStateFlow? = outputs[node]
 
@@ -114,6 +114,7 @@ private fun UniquenessState.sharingInferredCaptures(graph: ControlFlowGraph): Un
 private fun ControlFlowGraph.uniquenessStatesAnalyzer(
     context: CheckerContext,
     maxPathLength: Int,
+    recordModes: (CFGNode<*>, OperandModes) -> Unit,
 ): GraphUniquenessStatesAnalyzer {
     val declaration = declaration
     val ownState = if (declaration is FirFunction) {
@@ -129,6 +130,7 @@ private fun ControlFlowGraph.uniquenessStatesAnalyzer(
         context,
         ReadOnlyContext.of(this, context),
         context(context) { declaration?.specifiedLambdas().orEmpty() },
+        recordModes,
     )
 }
 
@@ -157,7 +159,7 @@ internal fun UniquenessState.after(earlier: UniquenessState?): UniquenessState =
 context(context: CheckerContext)
 internal fun ControlFlowGraph.uniquenessTransfer(flows: UniquenessStateFlows): (CFGNode<*>, UniquenessState) -> UniquenessState {
     // A single node joins nothing, so the truncation length is never used.
-    val analyzer = uniquenessStatesAnalyzer(context, maxPathLength = Int.MAX_VALUE)
+    val analyzer = uniquenessStatesAnalyzer(context, maxPathLength = Int.MAX_VALUE) { _, _ -> }
     return { node, state ->
         val facts = flows.readInputFactsOf(node)?.copy(paths = state) ?: UniquenessFlowFacts(state)
         node.accept(analyzer, persistentMapOf(NormalPath to persistentMapOf(Unit to facts))).joinOverEdgeKinds()

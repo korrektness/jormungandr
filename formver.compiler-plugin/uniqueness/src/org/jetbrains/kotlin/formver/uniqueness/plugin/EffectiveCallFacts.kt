@@ -36,11 +36,13 @@ data class ModelAccessFact(val checked: Boolean, val result: Uniqueness) {
 }
 
 /** The pre-move facts used to restore borrowed operands and publish the result on call completion. */
-data class CallEntryFact(val paths: UniquenessState, val model: ModelAccessFact?) {
-    fun join(other: CallEntryFact): CallEntryFact = CallEntryFact(
-        paths.join(other.paths),
-        if (model == null || other.model == null) null else model.join(other.model),
-    )
+data class CallEntryFact(val paths: UniquenessState, val model: ModelAccessFact?, val loans: List<FirExpression>) {
+    /** For the same call, only the choice of checked or unchecked model can change which operands are lent. */
+    fun join(other: CallEntryFact): CallEntryFact {
+        val joined = if (model == null || other.model == null) null else model.join(other.model)
+        val joinedLoans = if (joined?.checked == model?.checked) loans else other.loans
+        return CallEntryFact(paths.join(other.paths), joined, joinedLoans)
+    }
 }
 
 /**

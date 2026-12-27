@@ -38,12 +38,9 @@ import org.jetbrains.kotlin.fir.expressions.FirDoWhileLoop
 import org.jetbrains.kotlin.fir.expressions.FirLoop
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.DelegatedConstructorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousObjectEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -358,29 +355,14 @@ private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>, readOnly: 
     return AnalysisAccessFacts(insideCall, input, transfer)
 }
 
-/** The choice of a model that the analysis made at [node], which enters a call or reads a property. */
-private fun UniquenessStateFlows.modelAt(node: CFGNode<*>): ModelAccessFact? {
-    val facts = this[node].joinFactsOverEdgeKinds() ?: return null
-    return when (node) {
-        is FunctionCallEnterNode -> facts.callEntries[node.firAsFunctionCallOrNull]?.model
-        is QualifiedAccessNode -> facts.accesses[node.fir]
-        else -> null
-    }
-}
-
 /** What the call, property access or store that [node] enters or makes does with its operands, or `null` for any other node. */
 context(context: CheckerContext)
 internal fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnlyContext): CallTransfer? {
-    val before = readInputFactsOf(node) ?: UniquenessFlowFacts(readOutputUniquenessStateOf(node))
-    return when (node) {
-        is FunctionCallEnterNode -> node.firAsFunctionCallOrNull?.operandModes(readOnly, modelAt(node))?.toTransfer(before.paths)
-        is DelegatedConstructorCallNode -> node.fir.operandModes(readOnly).toTransfer(before.paths)
-        is QualifiedAccessNode -> node.fir.accessorModes(readOnly, modelAt(node)).toTransfer(before.paths)
-        is EqualityOperatorCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
-        is StringConcatenationCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
-        is VariableAssignmentNode -> node.fir.storeModes(readOnly, before).toTransfer(before.paths)
-        else -> null
+    if (node is VariableAssignmentNode) {
+        val before = readInputFactsOf(node) ?: UniquenessFlowFacts(readOutputUniquenessStateOf(node))
+        return node.fir.storeModes(readOnly, before).toTransfer(before.paths)
     }
+    return operandDecisions[node]?.toTransfer(readInputUniquenessStateOf(node) ?: readOutputUniquenessStateOf(node))
 }
 
 private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {

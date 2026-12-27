@@ -155,6 +155,7 @@ internal class GraphUniquenessStatesAnalyzer(
     private val context: CheckerContext,
     private val readOnlyContext: ReadOnlyContext,
     private val specifiedLambdas: Set<FirAnonymousFunction>,
+    private val recordModes: (CFGNode<*>, OperandModes) -> Unit,
 ) : PathAwareControlFlowGraphVisitor<Unit, UniquenessFlowFacts>() {
     override fun mergeInfo(
         a: UniquenessStateFlow,
@@ -324,7 +325,8 @@ internal class GraphUniquenessStatesAnalyzer(
                 val rightAccessState = rightValue.resolveAccessState()
                 var newUniquenessState = uniquenessState.assign(leftAccessState, rightAccessState, movesSource = true) {
                     if (written is FirQualifiedAccessExpression) {
-                        it.passReceiversToAccessor(written, data.facts().copy(paths = it).classify(written))
+                        val model = data.facts().copy(paths = it).classify(written)
+                        it.passReceiversToAccessor(written.accessorModes(readOnlyContext, model))
                     } else it
                 }
                 val target = leftValue.wholeInferredLocal()
@@ -355,22 +357,18 @@ internal class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow = context(context) {
         val access = node.fir
         val fact = data.joinFactsOverEdgeKinds()?.classify(access)
+        val modes = access.accessorModes(readOnlyContext, fact)
+        recordModes(node, modes)
         data.transformingValues { flow ->
             val facts = flow.facts()
-            val paths = facts.paths.passReceiversToAccessor(access, fact)
+            val paths = facts.paths.passReceiversToAccessor(modes)
             flow.put(Unit, facts.copy(paths = paths, accesses = fact?.let { facts.accesses.put(access, it) } ?: facts.accesses))
         }
     }
 
-    /**
-     * Moves the receivers that [access] passes to an accessor call, as at a function call. An access that calls no
-     * accessor leaves [this] unchanged.
-     */
     context(context: CheckerContext)
-    private fun UniquenessState.passReceiversToAccessor(access: FirQualifiedAccessExpression, model: ModelAccessFact?): UniquenessState {
-        val modes = access.accessorModes(readOnlyContext, model)
-        return moveTaken(modes).restoreLent(modes, this)
-    }
+    private fun UniquenessState.passReceiversToAccessor(modes: OperandModes): UniquenessState =
+        moveTaken(modes).restoreLent(modes.loans(), this)
 
     /**
      * This state with every operand moved that a call takes with [modes]. The call takes its operands together, so each one is
@@ -393,24 +391,25 @@ internal class GraphUniquenessStatesAnalyzer(
             else result.insert(path, current.copy(data = before.uniquenessAlong(path)))
         }
 
-    /** This state with every operand that the callee gives back, by [modes], as it was in [before]. */
+    private fun OperandModes.loans(): List<FirExpression> = mapNotNull { (operand, mode) -> operand.takeIf { mode.returnsOperand } }
+
     context(context: CheckerContext)
-    private fun UniquenessState.restoreLent(modes: OperandModes, before: UniquenessState): UniquenessState =
-        modes.filter { (_, mode) -> mode.returnsOperand }
-            .fold(this) { state, (operand, _) -> operand.resolveAccessState().restoreBorrow(state, before) }
+    private fun UniquenessState.restoreLent(loans: List<FirExpression>, before: UniquenessState): UniquenessState =
+        loans.fold(this) { state, operand -> operand.resolveAccessState().restoreBorrow(state, before) }
 
     override fun visitEqualityOperatorCallNode(
         node: EqualityOperatorCallNode,
         data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = passImplicitOperands(node.fir, data)
+    ): PathAwareUniquenessStateFlow = passImplicitOperands(node, data)
 
     override fun visitStringConcatenationCallNode(
         node: StringConcatenationCallNode,
         data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = passImplicitOperands(node.fir, data)
+    ): PathAwareUniquenessStateFlow = passImplicitOperands(node, data)
 
-    private fun passImplicitOperands(call: FirCall, data: PathAwareUniquenessStateFlow): PathAwareUniquenessStateFlow = with(context) {
-        val modes = call.implicitOperandModes(readOnlyContext)
+    private fun passImplicitOperands(node: CFGNode<FirCall>, data: PathAwareUniquenessStateFlow): PathAwareUniquenessStateFlow = with(context) {
+        val modes = node.fir.implicitOperandModes(readOnlyContext)
+        recordModes(node, modes)
         data.transformingValues { flow ->
             val before = flow.getOrInitialize()
             flow.withPaths(before.moveTaken(modes).shareInferredLocals(modes, before))
@@ -432,6 +431,8 @@ internal class GraphUniquenessStatesAnalyzer(
             val uncheckedReceiver = call.toResolvedCallableSymbol()?.takeIf { fact?.checked != true }
                 ?.let { call.receiverRequiringModelOwnership(it) }
             val modes = call.operandModes(readOnlyContext, fact)
+            recordModes(node, modes)
+            val loans = modes.loans()
             data.transformingValues { flow ->
                 val before = flow.facts()
                 val moved = before.paths.moveTaken(modes) { operand, root ->
@@ -440,8 +441,8 @@ internal class GraphUniquenessStatesAnalyzer(
                 flow.put(Unit, before.copy(
                     paths = moved.shareInferredLocals(modes, before.paths, call.dispatchReceiver),
                     accesses = if (fact != null) before.accesses.remove(call) else before.accesses,
-                    callEntries = if (fact != null || modes.any { (_, mode) -> mode.returnsOperand }) {
-                        before.callEntries.put(call, CallEntryFact(before.paths, fact))
+                    callEntries = if (fact != null || loans.isNotEmpty()) {
+                        before.callEntries.put(call, CallEntryFact(before.paths, fact, loans))
                     } else before.callEntries,
                 ))
             }
@@ -458,7 +459,7 @@ internal class GraphUniquenessStatesAnalyzer(
                 val facts = data.facts()
                 val entry = facts.callEntries[call] ?: return@transformingValues data.withPaths(facts.paths)
                 data.put(Unit, facts.copy(
-                    paths = facts.paths.restoreLent(call.operandModes(readOnlyContext, entry.model), entry.paths),
+                    paths = facts.paths.restoreLent(entry.loans, entry.paths),
                     accesses = entry.model?.let { facts.accesses.put(call, it) } ?: facts.accesses,
                     callEntries = facts.callEntries.remove(call),
                 ))
@@ -471,9 +472,11 @@ internal class GraphUniquenessStatesAnalyzer(
         data: PathAwareUniquenessStateFlow,
     ): PathAwareUniquenessStateFlow = with(context) {
         val modes = node.fir.operandModes(readOnlyContext)
+        recordModes(node, modes)
+        val loans = modes.loans()
         data.transformingValues { flow ->
             val before = flow.getOrInitialize()
-            flow.withPaths(before.moveTaken(modes).shareInferredLocals(modes, before).restoreLent(modes, before))
+            flow.withPaths(before.moveTaken(modes).shareInferredLocals(modes, before).restoreLent(loans, before))
         }.also { handOn(node, it) }
     }
 
