@@ -44,7 +44,7 @@ import org.jetbrains.kotlin.formver.core.conversion.synchronizesThreads
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /** Checks where `@OnlyRunsArgument` is written, and that the body of an `actual` function with it keeps its promise. */
-object OnlyRunsArgumentChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
+internal object OnlyRunsArgumentChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
         if (!declaration.symbol.onlyRunsArgument(context.session)) return
@@ -67,7 +67,7 @@ object OnlyRunsArgumentChecker : FirNamedFunctionChecker(MppCheckerKind.Common) 
 }
 
 /** Checks that an `actual` function repeats the `@OnlyRunsArgument` of its `expect` function, which callers in common code see. */
-object OnlyRunsArgumentActualChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
+internal object OnlyRunsArgumentActualChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
         if (!declaration.isActual || declaration.symbol.onlyRunsArgument(context.session)) return

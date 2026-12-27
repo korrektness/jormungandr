@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReferenceArray
 
 /** File-scoped workers. Returning, including exceptionally, means every started thread has exited. */
-internal object FileBatchRunner {
+object FileBatchRunner {
     /** Results in input order, including terminal job failures. Null slots have no result.
      * [interruption] carries the caller's cleared interrupt; the caller must restore it after delivery.
      */

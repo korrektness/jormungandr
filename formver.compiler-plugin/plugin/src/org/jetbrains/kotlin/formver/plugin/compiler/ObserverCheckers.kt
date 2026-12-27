@@ -57,7 +57,7 @@ internal fun FirCallableDeclaration.overriddenGhostObserver(): FirCallableSymbol
  * observer is `@Pure`, and a concrete implementation has a body; a `@Pure` override overrides only observers and
  * their overrides, unless `@LawfulEquality` makes it pure.
  */
-object ObserverDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object ObserverDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (declaration !is FirNamedFunction && declaration !is FirProperty) return
@@ -89,7 +89,7 @@ object ObserverDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind
  * implementation no body, or with a member that is not `@Pure` and that it inherits or the compiler generates. The
  * member pairs of the class say which implementation runs for which observer.
  */
-object ObserverImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) {
+internal object ObserverImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         if (declaration.isInterface) return

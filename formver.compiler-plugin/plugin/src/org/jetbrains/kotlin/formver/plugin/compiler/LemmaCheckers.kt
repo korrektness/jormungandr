@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 
 /** Rejects a `@Lemma` declaration whose calls cannot all be resolved, checked and removed. */
-object LemmaDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
+internal object LemmaDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
         val symbol = declaration.symbol

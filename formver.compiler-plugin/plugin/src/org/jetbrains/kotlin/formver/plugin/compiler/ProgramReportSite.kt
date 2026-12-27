@@ -44,7 +44,7 @@ import java.io.IOException
 private const val NANOS_PER_SECOND = 1e9
 
 /** Carries the same reporting identity from conversion to terminal result replay. */
-internal class ProgramReportSite(
+class ProgramReportSite(
     private val report: DeclarationReport,
     private val row: DeclarationReport.Row,
     private val regions: Map<FirDeclaration, String> = emptyMap(),
@@ -137,7 +137,7 @@ internal class ProgramReportSite(
 }
 
 /** A program that verifies one part of a declaration. [label] names the part, and [heading] its text in a Viper dump. */
-internal class ProgramPart private constructor(val label: String, val heading: String) {
+class ProgramPart private constructor(val label: String, val heading: String) {
     companion object {
         /** The initialization code of a top-level property. */
         val initializer = ProgramPart("initializer", "initializer")
@@ -156,7 +156,7 @@ internal class ReportAppendException(cause: IOException) : IOException(cause)
 
 context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
-internal fun PluginConfiguration.programReportSite(
+fun PluginConfiguration.programReportSite(
     owner: FirDeclaration,
     part: ProgramPart? = null,
     target: FirDeclaration = owner,

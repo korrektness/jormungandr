@@ -65,7 +65,7 @@ private fun reportOwnerMark(source: KtSourceElement?, rule: OwnerMarkRule, subje
     reporter.reportFailure(Failure(FailureKind.INVALID_OWNER_MARK, source, KotlinCondition.OwnerMark(rule, subject)))
 
 /** Checks the shape of token classes and of classes with an owner mark or a token slot; see "Owner marks" in SPECIFICATIONS.md. */
-object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
+internal object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         val session = context.session
@@ -115,7 +115,7 @@ object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
 }
 
 /** Rejects an owner mark outside a named class: at top level or in an anonymous object. */
-object OwnerMarkPlacementChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object OwnerMarkPlacementChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         val property = declaration.symbol as? FirPropertySymbol ?: return
@@ -125,7 +125,7 @@ object OwnerMarkPlacementChecker : FirCallableDeclarationChecker(MppCheckerKind.
 }
 
 /** Rejects each assignment to an owner mark, which has the value that its declaration gives it. */
-object OwnerMarkAssignmentChecker : FirVariableAssignmentChecker(MppCheckerKind.Common) {
+internal object OwnerMarkAssignmentChecker : FirVariableAssignmentChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirVariableAssignment) {
         val property = expression.lValue.toResolvedCallableSymbol(context.session) as? FirPropertySymbol ?: return
@@ -134,7 +134,7 @@ object OwnerMarkAssignmentChecker : FirVariableAssignmentChecker(MppCheckerKind.
 }
 
 /** Rejects a reference to a constructor whose objects need a check where they are created. */
-object AlwaysSharedConstructorReferenceChecker : FirCallableReferenceAccessChecker(MppCheckerKind.Common) {
+internal object AlwaysSharedConstructorReferenceChecker : FirCallableReferenceAccessChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirCallableReferenceAccess) {
         val constructor = expression.toResolvedCallableSymbol() as? FirConstructorSymbol ?: return
@@ -145,7 +145,7 @@ object AlwaysSharedConstructorReferenceChecker : FirCallableReferenceAccessCheck
 }
 
 /** Rejects each declaration that would own an object of a class with an owner mark or a token slot. */
-object AlwaysSharedDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object AlwaysSharedDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         val session = context.session

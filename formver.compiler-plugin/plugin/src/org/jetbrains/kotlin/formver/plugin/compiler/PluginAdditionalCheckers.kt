@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtensi
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 
-class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration) :
+internal class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration) :
     FirAdditionalCheckersExtension(session) {
     companion object {
         fun getFactory(config: PluginConfiguration): Factory {

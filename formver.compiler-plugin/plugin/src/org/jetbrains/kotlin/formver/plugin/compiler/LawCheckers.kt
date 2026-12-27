@@ -82,7 +82,7 @@ import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayElementAccess
 
-object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) {
+internal object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         if (declaration.symbol.isMarkedLawfulEquality(context.session) && declaration.symbol.lawfulEquality(context.session) == null) {
@@ -104,7 +104,7 @@ object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) 
     }
 }
 
-object LawfulTypeParameterChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
+internal object LawfulTypeParameterChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirTypeParameter) {
         val symbol = declaration.symbol
@@ -134,7 +134,7 @@ private fun reportLawfulTypeParameterMismatches(pairs: List<MemberPair>, owner: 
 }
 
 /** Checks that each member of a class has the `@LawfulEquality` type parameters of every declaration it overrides. */
-object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
+internal object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClass) {
         if (declaration.symbol.resolvedSuperTypes.any { supertype -> supertype.contains { type ->
@@ -148,7 +148,7 @@ object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
 }
 
 /** Checks that an `actual` top-level function has the `@LawfulEquality` type parameters of its `expect` function, which callers in common code see. */
-object LawfulActualFunctionChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
+internal object LawfulActualFunctionChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
         reportLawfulTypeParameterMismatches(listOfNotNull(declaration.symbol.actualPair()), null, declaration.source)
@@ -159,7 +159,7 @@ object LawfulActualFunctionChecker : FirNamedFunctionChecker(MppCheckerKind.Plat
  * Checks that each member that an `actual` class or type alias supplies, itself or by inheritance, has the
  * `@LawfulEquality` type parameters of the member of the `expect` class, which callers in common code see.
  */
-object LawfulActualClassChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
+internal object LawfulActualClassChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClassLikeDeclaration) {
         val expect = declaration.symbol.matchedExpectClass() ?: return
@@ -168,7 +168,7 @@ object LawfulActualClassChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
     }
 }
 
-object LawDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
+internal object LawDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
         declaration.symbol.lawFailures().forEach { reporter.reportLaw(it.source, it.condition, it.related) }

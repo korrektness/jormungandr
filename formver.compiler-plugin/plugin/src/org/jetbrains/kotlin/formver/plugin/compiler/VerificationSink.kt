@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import java.nio.file.Path
 
 /** The options that a Silicon backend is built with. Requests with equal options can share one backend. */
-internal data class BackendOptions(
+data class BackendOptions(
     val z3Exe: String,
     val timeoutSeconds: Int,
     val cacheDirectory: Path?,
@@ -28,7 +28,7 @@ internal data class BackendOptions(
 }
 
 /** A complete independent program and the options of the backend that verifies it. */
-internal data class VerificationRequest(val program: viper.silver.ast.Program, val backend: BackendOptions)
+data class VerificationRequest(val program: viper.silver.ast.Program, val backend: BackendOptions)
 
 internal fun PluginConfiguration.verificationRequest(
     program: viper.silver.ast.Program, z3Exe: String, counterexamples: Boolean = this.counterexamples,
@@ -41,7 +41,7 @@ internal fun PluginConfiguration.verificationRequest(
 )
 
 /** The outcome of one request: the [verdict] the backend reached, the [failure] that ended the attempt, or both. */
-internal data class VerificationResult(val verdict: Verdict?, val failure: Throwable? = null, val elapsedNanos: Long? = null) {
+data class VerificationResult(val verdict: Verdict?, val failure: Throwable? = null, val elapsedNanos: Long? = null) {
     val errors: List<VerifierError> get() = (verdict as? Verdict.Failed)?.errors.orEmpty()
 
     /** The verdict of an attempt that did not fail. */
@@ -59,7 +59,7 @@ internal data class VerificationResult(val verdict: Verdict?, val failure: Throw
  * backend elapsed time in [VerificationResult.elapsedNanos]. The immediate sink executes the
  * backend in that function, inside the checker's progress scope.
  */
-internal fun interface VerificationSink {
+fun interface VerificationSink {
     fun submit(request: VerificationRequest, replay: (() -> VerificationResult) -> Unit)
 }
 

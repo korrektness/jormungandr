@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniquenessStateFlow
 /**
  * Stub checker for emitting the rendered representation of a graph along with the uniqueness state information.
  */
-class FunctionUniquenessStateRenderingChecker(
+internal class FunctionUniquenessStateRenderingChecker(
     private val config: PluginConfiguration
 ) : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)

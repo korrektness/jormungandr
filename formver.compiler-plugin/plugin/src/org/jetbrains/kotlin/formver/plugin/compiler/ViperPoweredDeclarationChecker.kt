@@ -84,7 +84,7 @@ import org.jetbrains.kotlin.name.Name
 private data class ReplayedConversion(val skips: VerificationSkipReporter, val trust: RecordedTrust?)
 
 /** Converts selected functions to Viper and submits their verification to [sink]. */
-internal class ViperPoweredDeclarationChecker(
+class ViperPoweredDeclarationChecker(
     private val session: FirSession,
     private val config: PluginConfiguration,
     private val verifierLocator: VerifierLocator,

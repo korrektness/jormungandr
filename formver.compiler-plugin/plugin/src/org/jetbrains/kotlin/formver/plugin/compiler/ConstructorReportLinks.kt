@@ -23,7 +23,7 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtSecondaryConstructor
 
 /** Construction candidates and their exact FIR identities, scoped to one program row. */
-internal class ConstructorReportLinks(pairs: Map<Pair<FirConstructor, FirDeclaration>, String>) {
+class ConstructorReportLinks(pairs: Map<Pair<FirConstructor, FirDeclaration>, String>) {
     private val primaryConstructors = pairs.filterKeys { (_, part) -> part is FirConstructor }
         .entries.groupBy({ it.value }, { it.key })
     private val initializers = pairs.filterKeys { (_, part) -> part !is FirConstructor }

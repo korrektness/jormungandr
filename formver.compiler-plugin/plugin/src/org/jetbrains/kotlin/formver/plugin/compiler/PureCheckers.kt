@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.formver.core.isPure
  * Rejects a `@Pure` function that is `@Synchronized`, and a `@Pure` property with a `@Synchronized` getter: a call takes
  * a monitor, which makes writes of other threads visible.
  */
-object PureDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object PureDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (declaration is FirPropertyAccessor) return

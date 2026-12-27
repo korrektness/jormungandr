@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.formver.common.PluginConfiguration
  * Reports binding errors, and bindings to declarations that SnaKt verified, on the model declarations they concern; the
  * registry attaches each of them to a source declaration of the session, so each one is reported exactly once.
  */
-object ExternalSpecificationBindingChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+internal object ExternalSpecificationBindingChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         val registry = context.session.externalSpecifications ?: return

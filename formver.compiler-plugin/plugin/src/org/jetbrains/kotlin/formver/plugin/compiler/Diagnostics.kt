@@ -9,14 +9,14 @@ import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.diagnostics.*
 
 context(container: KtDiagnosticsContainer)
-inline fun <reified P : PsiElement, A> info1(
+internal inline fun <reified P : PsiElement, A> info1(
     positioningStrategy: AbstractSourceElementPositioningStrategy = SourceElementPositioningStrategies.DEFAULT
 ): DiagnosticFactory1DelegateProvider<A> {
     return DiagnosticFactory1DelegateProvider(Severity.INFO, positioningStrategy, P::class, container)
 }
 
 context(container: KtDiagnosticsContainer)
-inline fun <reified P : PsiElement, A, B> info2(
+internal inline fun <reified P : PsiElement, A, B> info2(
     positioningStrategy: AbstractSourceElementPositioningStrategy = SourceElementPositioningStrategies.DEFAULT
 ): DiagnosticFactory2DelegateProvider<A, B> {
     return DiagnosticFactory2DelegateProvider(Severity.INFO, positioningStrategy, P::class, container)

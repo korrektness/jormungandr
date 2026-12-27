@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.formver.common.reportFailure
 import org.jetbrains.kotlin.formver.core.conversion.overflowSites
 
 /** Reports integer operations that a wrapping mode and `@OverflowSensitive` both select. */
-object OverflowModeChecker : FirFileChecker(MppCheckerKind.Common) {
+internal object OverflowModeChecker : FirFileChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFile) {
         for ((call, operation) in context.session.overflowSites.conflicts(declaration)) {

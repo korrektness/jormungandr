@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.formver.facts.suppliedClass
  * more than the member of the `expect` class, which callers in common code see. A declared `actual` member is proved
  * against its `expect` member in its own program.
  */
-class ActualMemberContractChecker(private val config: PluginConfiguration) : FirClassLikeChecker(MppCheckerKind.Platform) {
+internal class ActualMemberContractChecker(private val config: PluginConfiguration) : FirClassLikeChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClassLikeDeclaration) {
         val session = context.session
@@ -55,7 +55,7 @@ class ActualMemberContractChecker(private val config: PluginConfiguration) : Fir
  * that the member's own declaration does not override. A literal has no class program to prove it. Conversion refuses such a
  * literal in the code that it reads.
  */
-class ObjectLiteralMemberChecker(private val config: PluginConfiguration) : FirAnonymousObjectChecker(MppCheckerKind.Common) {
+internal class ObjectLiteralMemberChecker(private val config: PluginConfiguration) : FirAnonymousObjectChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirAnonymousObject) {
         val session = context.session

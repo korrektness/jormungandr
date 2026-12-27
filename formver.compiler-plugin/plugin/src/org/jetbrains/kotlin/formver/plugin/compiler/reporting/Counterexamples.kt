@@ -61,7 +61,7 @@ private fun VerificationError.failingMember(nodes: List<Node>): Node? =
  * Only source-attributed values supported by the Kotlin presentation are exposed. An [arithmetic] failure's model is
  * checked against the failing bound or divisor: a model in which the check holds is dropped.
  */
-fun VerificationError.kotlinCounterexample(arithmetic: Boolean): Counterexample? {
+internal fun VerificationError.kotlinCounterexample(arithmetic: Boolean): Counterexample? {
     val model = siliconModel() ?: return null
     val unchecked = when (if (arithmetic) failingCheckHolds(model) else false) {
         true -> return null

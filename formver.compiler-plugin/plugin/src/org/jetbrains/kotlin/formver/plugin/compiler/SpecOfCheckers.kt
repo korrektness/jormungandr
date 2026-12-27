@@ -43,7 +43,7 @@ import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
 
 /** Reports a `@SpecOf` function that fails one of the checks below. */
-class SpecOfDeclarationChecker(private val session: FirSession) : FirNamedFunctionChecker(MppCheckerKind.Common) {
+internal class SpecOfDeclarationChecker(private val session: FirSession) : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
         val symbol = declaration.symbol
@@ -110,7 +110,7 @@ class SpecOfDeclarationChecker(private val session: FirSession) : FirNamedFuncti
 }
 
 /** Reports a call to a `@SpecOf` function. */
-class SpecOfCallChecker(private val session: FirSession) : FirFunctionCallChecker(MppCheckerKind.Common) {
+internal class SpecOfCallChecker(private val session: FirSession) : FirFunctionCallChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirFunctionCall) {
         val callee = expression.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return

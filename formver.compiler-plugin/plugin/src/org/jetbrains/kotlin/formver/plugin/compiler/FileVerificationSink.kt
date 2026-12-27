@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.formver.viper.Verdict
  * File-owned batch. Each worker reuses its own backends; replay stays on the checker thread. Each time [programLimit]
  * programs are pending, [submit] verifies them and drops them, so at most that many are held at once.
  */
-internal class FileVerificationSink(
+class FileVerificationSink(
     private val workers: Int,
     private val nanoTime: () -> Long = System::nanoTime,
     private val programLimit: Int = DEFAULT_PROGRAM_LIMIT,
@@ -138,7 +138,7 @@ private fun Throwable.isTerminalVerificationFailure() = this is InterruptedExcep
 
 private fun VerificationResult.terminalFailure() = failure?.takeIf { it.isTerminalVerificationFailure() }
 
-internal interface FileVerificationBackend : AutoCloseable {
+interface FileVerificationBackend : AutoCloseable {
     fun verify(program: viper.silver.ast.Program): Verdict
 }
 

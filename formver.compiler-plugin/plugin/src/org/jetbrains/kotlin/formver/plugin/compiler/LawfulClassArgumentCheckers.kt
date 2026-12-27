@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 
-class LawfulClassTypeRefChecker(private val config: PluginConfiguration) : FirResolvedTypeRefChecker(MppCheckerKind.Common) {
+internal class LawfulClassTypeRefChecker(private val config: PluginConfiguration) : FirResolvedTypeRefChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(typeRef: FirResolvedTypeRef) {
         val source = typeRef.source?.takeIf { it.kind == KtRealSourceElementKind } ?: return
@@ -42,7 +42,7 @@ class LawfulClassTypeRefChecker(private val config: PluginConfiguration) : FirRe
     }
 }
 
-class LawfulClassAccessChecker(private val config: PluginConfiguration) : FirQualifiedAccessExpressionChecker(MppCheckerKind.Common) {
+internal class LawfulClassAccessChecker(private val config: PluginConfiguration) : FirQualifiedAccessExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirQualifiedAccessExpression) {
         val source = expression.source?.takeIf { it.kind == KtRealSourceElementKind } ?: return
@@ -57,7 +57,7 @@ class LawfulClassAccessChecker(private val config: PluginConfiguration) : FirQua
  * against the reified parameter compares only classes, so it accepts an object with any other argument. The check covers
  * calls that the compiler generates, such as those of a delegate.
  */
-object LawfulReifiedArgumentChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Common) {
+internal object LawfulReifiedArgumentChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Common) {
     private val arrayFactories = setOf(
         CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("arrayOf")),
         CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("arrayOfNulls")),
@@ -78,7 +78,7 @@ object LawfulReifiedArgumentChecker : FirQualifiedAccessExpressionChecker(MppChe
     }
 }
 
-object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common) {
+internal object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirTypeOperatorCall) {
         if (expression.operation !in setOf(FirOperation.AS, FirOperation.SAFE_AS)) return

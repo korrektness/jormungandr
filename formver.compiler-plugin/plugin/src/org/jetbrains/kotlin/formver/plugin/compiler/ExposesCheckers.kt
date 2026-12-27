@@ -50,7 +50,7 @@ private fun FirStatement.isExposes(): Boolean =
         (it as? FirNamedFunctionSymbol)?.isFormverFunctionNamed("exposes")
     } == true
 
-object GhostObserverDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
+internal object GhostObserverDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     @OptIn(SymbolInternals::class)
     override fun check(declaration: FirNamedFunction) {
@@ -92,7 +92,7 @@ private fun FirStatement.samLambda(): SamLambda? {
     return SamLambda(spec, lambda)
 }
 
-object ExposesPlacementChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
+internal object ExposesPlacementChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirStatement) {
         if (expression is FirCallableReferenceAccess) {
@@ -113,7 +113,7 @@ object ExposesPlacementChecker : FirBasicExpressionChecker(MppCheckerKind.Common
 }
 
 @OptIn(SymbolInternals::class)
-object ExposesCallChecker : FirFunctionCallChecker(MppCheckerKind.Common) {
+internal object ExposesCallChecker : FirFunctionCallChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirFunctionCall) {
         val callee = expression.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return
