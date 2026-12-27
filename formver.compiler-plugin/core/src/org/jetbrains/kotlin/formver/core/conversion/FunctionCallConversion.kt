@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.types.isString
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
-import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.utils.isFun
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.symbol
@@ -26,14 +25,10 @@ import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
-import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
-import org.jetbrains.kotlin.formver.core.embeddings.callables.isVerifyFunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.core.functionCallArguments
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
@@ -208,19 +203,10 @@ private fun convertOrdinaryFunctionCall(
     val callee = data.embedAnyFunction(symbol)
     data.reportOpaqueLibraryCall(functionCall, symbol, callee)
     val returnType = data.embedType(functionCall.resolvedType)
-    val mappedParameters = functionCall.resolvedArgumentMapping?.values?.map { it.symbol }
-    val passedPositionally = mappedParameters == null || mappedParameters == symbol.valueParameterSymbols ||
-            // A special function reads omitted trailing arguments as absent.
-            callee is FullySpecialKotlinFunction &&
-            mappedParameters == symbol.valueParameterSymbols.take(mappedParameters.size)
-    val callbackParameters = symbol.pureCallbackParameterIndices(data.session)
-    if (!passedPositionally || callbackParameters.isNotEmpty()) {
-        return data.insertCallWithMappedArguments(functionCall, symbol, callee, returnType, callbackParameters)
-    }
-    val operands = functionCall.functionCallArguments.withVarargsHandled(data, functionCall, callee)
-    return data.evaluateOperands(operands).around { args ->
-        val types = args.firstOrNull()?.let { data.assumeRehashedTypes(functionCall, symbol, it) }.orEmpty()
-        val inserted = data.insertCallAt(functionCall, callee, args, returnType)
+    val rehash = data.assumeRehashedTypes(functionCall, symbol)
+    return data.evaluateCallArguments(functionCall, symbol, callee, reuseReceiver = rehash != null) { args, written ->
+        val types = rehash?.invoke(args.first()).orEmpty()
+        val inserted = data.insertCallAt(functionCall, callee, args, returnType, written)
         if (types.isEmpty()) inserted else (types + inserted).toBlock()
     }
 }
@@ -245,7 +231,7 @@ internal fun convertImplicitInvoke(
         )
     val returnType = data.embedType(implicitInvokeCall.resolvedType)
     val receiverSymbol = receiver.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()!!
-    val arguments = implicitInvokeCall.contextAndExplicitArguments.withVarargsHandled(data, implicitInvokeCall, function = null)
+    val arguments = implicitInvokeCall.contextAndExplicitArguments.map { data.callOperand(implicitInvokeCall, it) }
     return when (val exp = data.localValue(receiverSymbol)) {
         is LambdaExp -> {
             data.executionAudit.consume(receiver)
@@ -276,12 +262,3 @@ internal fun StmtConversionContext.localValue(symbol: FirBasedSymbol<*>): ExpEmb
     val isMember = symbol is FirPropertySymbol && !symbol.isLocal
     return if (isMember || capturedAccess(symbol) != null) null else embedLocalSymbol(symbol).ignoringMetaNodes()
 }
-
-internal fun List<FirExpression>.withVarargsHandled(data: StmtConversionContext, call: FirElement, function: CallableEmbedding?) =
-    flatMap { arg ->
-        when {
-            arg !is FirVarargArgumentsExpression -> listOf(data.operandOf(call, arg))
-            function?.isVerifyFunction == true -> data.withNoScope { arg.arguments.map { operand(it, arg.coneElementTypeOrNull) } }
-            else -> listOf(data.varargOperand(call, arg, data.embedType(arg.resolvedType)))
-        }
-    }

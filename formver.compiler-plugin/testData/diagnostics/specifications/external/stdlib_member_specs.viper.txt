@@ -609,6 +609,7 @@ method joinKeepsList() returns (v_ret_0: Ref)
   var anon_23: Ref
   list := emptyMutableListModel()
   anon_21 := add(list, intToRef(3))
+  inhale isSubtype(typeOf(list), c_IterableModel())
   inhale isSubtype(typeOf(anon_0), CharSequence())
   anon_1 := anon_0
   inhale isSubtype(typeOf(anon_2), CharSequence())
@@ -621,7 +622,6 @@ method joinKeepsList() returns (v_ret_0: Ref)
   anon_9 := anon_8
   inhale isSubtype(typeOf(anon_10), nullable(functionType(1)))
   anon_11 := anon_10
-  inhale isSubtype(typeOf(list), c_IterableModel())
   MutableListModel_c_IterableModel_upcast(list)
   text := joinToStringModel(list, anon_1, anon_3, anon_5, anon_7, anon_9, anon_11)
   MutableListModel_c_IterableModel_restore(list)

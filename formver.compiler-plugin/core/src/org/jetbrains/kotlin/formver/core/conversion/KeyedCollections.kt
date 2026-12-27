@@ -94,20 +94,23 @@ private fun StmtConversionContext.rehashedTypes(call: FirFunctionCall): List<Con
 }
 
 /**
- * Assumes, for a [call] of one of [rehashingCopies] with a bundled model, that the elements or keys of its receiver, the
- * owned collection [copied], have their static type; see [assumeElementType]. Empty for any other call.
+ * The extra read of the bound receiver for a bundled rehashing copy, or null when no read is needed.
+ * Its elements or keys have their static type; see [assumeElementType].
  */
 internal fun StmtConversionContext.assumeRehashedTypes(
-    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, copied: ExpEmbedding,
-): List<ExpEmbedding> {
-    if (symbol.calleeModel(session) != CalleeModel.BUNDLED) return emptyList()
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>,
+): ((ExpEmbedding) -> List<ExpEmbedding>)? {
+    val types = rehashedTypes(call)
+    if (types.isEmpty() || symbol.calleeModel(session) != CalleeModel.BUNDLED) return null
     val map = call.copiedClass() == StandardClassIds.Map
-    return rehashedTypes(call).flatMap { type ->
-        val contents = declareAnonVar(
-            buildType { iterationSequence() },
-            WithPosition(rehashedSequence(copied, call.source, map), checkNotNull(call.source), specificationSnapshot = true),
-        )
-        listOf(contents, assumeElementType(contents.variable, embedType(type)))
+    return { copied ->
+        types.flatMap { type ->
+            val contents = declareAnonVar(
+                buildType { iterationSequence() },
+                WithPosition(rehashedSequence(copied, call.source, map), checkNotNull(call.source), specificationSnapshot = true),
+            )
+            listOf(contents, assumeElementType(contents.variable, embedType(type)))
+        }
     }
 }
 

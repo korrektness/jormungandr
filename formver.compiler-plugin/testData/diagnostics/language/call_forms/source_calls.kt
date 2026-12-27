@@ -22,6 +22,19 @@ import org.jetbrains.kotlin.formver.plugin.*
 }
 
 <!VIPER_TEXT!>object NamedAndDefaultArguments<!> {
+    fun <!VIPER_TEXT!>consume<!>(index: Int, text: String) { throwsOnlyIf { false } }
+
+    fun <!VIPER_TEXT!>checksBeforeNextArgument<!>(ref: AtomicReference<String>) {
+        val text = <!OPAQUE_CALL!>ref.get()<!>
+        var index = 0
+        try {
+            consume(text = text, index = index++)
+        } catch (e: Throwable) {
+            verify(index == 0)
+            verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>index == 1<!>)
+        }
+    }
+
     fun <!VIPER_TEXT!>set<!>(spare: Int = 0, cell: @Borrowed Cell, value: Int) { cell.n = value }
     fun <!VIPER_TEXT!>keep<!>(spare: Int = 0, cell: Cell, value: Int): Link = Link(cell, value)
 

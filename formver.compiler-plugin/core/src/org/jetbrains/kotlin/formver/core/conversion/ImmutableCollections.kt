@@ -178,7 +178,7 @@ private fun StmtConversionContext.copyThenCall(
         add(immutable)
         add(Declare(copy, unconstrainedOwnedValue(copy.type), targetOwned = true))
         addAll(assumeSameContents(copy, immutable.variable, map, access.source))
-        if (map) addAll(assumeRehashedTypes(call, function, copy))
+        if (map) addAll(assumeRehashedTypes(call, function)?.invoke(copy).orEmpty())
         else receiver.resolvedType.typeArguments.singleOrNull()?.type?.let { element ->
             val elements = declareAnonVar(
                 buildType { iterationSequence() },

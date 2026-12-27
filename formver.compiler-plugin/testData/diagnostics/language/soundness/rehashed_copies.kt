@@ -9,6 +9,15 @@ data <!VIPER_TEXT!>class Point<!>(val x: Int, val name: String)
     override fun <!VIPER_TEXT!>hashCode<!>(): Int = 7
 }
 
+fun <!VIPER_TEXT!>emptySetFor<!>(index: Int): @Unique Set<Int> = mutableSetOf<Int>()
+
+fun <!VIPER_TEXT!>evaluateReceiverOnce<!>() {
+    var calls = 0
+    emptySetFor(calls++) + 2
+    verify(calls == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>calls == 2<!>)
+}
+
 fun <!VIPER_TEXT!>addChangedCell<!>() {
     val a = Cell(1)
     val b = Cell(2)

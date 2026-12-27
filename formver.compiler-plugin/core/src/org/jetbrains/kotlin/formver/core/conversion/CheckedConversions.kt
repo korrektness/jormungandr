@@ -343,7 +343,16 @@ private fun StmtConversionContext.needsCopy(operand: CallOperand, later: List<Ca
  * An operand that [declaration] evaluates, or that is evaluated where [stored] is read when there is none. [stored] is its value
  * before the null check against [deferredCheck].
  */
-internal data class BoundOperand(val declaration: Declare?, val stored: ExpEmbedding, val deferredCheck: ConeKotlinType?)
+internal data class BoundOperand(val declaration: Declare?, val stored: ExpEmbedding, val deferredCheck: ConeKotlinType?) {
+    /** Runs checks on a stable variable at the operand's position, retaining its path for later reads. */
+    fun atEvaluation(emit: (ExpEmbedding) -> Unit): BoundOperand {
+        declaration?.let(emit)
+        val root = stored.underlyingVariable ?: return this
+        if (stored.ignoringMetaNodes() is VariableEmbedding) return this
+        emit(stored)
+        return BoundOperand(null, root.withType(stored.type), deferredCheck)
+    }
+}
 
 /** The value of [operand] to pass on, which performs its deferred null check. */
 internal fun StmtConversionContext.checkedValue(operand: BoundOperand): ExpEmbedding =
@@ -385,7 +394,7 @@ sealed interface EvaluatedOperands {
     fun around(use: (List<ExpEmbedding>) -> ExpEmbedding): ExpEmbedding
 }
 
-private class BoundOperands(private val declarations: List<Declare>, private val values: List<ExpEmbedding>) : EvaluatedOperands {
+private class BoundOperands(private val declarations: List<ExpEmbedding>, private val values: List<ExpEmbedding>) : EvaluatedOperands {
     override fun around(use: (List<ExpEmbedding>) -> ExpEmbedding): ExpEmbedding =
         if (declarations.isEmpty()) use(values) else Block {
             addAll(declarations)
@@ -413,8 +422,9 @@ internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>):
 private fun StmtConversionContext.evaluateWith(
     operands: List<CallOperand>, bind: (Int, CallOperand) -> BoundOperand,
 ): EvaluatedOperands {
-    val bound = operands.mapIndexed { index, operand -> bind(index, operand).let { it.declaration to checkedValue(it) } }
-    return BoundOperands(bound.mapNotNull { it.first }, bound.map { it.second })
+    val prelude = mutableListOf<ExpEmbedding>()
+    val values = operands.mapIndexed { index, operand -> checkedValue(bind(index, operand).atEvaluation(prelude::add)) }
+    return BoundOperands(prelude, values)
 }
 
 /** [read], converted from [access], with the throw of an unassigned `lateinit` property visible to an enclosing catch. */

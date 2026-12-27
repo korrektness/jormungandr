@@ -821,9 +821,10 @@ method usesStrings(s: Ref, x: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     var anon_3: Ref
     var anon_6: Ref
+    assert checkedType(x, stringType()) == checkedType(x, stringType())
     anon_2 := addStrings(s, stringLit_1())
     anon_3 := intToRef(10)
-    anon_6 := lengthsAdd(checkedType(x, stringType()), anon_2, anon_3)
+    anon_6 := lengthsAdd(x, anon_2, anon_3)
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

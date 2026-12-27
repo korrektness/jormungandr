@@ -884,17 +884,26 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var thrown: Ref
+  var anon_0: Ref
   var anon_4: Ref
   var anon_5: Ref
   var anon_3: Ref
   var anon_2: Ref
-  var anon_6: Ref
   var anon_7: Ref
-  var anon_0: Ref
-  var anon_9: Ref
+  var anon_8: Ref
   var e: Ref
   x := get(ref)
   thrown := boolToRef(false)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+  } else {
+    var anon_6: Ref
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
   anon_4 := intToRef(1)
   inhale isSubtype(typeOf(anon_2), functionType(1))
   anon_3 := anon_2
@@ -903,26 +912,15 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
       isSubtype(typeOf(anon_1), intType()) ==>
       applyBool(anon_3, anon_1) == intFromRef(anon_1) > 0)
   anon_5 := anon_3
-  anon_0 := x
-  if (isSubtype(typeOf(anon_0), Cell())) {
-    inhale isSubtype(typeOf(anon_0), Cell())
-    anon_7 := anon_0
-  } else {
-    var anon_8: Ref
-    if (boolFromRef(anon_8)) {
-      goto catch
-    }
-    inhale false
-  }
-  if (boolFromRef(anon_9)) {
+  if (boolFromRef(anon_8)) {
+    var anon_9: Ref
     var anon_10: Ref
-    var anon_11: Ref
-    if (boolFromRef(anon_11)) {
+    if (boolFromRef(anon_10)) {
       goto catch
     }
     inhale false
   }
-  anon_6 := set(this, anon_7, anon_4, anon_5)
+  anon_7 := set(this, x, anon_4, anon_5)
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), NullPointerException())

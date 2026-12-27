@@ -27,6 +27,16 @@ fun <!VIPER_TEXT!>pairs<!>(x: Int): Pair<Int, Int> = <!OPAQUE_CALL!>x to x<!>
 
 fun <!VIPER_TEXT!>constructsPair<!>(x: Int): Pair<Int, Int> = Pair(x, x)
 
+fun <!VIPER_TEXT!>reorderedPair<!>(fail: Boolean) {
+    var count = 0
+    try {
+        Pair(second = if (fail) <!EXCEPTION_IN_TRY!>error("argument")<!> else count++, first = count++)
+    } catch (e: Throwable) {
+        verify(fail && count == 0)
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!fail<!>)
+    }
+}
+
 fun <!VIPER_TEXT!>constructsTriple<!>(x: Int): Triple<Int, Int, Int> = Triple(x, x, x)
 
 fun <!VIPER_TEXT!>showsInt<!>(x: Int): String = <!OPAQUE_CALL!>x.toString()<!>

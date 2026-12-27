@@ -10,6 +10,10 @@
 
 /exception_free_library_calls.kt: error: Could not establish that no exception leaves 'forEachShared' here: the library callee 'kotlin.collections.forEach' has no 'throwsOnlyIf' condition.
 
+/exception_free_library_calls.kt: error: Could not establish that no exception leaves 'reorderedPair' here: a 'catch' may receive the exception, but it may also escape.
+
+/exception_free_library_calls.kt: error: Could not establish the assertion.
+
 /exception_free_library_calls.kt: error: Could not establish that no exception leaves 'hashesAny' here: the library callee 'kotlin.Any.hashCode' has no 'throwsOnlyIf' condition.
 
 /exception_free_library_calls.kt: error: Could not establish that no exception leaves 'showsAny' here: the library callee 'kotlin.toString' has no 'throwsOnlyIf' condition.

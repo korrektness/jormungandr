@@ -32,12 +32,12 @@ method afterFirst(s: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_4: Ref
   var anon_3: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := charToRef(44)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
   inhale isSubtype(typeOf(anon_3), boolType())
   anon_4 := anon_3
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, anon_0, anon_2, anon_4)
   if (!(intFromRef(i) == -1)) {
     v_ret_0 := suffixModel(s, plusInts(i, intToRef(1)))
@@ -105,12 +105,12 @@ method beforeLast(s: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_4: Ref
   var anon_3: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := charToRef(47)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
   inhale isSubtype(typeOf(anon_3), boolType())
   anon_4 := anon_3
-  inhale isSubtype(typeOf(s), CharSequence())
   i := lastIndexOf(s, anon_0, anon_2, anon_4)
   if (intFromRef(i) >= 0) {
     v_ret_0 := substringModel(s, intToRef(0), i)
@@ -180,11 +180,11 @@ method notFoundIsMinusOne(s: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_2: Ref
   var anon_4: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := charToRef(97)
   anon_1 := boolToRef(true)
   inhale isSubtype(typeOf(anon_2), intType())
   anon_3 := anon_2
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, anon_0, anon_3, anon_1)
   if (intFromRef(i) >= -1) {
     anon_4 := ltInts(i, stringLength(s))
@@ -284,22 +284,22 @@ method secondField(s: Ref) returns (v_ret_0: Ref)
   var anon_6: Ref
   var anon_8: Ref
   var anon_7: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := charToRef(44)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
   inhale isSubtype(typeOf(anon_3), boolType())
   anon_4 := anon_3
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, anon_0, anon_2, anon_4)
   if (intFromRef(i) == -1) {
     v_ret_0 := s
     goto lbl_ret_0
   }
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_5 := charToRef(44)
   anon_6 := plusInts(i, intToRef(1))
   inhale isSubtype(typeOf(anon_7), boolType())
   anon_8 := anon_7
-  inhale isSubtype(typeOf(s), CharSequence())
   j := indexOf(s, anon_5, anon_6, anon_8)
   if (intFromRef(j) == -1) {
     v_ret_0 := suffixModel(s, plusInts(i, intToRef(1)))
@@ -324,10 +324,10 @@ method lastBeforeStart(s: Ref, start: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_2: Ref
   var anon_1: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := charToRef(47)
   inhale isSubtype(typeOf(anon_1), boolType())
   anon_2 := anon_1
-  inhale isSubtype(typeOf(s), CharSequence())
   i := lastIndexOf(s, anon_0, start, anon_2)
   if (!(intFromRef(i) == -1)) {
     var anon_3: Ref
@@ -397,12 +397,12 @@ method afterSeparator(s: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_4: Ref
   var anon_3: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := stringLit()
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
   inhale isSubtype(typeOf(anon_3), boolType())
   anon_4 := anon_3
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, anon_0, anon_2, anon_4)
   if (!(intFromRef(i) == -1)) {
     v_ret_0 := suffixModel(s, plusInts(i, intToRef(2)))
@@ -488,12 +488,12 @@ method lastSeparator(s: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_4: Ref
   var anon_3: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := stringLit()
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
   inhale isSubtype(typeOf(anon_3), boolType())
   anon_4 := anon_3
-  inhale isSubtype(typeOf(s), CharSequence())
   i := lastIndexOf(s, anon_0, anon_2, anon_4)
   if (!(intFromRef(i) == -1)) {
     v_ret_0 := suffixModel(s, plusInts(i, intToRef(2)))
@@ -542,11 +542,11 @@ method emptyNeedleFitsAtLength(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_3: Ref
   var anon_2: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   inhale isSubtype(typeOf(anon_0), intType())
   anon_1 := anon_0
   inhale isSubtype(typeOf(anon_2), boolType())
   anon_3 := anon_2
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, par_t, anon_1, anon_3)
   if (!(intFromRef(i) == -1)) {
     v_ret_0 := suffixModel(s, plusInts(i, intToRef(1)))
@@ -596,9 +596,9 @@ method emptyNeedleBeforeStart(s: Ref, par_t: Ref, start: Ref)
   var i: Ref
   var anon_1: Ref
   var anon_0: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   inhale isSubtype(typeOf(anon_0), boolType())
   anon_1 := anon_0
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, par_t, start, anon_1)
   if (!(intFromRef(i) == -1)) {
     assert intFromRef(i) >= intFromRef(start)
@@ -642,12 +642,12 @@ method foundMayBeLast(s: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_4: Ref
   var anon_3: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   anon_0 := charToRef(44)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
   inhale isSubtype(typeOf(anon_3), boolType())
   anon_4 := anon_3
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, anon_0, anon_2, anon_4)
   if (!(intFromRef(i) == -1)) {
     v_ret_0 := stringGet(s, plusInts(i, intToRef(1)))
@@ -742,11 +742,11 @@ method needleFits(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   var anon_7: Ref
   var anon_6: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   inhale isSubtype(typeOf(anon_0), intType())
   anon_1 := anon_0
   inhale isSubtype(typeOf(anon_2), boolType())
   anon_3 := anon_2
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, par_t, anon_1, anon_3)
   if (!(intFromRef(i) == -1)) {
     assert (let anon_builtin ==
@@ -754,11 +754,11 @@ method needleFits(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
         intFromRef(i) + intFromRef(stringLength(par_t))) <=
       |stringFromRef(s)|
   }
+  inhale isSubtype(typeOf(s), CharSequence())
   inhale isSubtype(typeOf(anon_4), intType())
   anon_5 := anon_4
   inhale isSubtype(typeOf(anon_6), boolType())
   anon_7 := anon_6
-  inhale isSubtype(typeOf(s), CharSequence())
   j := lastIndexOf(s, par_t, anon_5, anon_7)
   if (!(intFromRef(j) == -1)) {
     assert (let anon_builtin ==
@@ -811,11 +811,11 @@ method needleLongerThanString(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_3: Ref
   var anon_2: Ref
+  inhale isSubtype(typeOf(s), CharSequence())
   inhale isSubtype(typeOf(anon_0), intType())
   anon_1 := anon_0
   inhale isSubtype(typeOf(anon_2), boolType())
   anon_3 := anon_2
-  inhale isSubtype(typeOf(s), CharSequence())
   i := indexOf(s, par_t, anon_1, anon_3)
   assert intFromRef(i) == -1
   assert false

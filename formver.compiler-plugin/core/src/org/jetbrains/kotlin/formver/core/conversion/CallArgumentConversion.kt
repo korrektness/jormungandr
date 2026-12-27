@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.defaultDeclaration
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -22,19 +23,61 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
+import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
+import org.jetbrains.kotlin.formver.core.embeddings.callables.isVerifyFunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationOperand
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LambdaExp
-import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
-import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
-import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+
+/** [written] is in evaluation order. [formal] includes the slots Kotlin fills with defaults. */
+internal data class CallSlots(
+    val written: List<Pair<SubstitutedArgument, FirExpression>>,
+    val formal: List<SubstitutedArgument>,
+) {
+    val sources: List<FirExpression?> get() = written.toMap().let { bySlot -> formal.map { bySlot[it] } }
+    val hasOmissions: Boolean get() = written.size < formal.size
+
+    fun inFormalOrder(allowMissingTail: Boolean): Boolean =
+        (allowMissingTail || !hasOmissions) && written.indices.all { written[it].first == formal[it] }
+}
+
+internal fun FirFunctionCall.callSlots(symbol: FirFunctionSymbol<*>): CallSlots {
+    val receivers = listOfNotNull(
+        boundDispatchReceiver?.let { SubstitutedArgument.DispatchThis to it },
+        extensionReceiver?.let {
+            SubstitutedArgument.ExtensionThis(checkNotNull(symbol.unwrapSubstitutionOverrides().extensionReceiverSymbol)) to it
+        },
+    )
+    return CallSlots(
+        receivers + parameterArguments(symbol).map { (parameter, expression) -> SubstitutedArgument.ValueParameter(parameter) to expression },
+        receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) },
+    )
+}
+
+internal fun StmtConversionContext.callOperand(call: FirFunctionCall, expression: FirExpression): CallOperand =
+    if (expression is FirVarargArgumentsExpression) varargOperand(call, expression, embedType(expression.resolvedType))
+    else operandOf(call, expression)
+
+@OptIn(SymbolInternals::class)
+private fun StmtConversionContext.writtenCallOperands(
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, slots: CallSlots, callbacks: Set<Int>, flattenVararg: Boolean,
+): List<Pair<SubstitutedArgument, CallOperand>> = slots.written.flatMap { (slot, expression) ->
+    if (flattenVararg && expression is FirVarargArgumentsExpression) {
+        withNoScope { expression.arguments.map { slot to operand(it, expression.coneElementTypeOrNull) } }
+    } else {
+        val parameter = (slot as? SubstitutedArgument.ValueParameter)?.symbol
+        val index = if (callbacks.isEmpty() || parameter == null) -1 else symbol.valueParameterSymbols.indexOf(parameter)
+        val operand = if (index in callbacks) pureCallbackOperand(expression, symbol, index) else callOperand(call, expression)
+        val inline = parameter != null && symbol.isInline && !parameter.isNoinline
+        listOf(slot to if (parameter == null || inline) operand else operand.copy(mayAssign = true))
+    }
+}
 
 private data class ArgumentBindings(
     val prelude: PersistentList<ExpEmbedding> = persistentListOf(),
@@ -42,17 +85,10 @@ private data class ArgumentBindings(
 ) {
     val values: Map<SubstitutedArgument, ExpEmbedding> get() = operands.mapValues { it.value.stored }
 
-    fun with(parameter: SubstitutedArgument, operand: BoundOperand) = ArgumentBindings(
-        operand.declaration?.let { prelude.add(it) } ?: prelude, operands.put(parameter, operand),
-    )
-
-    /** As [with], for a copied receiver: its checks run now, and later reads use the variable that holds it. */
-    fun withCopiedReceiver(operand: BoundOperand): ArgumentBindings {
-        val bound = with(SubstitutedArgument.DispatchThis, operand)
-        val root = operand.stored.underlyingVariable
-        if (root == null || operand.stored.ignoringMetaNodes() is VariableEmbedding) return bound
-        val variable = BoundOperand(null, root.withType(operand.stored.type), operand.deferredCheck)
-        return ArgumentBindings(bound.prelude.add(operand.stored), bound.operands.put(SubstitutedArgument.DispatchThis, variable))
+    fun with(parameter: SubstitutedArgument, operand: BoundOperand): ArgumentBindings {
+        var steps = prelude
+        val value = operand.atEvaluation { steps = steps.add(it) }
+        return ArgumentBindings(steps, operands.put(parameter, value))
     }
 }
 
@@ -65,7 +101,8 @@ private fun StmtConversionContext.convertMappedDefault(
 }
 
 /**
- * Inserts a call to [callee] whose arguments are named out of parameter order or left to their defaults.
+ * Passes the arguments of [callee] and their FIR sources to [use] in formal order. Generated arguments have no source.
+ * [reuseReceiver] binds the receiver for an additional read before the invocation.
  *
  * The arguments are evaluated in Kotlin's order: receivers, context arguments, the explicit arguments as written, then
  * the default of each omitted parameter in parameter order; an omitted vararg parameter without a default receives an
@@ -80,64 +117,42 @@ private fun StmtConversionContext.convertMappedDefault(
  * follows SPECIFICATIONS.md, "Inline functions and default arguments".
  */
 @OptIn(SymbolInternals::class)
-fun StmtConversionContext.insertCallWithMappedArguments(
+internal fun StmtConversionContext.evaluateCallArguments(
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,
     callee: CallableEmbedding,
-    returnType: TypeEmbedding,
-    callbackParameters: Set<Int> = emptySet(),
+    reuseReceiver: Boolean,
+    use: (List<ExpEmbedding>, List<FirExpression?>) -> ExpEmbedding,
 ): ExpEmbedding {
+    val slots = call.callSlots(symbol)
+    val callbacks = symbol.pureCallbackParameterIndices(session)
+    val operands = writtenCallOperands(call, symbol, slots, callbacks, flattenVararg = callee.isVerifyFunction)
+    if (slots.inFormalOrder(allowMissingTail = callee is FullySpecialKotlinFunction) && callbacks.isEmpty() && !reuseReceiver) {
+        return evaluateOperands(operands.map { it.second }).around { values -> use(values, operands.map { it.second.expression }) }
+    }
     val original = symbol.unwrapSubstitutionOverrides()
-    val generatedCopy = original.isGeneratedCopy
-    val defaultSource = if (generatedCopy) original else symbol
-    val arguments = call.parameterArguments(symbol)
-    val readsCopyDefaults = generatedCopy && arguments.size < symbol.signatureParameterSymbols.size
-    val receivers = listOfNotNull(
-        call.boundDispatchReceiver?.let { SubstitutedArgument.DispatchThis to it },
-        call.extensionReceiver?.let { SubstitutedArgument.ExtensionThis(checkNotNull(original.extensionReceiverSymbol)) to it },
-    )
-    val parameters = receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
-    val formalTypes = parameters.zip(callee.callableType.formalArgTypes).toMap()
-
-    val operands = receivers.map { (parameter, receiver) -> parameter to operandOf(call, receiver) } +
-            arguments.map { (parameterSymbol, argument) ->
-                val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
-                val callbackIndex = if (callbackParameters.isEmpty()) -1 else symbol.valueParameterSymbols.indexOf(parameterSymbol)
-                val operand = when {
-                    callbackIndex in callbackParameters -> pureCallbackOperand(argument, symbol, callbackIndex)
-                    argument is FirVarargArgumentsExpression -> varargOperand(call, argument, formalTypes.getValue(parameter))
-                    else -> operandOf(call, argument)
-                }
-                val inlinedLambda = operand.value.ignoringMetaNodes() is LambdaExp && symbol.isInline && !parameterSymbol.isNoinline
-                parameter to operand.copy(mayAssign = !inlinedLambda)
-            }
+    val defaultSource = if (original.isGeneratedCopy) original else symbol
+    val readsCopyDefaults = original.isGeneratedCopy && slots.hasOmissions
+    val formalTypes = slots.formal.zip(callee.callableType.formalArgTypes).toMap()
     var bindings = ArgumentBindings()
     operands.forEachIndexed { index, (parameter, operand) ->
-        val copiedReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis
-        val bound = bindOperand(operand, operands.drop(index + 1).map { it.second }, formalTypes.getValue(parameter), copy = copiedReceiver)
-        bindings = if (copiedReceiver) bindings.withCopiedReceiver(bound) else bindings.with(parameter, bound)
+        val copyReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis
+        val type = if (slots.hasOmissions || callbacks.isNotEmpty()) formalTypes.getValue(parameter) else operand.value.type
+        val bound = bindOperand(operand, operands.drop(index + 1).map { it.second }, type, copy = copyReceiver)
+        bindings = bindings.with(parameter, bound)
     }
     val receiver = bindings.operands[SubstitutedArgument.DispatchThis]
     if (readsCopyDefaults && receiver?.deferredCheck != null) {
         val checked = CallOperand(null, checkedValue(receiver))
-        bindings = bindings.withCopiedReceiver(
-            bindOperand(checked, type = formalTypes.getValue(SubstitutedArgument.DispatchThis), copy = true),
+        bindings = bindings.with(
+            SubstitutedArgument.DispatchThis, bindOperand(checked, type = formalTypes.getValue(SubstitutedArgument.DispatchThis), copy = true),
         )
     }
-    val complete = bindDefaultArguments(bindings, call, symbol, original, defaultSource, formalTypes)
-    val result = insertMappedCall(
-        call, callee, parameters.map { checkedValue(complete.operands.getValue(it)) }, returnType, call.writtenOperands(symbol),
-    )
+    val complete = if (!slots.hasOmissions) bindings
+        else bindDefaultArguments(bindings, call, symbol, original, defaultSource, formalTypes)
+    val result = use(slots.formal.map { checkedValue(complete.operands.getValue(it)) }, slots.sources)
     return if (complete.prelude.isEmpty()) result else complete.prelude.add(result).toBlock()
 }
-
-private fun StmtConversionContext.insertMappedCall(
-    call: FirFunctionCall,
-    callee: CallableEmbedding,
-    arguments: List<ExpEmbedding>,
-    returnType: TypeEmbedding,
-    operands: List<FirExpression?>,
-): ExpEmbedding = withCallSite(call, operands) { callee.insertCall(arguments, this, returnType) }
 
 /** [values], bound to the receivers and value parameters of [declaration], which [symbol] overrides. */
 private fun inheritedBindings(

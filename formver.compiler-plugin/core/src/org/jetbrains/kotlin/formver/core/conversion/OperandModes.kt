@@ -14,14 +14,11 @@ import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
-import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationTarget
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.isHeldFormal
 import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
-import org.jetbrains.kotlin.formver.core.parameterArguments
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.formver.uniqueness.plugin.CallTransfer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
@@ -92,10 +89,7 @@ internal fun StmtConversionContext.storeUses(target: InvocationTarget.PropertyWr
 }
 
 /** The operands that [this] call of [callee] writes, in the order of the formal arguments of [callee]. */
-internal fun FirFunctionCall.writtenOperands(callee: FirFunctionSymbol<*>): List<FirExpression?> {
-    val passed = parameterArguments(callee).toMap()
-    return listOfNotNull(boundDispatchReceiver, extensionReceiver) + callee.signatureParameterSymbols.map { passed[it] }
-}
+internal fun FirFunctionCall.writtenOperands(callee: FirFunctionSymbol<*>): List<FirExpression?> = callSlots(callee).sources
 
 internal fun FirFunctionCall.writtenOperands(): List<FirExpression?> =
     writtenOperands(toResolvedCallableSymbol() as FirFunctionSymbol<*>)

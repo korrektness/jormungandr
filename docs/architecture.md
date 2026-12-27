@@ -138,9 +138,8 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 
 | Kotlin form | Converted by |
 |:------------|:-------------|
-| Call with every argument in parameter order and no `@Pure` callback parameter | `conversion/FunctionCallConversion.kt::convertOrdinaryFunctionCall` |
+| Ordinary call, including reordered arguments, defaults, data class `copy` and `@Pure` callback parameters | `conversion/FunctionCallConversion.kt::convertOrdinaryFunctionCall` uses `conversion/CallArgumentConversion.kt::evaluateCallArguments` for evaluation and `conversion/ExceptionFreeLibraryCalls.kt::insertCallAt` for invocation. `CallSlots` separates written order from the formal order of values and ownership sources. |
 | `require`, `check` and `error` | A branch of `convertOrdinaryFunctionCall`, in code where SnaKt tracks exceptions; otherwise the general case |
-| Named, reordered or omitted arguments, a data class `copy`, and `@Pure` callback parameters | `conversion/CallArgumentConversion.kt::insertCallWithMappedArguments` |
 | Vararg elements | `conversion/VarargConversion.kt::convertVarargArray` |
 | Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::callHandlers,libraryModelHandlers`, lists of handlers tried in order before the ordinary path. Each converts its own operands. A library callable with a user's external model skips the second list. |
 | Membership in a range written at the test | `conversion/RangeConversion.kt` for `Int`, `Long` and `Char`, otherwise the ordinary path. `conversion/RangeEvaluation.kt` says for both when Kotlin evaluates the upper end |
