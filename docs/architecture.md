@@ -50,7 +50,7 @@ Conversion-mode tests stop before stage 8. In tests, `VerificationFacade.kt` run
 | `formver.annotations` | The annotations and specification functions that user code calls |
 | `formver.common` | Diagnostics, configuration, external specification lookup and the trust report |
 | `formver.compiler-plugin:cli` | Plugin registration and compiler options |
-| `formver.compiler-plugin:facts` | Facts about the Kotlin program that the other modules read: what a node does when it runs, the code a class or a file runs at initialization, member pairs, implicit calls, library callables with a treatment of their own, purity and specification contexts, verification opt-outs, and the `@Unique` and `@Immutable` type attributes. It depends on no other module of the compiler plugin. |
+| `formver.compiler-plugin:facts` | Facts about the Kotlin program that the other modules read: what a node does when it runs, which expression gives a value, the code a class or a file runs at initialization, member pairs, implicit calls, library callables with a treatment of their own, purity and specification contexts, verification opt-outs, and the `@Unique` and `@Immutable` type attributes. It depends on no other module of the compiler plugin. |
 | `formver.compiler-plugin:locality` | `@Borrowed`, and the type-attribute checking that `uniqueness` shares |
 | `formver.compiler-plugin:uniqueness` | `@Unique`, `@Immutable` and the ownership flow analysis |
 | `formver.compiler-plugin:core` | Conversion, purity and linearization |
