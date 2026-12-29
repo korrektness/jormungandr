@@ -130,7 +130,7 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
     /** A converter for the class program of [declaration] that may create the callbacks in [code]. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     internal fun programConverter(declaration: FirRegularClass, code: InitializerCode): ProgramConverter =
-        ProgramConverter(session, config, context, reporter).also {
+        ProgramConverter(session, config, context, reporter, declaration.source).also {
             if (config.schedulesInitializerCallbacks(declaration)) it.schedulableBodies = code.writtenLambdas
         }
 

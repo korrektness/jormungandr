@@ -82,7 +82,7 @@ internal class SpecVacuityChecker(
     /** The program of the vacuity probes of [models], or null when converting them reported an error. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun probeProgram(file: FirFile, models: List<FirBasedSymbol<*>>): viper.silver.ast.Program? = try {
-        val converter = ProgramConverter(session, config, context, reporter)
+        val converter = ProgramConverter(session, config, context, reporter, file.source)
         models.forEach(converter::registerVacuityProbes)
         converter.validateAll()
         if (converter.hadConversionError) null else converter.emitProgram().silver

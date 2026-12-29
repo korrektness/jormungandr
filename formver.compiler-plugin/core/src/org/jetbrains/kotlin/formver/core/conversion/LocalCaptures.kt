@@ -370,7 +370,9 @@ class LocalCaptureScopes(private val program: ProgramConverter, private val coll
         return scope
     }
 
-    private val scratch by lazy { ProgramConverter(program.session, program.config, program.checkerContext, DiscardingReporter, collectsCaptureFacts = true) }
+    private val scratch by lazy {
+        ProgramConverter(program.session, program.config, program.checkerContext, DiscardingReporter, anchor = null, collectsCaptureFacts = true)
+    }
 
     @OptIn(SymbolInternals::class)
     private fun collect(declaration: FirDeclaration, containing: List<FirBasedSymbol<*>>): CaptureScope {

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.plugin.compiler
 
+import org.jetbrains.kotlin.formver.core.diagnostics.anchoredIn
 import org.jetbrains.kotlin.formver.core.conversion.registerTopLevelInitializer
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtLightSourceElement
@@ -120,7 +121,7 @@ class ViperPoweredDeclarationChecker(
         }
         declaration.lambdaPrograms = emptyList()
         val written = declaration.writtenLambdas()
-        val root = functionProgram(written)
+        val root = functionProgram(declaration, written)
         val dumps = mutableListOf<String>()
         val rootSite = config.programReportSite(declaration)
         reportConversionErrors(declaration, root, rootSite, Unit) {
@@ -133,7 +134,7 @@ class ViperPoweredDeclarationChecker(
         val specified = root.specifiedLambdas
         specified.forEachIndexed { index, lambda ->
             if (!processedLambdas.add(lambda.function.symbol)) return@forEachIndexed
-            val converter = functionProgram(written)
+            val converter = functionProgram(declaration, written)
             converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, root.specifiedLambdas, index, dumps)
         }
@@ -162,7 +163,7 @@ class ViperPoweredDeclarationChecker(
             val callback = pending.removeFirst()
             if (callback.function?.let { processedLambdas.add(it.symbol) } == false) continue
             val current = index++
-            val converter = functionProgram(written)
+            val converter = functionProgram(declaration, written)
             val target = callback.function ?: declaration
             val site = config.programReportSite(declaration, ProgramPart.lambda(current), target)
             reportConversionErrors(target, converter, site, current) { index ->
@@ -185,7 +186,7 @@ class ViperPoweredDeclarationChecker(
     ): List<ProgramConverter> {
         if (function.symbol.neverVerify(session)) return emptyList()
         return function.parametersWithCheckedDefault.map { parameter ->
-            val converter = functionProgram(written)
+            val converter = functionProgram(declaration, written)
             val part = ProgramPart.defaultOf(parameter, constructorIndex)
             val site = config.programReportSite(declaration, part, parameter)
             reportConversionErrors(function, converter, site, parameter) {
@@ -206,7 +207,7 @@ class ViperPoweredDeclarationChecker(
     ): ProgramConverter? {
         if (code.converted.isEmpty() || shouldSkip() || !config.schedulesInitializerCallbacks(declaration)) return null
         if (declaration.symbol.neverVerify(session)) return null
-        val converter = functionProgram(code.writtenLambdas)
+        val converter = functionProgram(declaration, code.writtenLambdas)
         val site = config.programReportSite(declaration, ProgramPart.initializer)
         reportConversionErrors(declaration, converter, site, Unit) {
             converter.registerTopLevelInitializer(declaration, scopeName)
@@ -216,8 +217,8 @@ class ViperPoweredDeclarationChecker(
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun functionProgram(written: WrittenLambdaBodies): ProgramConverter =
-        ProgramConverter(session, config, context, reporter).also { it.schedulableBodies = written }
+    private fun functionProgram(declaration: FirDeclaration, written: WrittenLambdaBodies): ProgramConverter =
+        ProgramConverter(session, config, context, reporter, declaration.source).also { it.schedulableBodies = written }
 
     /**
      * Converts the specified lambdas of [declaration] that no function contains, and the callbacks that [code] creates.
@@ -235,14 +236,14 @@ class ViperPoweredDeclarationChecker(
             return
         }
         declaration.lambdaPrograms = emptyList()
-        val collector = ProgramConverter(session, config, context, reporter)
+        val collector = ProgramConverter(session, config, context, reporter, declaration.source)
         val lambdas = with(collector) { SpecifiedLambda.collect(declaration, scopeName) }
         val written = code.writtenLambdas
         val converters = mutableListOf<ProgramConverter>()
         for (index in lambdas.indices) {
             val lambda = lambdas[index]
             if (!processedLambdas.add(lambda.function.symbol)) continue
-            val converter = functionProgram(written)
+            val converter = functionProgram(declaration, written)
             converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, lambdas, index, dumps)
         }
@@ -414,7 +415,7 @@ class ViperPoweredDeclarationChecker(
                 result.errors.forEach { err ->
                     val error = when (err) { is VerificationError -> err }
                     val source = error.reportingPosition(declaration.source).unwrapOr { declaration.source }
-                    val failure = error.toFailure(source)
+                    val failure = error.toFailure(source).anchoredIn(declaration.source)
                     failedKinds += failure.kind.name
                     failure.exceptionCallee?.let { exceptionCallees += it }
                     if (reportedErrors.add(error, failure)) reporter.reportFailure(failure.copy(errorStyle = config.errorStyle))

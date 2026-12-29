@@ -272,4 +272,6 @@ data class Failure(
     val counterexample: Counterexample? = null,
     val backend: BackendEvidence? = null,
     val errorStyle: ErrorStyle = ErrorStyle.USER_FRIENDLY,
+    /** The location in another file that [primary] stands for. */
+    val foreignOrigin: KtSourceElement? = null,
 )

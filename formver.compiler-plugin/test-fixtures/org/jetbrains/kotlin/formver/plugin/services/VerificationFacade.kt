@@ -1,6 +1,5 @@
 package org.jetbrains.kotlin.formver.plugin.services
 
-import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.InternalDiagnosticFactoryMethod
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
 import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
@@ -12,6 +11,7 @@ import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
+import org.jetbrains.kotlin.formver.core.diagnostics.anchoredIn
 import org.jetbrains.kotlin.formver.common.services.runChecks
 import org.jetbrains.kotlin.formver.core.shouldVerify
 import org.jetbrains.kotlin.formver.core.viperProgram
@@ -268,12 +268,11 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
             results.add(FailureToFirRenderer.diagnostic(it, module.languageVersionSettings)!!)
         } else attempt.errors.forEach { err ->
             val source = err.reportingPosition(decl.source).unwrapOr { decl.source }!!
-            if (reportedErrors.add(err, source)) {
-                results.add(
-                    when (err) {
-                        is VerificationError -> formatVerificationError(err, source, module)
-                    }
-                )
+            val failure = when (err) {
+                is VerificationError -> err.toFailure(source).anchoredIn(decl.source)
+            }
+            if (reportedErrors.add(err, failure)) {
+                results.add(FailureToFirRenderer.diagnostic(failure, module.languageVersionSettings)!!)
             }
         }
         attempt.timeout?.let { results.add(FailureToFirRenderer.diagnostic(it, module.languageVersionSettings)!!) }
@@ -291,15 +290,6 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
     }
 
     override fun shouldTransform(module: TestModule): Boolean = true
-
-
-    @OptIn(InternalDiagnosticFactoryMethod::class)
-    private fun formatVerificationError(
-        err: VerificationError, source: KtSourceElement,
-        module: TestModule
-    ): KtDiagnostic {
-        return FailureToFirRenderer.diagnostic(err.toFailure(source), module.languageVersionSettings)!!
-    }
 }
 
 

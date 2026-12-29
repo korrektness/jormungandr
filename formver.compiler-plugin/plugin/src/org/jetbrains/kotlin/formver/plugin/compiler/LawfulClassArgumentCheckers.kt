@@ -100,7 +100,7 @@ context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun checkClassArguments(source: KtSourceElement, types: List<ConeKotlinType>, config: PluginConfiguration) {
     val arguments = types.flatMap { lawfulClassArguments(it, context.session) }.distinct()
     if (arguments.isEmpty()) return
-    val converter = ProgramConverter(context.session, config, context, reporter)
+    val converter = ProgramConverter(context.session, config, context, reporter, source)
     for ((owner, type) in arguments) {
         val known = try {
             converter.hasKnownEquality(type)

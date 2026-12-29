@@ -46,13 +46,17 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             is KotlinCondition.ExternalSpec -> externalSpecMessage(condition)
             else -> obligationMessage(failure)
         }
+        val origin = failure.foreignOrigin?.let {
+            "\nThis comes from code in another file, checked for this declaration: ${quoted(it) ?: "<no source text>"}"
+        }.orEmpty()
         val backend = failure.backend
-        val message = when (style) {
+        val styled = when (style) {
             ErrorStyle.USER_FRIENDLY -> friendly
             ErrorStyle.ORIGINAL_VIPER -> backend?.let { "Viper verification error [${it.errorId}/${it.reasonId}]: ${it.detail}" } ?: friendly
             ErrorStyle.BOTH -> if (backend == null || failure.condition == KotlinCondition.Unclassified) friendly
                 else "$friendly\nBackend [${backend.errorId}/${backend.reasonId}]: ${backend.detail}"
         }
+        val message = styled + origin
         val bindings = failure.counterexample?.bindings.orEmpty()
         val heading = if (failure.counterexample?.unchecked == true) "Counterexample (unchecked)" else "Counterexample"
         return if (bindings.isEmpty()) message else message + "\n$heading:\n" + bindings.joinToString("\n") {
@@ -358,11 +362,16 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.THROWS_ONLY_IF ->
                 "Could not establish the 'throwsOnlyIf' condition${condition.declaration?.let { " of '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }.orEmpty()} where an exception may leave it here."
         }
-        val clause = condition.clauseSource ?: return message
-        val text = clause.text?.toString()?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return message
+        val clause = condition.clauseSource?.let(::quoted) ?: return message
+        return "$message\nFailing clause: $clause"
+    }
+
+    /** The text of [source], clipped and quoted, with its location; null when it has no text. */
+    private fun quoted(source: org.jetbrains.kotlin.KtSourceElement): String? {
+        val text = source.text?.toString()?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val shown = if (text.length > MAX_CLAUSE_LENGTH) text.take(MAX_CLAUSE_LENGTH) + "..." else text
-        val location = counterexampleLocation(clause)?.let { " ($it)" }.orEmpty()
-        return "$message\nFailing clause: `$shown`$location"
+        val location = counterexampleLocation(source)?.let { " ($it)" }.orEmpty()
+        return "`$shown`$location"
     }
 
     private fun translationMessage(kind: FailureKind, condition: KotlinCondition.Translation): String = when (kind) {

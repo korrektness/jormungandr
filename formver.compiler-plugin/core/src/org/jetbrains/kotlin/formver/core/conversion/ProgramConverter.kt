@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 
+import org.jetbrains.kotlin.formver.core.diagnostics.anchoredIn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderClassIds
 import org.jetbrains.kotlin.KtSourceElement
@@ -24,7 +25,6 @@ import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.purityFailure
 import org.jetbrains.kotlin.formver.common.unsupportedOwnershipFailure
 import org.jetbrains.kotlin.formver.common.reportFailure
-import org.jetbrains.kotlin.formver.common.reportTranslation
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassLookupTag
@@ -121,6 +121,8 @@ class ProgramConverter(
     override val config: PluginConfiguration,
     override val checkerContext: CheckerContext,
     private val reporter: DiagnosticReporter,
+    /** The source that the running check reports at in place of a location in another file; see [anchoredIn]. */
+    private val anchor: KtSourceElement?,
     collectsCaptureFacts: Boolean = false,
 ) : ProgramConversionContext, LoopInvariantAttachments by LoopInvariantAttachmentSet(), OpenLoops by OpenLoopStack(),
     LambdaValueRegistry by LambdaValueSet(), DeferredChecks by DeferredCheckList() {
@@ -143,8 +145,10 @@ class ProgramConverter(
     /** The enum initialization that the code being converted belongs to. */
     internal var enumInitialization: EnumInitialization? = null
 
+    private fun report(failure: Failure) = context(checkerContext) { reporter.reportFailure(failure.anchoredIn(anchor)) }
+
     private fun emit(failure: Failure) {
-        context(checkerContext) { reporter.reportFailure(failure) }
+        report(failure)
         if (firstConversionError == null) firstConversionError = failure
     }
 
@@ -154,13 +158,12 @@ class ProgramConverter(
     override fun reportUnsupportedOwnership(source: KtSourceElement?, condition: ConversionOwnershipCondition) =
         emit(unsupportedOwnershipFailure(source, condition))
 
-    override fun reportUntrackedWrite(source: KtSourceElement?) = context(checkerContext) {
-        reporter.reportTranslation(source, ConversionErrors.UNTRACKED_WRITE)
-    }
+    override fun reportUntrackedWrite(source: KtSourceElement?) =
+        report(Failure(ConversionErrors.UNTRACKED_WRITE, source, KotlinCondition.UntrackedWrite))
 
-    override fun reportWarning(warning: Failure) = context(checkerContext) { reporter.reportFailure(warning) }
+    override fun reportWarning(warning: Failure) = report(warning)
 
-    override fun reportTerminationFailure(failure: Failure) = context(checkerContext) { reporter.reportFailure(failure) }
+    override fun reportTerminationFailure(failure: Failure) = report(failure)
 
     override fun reportUnsupportedFeature(source: KtSourceElement?, msg: String, reason: UnsupportedReason) =
         emit(Failure(ConversionErrors.UNSUPPORTED_FEATURE, source, KotlinCondition.Translation(reason.name, msg)))
@@ -447,9 +450,7 @@ class ProgramConverter(
         ProgramBodyProcessor(this, uniquenessOutcomes, fullSignatures, refinements, terminationMeasures,
             onOwnershipError = { error, signature ->
                 hadOwnershipError = true
-                context(checkerContext) {
-                    reporter.reportFailure(unsupportedOwnershipFailure(error.source ?: signature.declarationSource, error.condition))
-                }
+                report(unsupportedOwnershipFailure(error.source ?: signature.declarationSource, error.condition))
                 skips.report(signature.declarationSource,
                     KotlinCondition.SkipReason.UNSUPPORTED_OWNERSHIP, signature.symbol)
             },
@@ -457,10 +458,8 @@ class ProgramConverter(
                 val entry = registered.firstOrNull { it.declaration.symbol == signature.symbol } ?: return@ProgramBodyProcessor
                 hadMissingMeasure = true
                 val names = cycle.map { it.labelName ?: "<anonymous>" }
-                context(checkerContext) {
-                    reporter.reportFailure(Failure(FailureKind.MISSING_TERMINATION_MEASURE, signature.declarationSource,
-                        TerminationCondition(TerminationRule.MISSING_MEASURE, names)))
-                }
+                report(Failure(FailureKind.MISSING_TERMINATION_MEASURE, signature.declarationSource,
+                    TerminationCondition(TerminationRule.MISSING_MEASURE, names)))
                 if (!entry.declaration.symbol.neverVerify(session)) skips.report(signature.declarationSource,
                     KotlinCondition.SkipReason.MISSING_TERMINATION_MEASURE, signature.symbol)
             },
