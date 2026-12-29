@@ -1688,12 +1688,20 @@ violation is reported.
 
 When an anonymous object extends a class and adds only supported overrides and private helper methods, construction checks the superclass call, including its arguments, exceptions and initialization. The constructor discipline rejects virtual dispatch on the receiver throughout the superclass chain, including through a final member. On normal return the enclosing body receives an arbitrary value of the literal's non-null nominal type, without equalities about its fields or captures. Each method body is a separate verification obligation; constructing the object does not give a caller a summary of that body.
 For a literal that only implements an interface, the verifier produces the nominal result without converting the implicit `Any()` call. No member code executes at creation. The interface hierarchy must be available as source to check its laws, observers and inherited implementation obligations.
+
+A supported delegated local capture introduces one shared value of the delegate's type at method entry. `val x by p`
+stores the shared parameter itself, so the delegate reference survives the creator and does not change between reads.
+No creator facts or smart-cast facts about `x` are imported. Each access still invokes the resolved `getValue`, including
+its effects and possible exceptional exit. A final delegated member uses the ordinary member-delegate abstraction,
+with an arbitrary shared delegate of its type at each access. A delegated accessor result is not a path through owned
+storage.
+
 Each read of a captured `var` is a fresh unconstrained value, and a write to it
 is evaluated and dropped. Captured objects are shared in the body. Annotated
 owned roots are never captured, as the uniqueness checker rejects that.
 
 Tests: `language/functions/capture_flow_types.kt`, `language/functions/capture_path_flow_types.kt`, `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
-`language/functions/ordinary_sam.kt`, `ownership/functions/capture_rejected.kt`.
+`language/functions/ordinary_sam.kt`, `ownership/functions/capture_rejected.kt`, `language/classes/members/anonymous_delegated_captures.kt`.
 
 ### Functions that only run their argument
 

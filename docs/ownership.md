@@ -489,8 +489,10 @@ number of times.
   captures no owned root at all.
 - Transition: creating it shares every object that it captures, so an inferred local that a lambda or a local function
   captures is shared from the creation on. A local `var` that it assigns holds an unknown value from the creation on.
-  Its body is checked as a function of its own, in which every capture is shared;
-  [Lambda values](../SPECIFICATIONS.md#lambda-values) says which bodies are verified.
+  Its body is checked as a function of its own, in which every capture is shared. A supported delegated local capture
+  retains an already-shared delegate, not the result of reading the property. See
+  [Lambda values](../SPECIFICATIONS.md#lambda-values) and
+  [Inner classes and anonymous objects](../SPECIFICATIONS.md#inner-classes-and-anonymous-objects).
 - Rejects: the captures above (`INVALID_UNIQUENESS_CAPTURE`, with `LOCALITY_MISMATCH` for a borrowed root), and a lambda
   value with a `@Unique` parameter or receiver (`UNSUPPORTED_FEATURE`).
 - Cases: `ownership/functions/capture_accepted.kt::separate lambda captures shared parameter`;

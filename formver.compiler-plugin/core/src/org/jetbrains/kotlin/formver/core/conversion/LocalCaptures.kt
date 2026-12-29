@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
@@ -41,6 +42,7 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirDelegateFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
@@ -49,6 +51,8 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
+import org.jetbrains.kotlin.formver.core.isBorrowed
+import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.ParameterScope
 import org.jetbrains.kotlin.formver.core.names.PretypeName
@@ -62,7 +66,7 @@ private class LocalUseCollector : FirVisitorVoid() {
         if (element is FirVariable) declared += element.symbol
         if (element is FirQualifiedAccessExpression) when (val symbol = element.calleeReference.symbol) {
             is FirValueParameterSymbol -> used += symbol
-            is FirPropertySymbol -> if (symbol.isLocal && !symbol.name.isSpecial) used += symbol
+            is FirPropertySymbol -> if (symbol.isCaptureCandidate && !symbol.name.isSpecial) used += symbol
             else -> Unit
         }
         element.acceptChildren(this)
@@ -116,8 +120,24 @@ private fun FirPropertySymbol.isCallableReferenceAlias(): Boolean = when (val in
     else -> false
 }
 
-internal val FirVariableSymbol<*>.isStableObjectCapture: Boolean
-    get() = isImmutableCapture && (this !is FirPropertySymbol || (!hasDelegate && !isCallableReferenceAlias()))
+/** Whether this property is a lexical local rather than a member of a class with a local callable ID. */
+internal val FirPropertySymbol.isLexicalLocal: Boolean
+    get() = isLocal && dispatchReceiverType == null
+
+/** Whether capture conversion handles this property. Delegated members read their own storage through accessors. */
+private val FirPropertySymbol.isCaptureCandidate: Boolean
+    get() = if (hasDelegate) isLexicalLocal else isLocal
+
+/** The kind of lexical capture an anonymous object method cannot model, or null when supported. */
+context(checker: CheckerContext)
+internal fun FirVariableSymbol<*>.unsupportedObjectCapture(): String? = when {
+    isUnique() || isBorrowed() -> "owned or borrowed local"
+    this !is FirPropertySymbol -> null
+    hasDelegate && !hasSharedDelegateCapture() -> "delegated local"
+    isVar -> "mutable local"
+    isCallableReferenceAlias() -> "callable reference alias"
+    else -> null
+}
 
 private val FirDeclaration.isAnonymousObjectMethod: Boolean
     get() = this is FirNamedFunction && symbol.containingClassLookupTag()?.toSymbol(moduleData.session) is FirAnonymousObjectSymbol
@@ -150,12 +170,13 @@ val FirVariableSymbol<*>.isImmutableCapture: Boolean
 
 /**
  * The values that the local function or class [declaration] captures, the variables that stand for its immutable
- * captures inside it, and those that stand for the enclosing receivers it reads.
+ * captures inside it, and those that stand for the enclosing receivers and delegate storage it reads.
  */
 class CaptureScope(
     val declaration: FirDeclaration,
     val variables: Map<FirVariableSymbol<*>, VariableEmbedding>,
     val receivers: Map<FirBasedSymbol<*>, VariableEmbedding>,
+    private val delegates: Map<FirDelegateFieldSymbol, VariableEmbedding>,
     /** The variables that receive the writes to each captured `var`, which no read sees. */
     val sinks: Map<FirVariableSymbol<*>, VariableEmbedding>,
     /** Whether converting the declaration statement records its facts: only in a converter that collects them. */
@@ -169,20 +190,18 @@ class CaptureScope(
     val sites = mutableListOf<() -> List<Exp>>()
 
     fun accesses(): Map<FirBasedSymbol<*>, PropertyAccessEmbedding> =
-        captured.associate { symbol ->
-            symbol to (variables[symbol] ?: DetachedVarAccess(sinks.getValue(symbol)))
-        } + receivers
+        variables + delegates + receivers + sinks.mapValues { DetachedVarAccess(it.value) }
 
     /**
-     * Declares the immutable captures, receivers and write sinks, except those in [declared], and assumes the type
-     * invariants of the captures and receivers, the types [captureTypesOnEntry] assumes for the captures
-     * of a [body] that is an anonymous object method or local function, and the facts of every declaration site.
+     * Declares the immutable captures, delegate storage, receivers and write sinks, except those in [declared].
+     * Assumes their declared type invariants (except for write sinks), the types [captureTypesOnEntry] gives ordinary
+     * captures of a [body] that is an anonymous object method or local function, and the facts of every declaration site.
      */
     fun entry(
         program: ProgramConversionContext, body: FirFunction?, declared: Set<FirBasedSymbol<*>> = emptySet(),
     ): List<ExpEmbedding> = buildList {
         sinks.filterKeys { it !in declared }.values.forEach { add(Declare(it, null)) }
-        (variables + receivers).filterKeys { it !in declared }.values.forEach { variable ->
+        (variables + delegates + receivers).filterKeys { it !in declared }.values.forEach { variable ->
             add(Declare(variable, null))
             add(variable.withInvariants {
                 proven = true
@@ -207,21 +226,28 @@ class CaptureScope(
     companion object {
         fun of(declaration: FirDeclaration, program: ProgramConversionContext, recordsSites: Boolean): CaptureScope {
             if (declaration.symbol.readsOuterReceivers && !declaration.symbol.isLocalRegularClass) {
-                return CaptureScope(declaration, emptyMap(), receiversOf(declaration, program), emptyMap(), recordsSites, capturesLocals = false)
+                return CaptureScope(declaration, emptyMap(), receiversOf(declaration, program), emptyMap(), emptyMap(), recordsSites,
+                    capturesLocals = false)
             }
             val captured = declaration.capturedLocals()
-            if (declaration.isAnonymousObjectMethod) {
-                for (symbol in captured.filterIsInstance<FirPropertySymbol>()) {
-                    val kind = when {
-                        symbol.hasDelegate -> "delegated local"
-                        symbol.isVar -> "mutable local"
-                        symbol.isCallableReferenceAlias() -> "callable reference alias"
-                        else -> continue
-                    }
+            val anonymousMethod = declaration.isAnonymousObjectMethod
+            val delegated = captured.filterIsInstance<FirPropertySymbol>().filter { it.hasDelegate }
+            if (anonymousMethod) context(program.checkerContext) {
+                for (symbol in captured) {
+                    val kind = symbol.unsupportedObjectCapture() ?: continue
                     throw UnsupportedFeatureException(declaration.source, "an anonymous object method that captures $kind '${symbol.name}'")
                 }
+            } else if (delegated.isNotEmpty()) {
+                throw UnsupportedFeatureException(declaration.source, "a local declaration that captures delegated local '${delegated.first().name}'")
             }
-            val variables = captured.filter { it.isImmutableCapture }.associateWith { symbol ->
+            val delegates = delegated.associate { symbol ->
+                val field = symbol.delegateFieldSymbol!!
+                field to PlaceholderVariableEmbedding(
+                    ScopedName(ParameterScope, PretypeName("captured_delegate_${symbol.name.asString()}_${symbol.source?.startOffset}")),
+                    program.embedType(symbol.delegate!!), isUnique = false,
+                )
+            }
+            val variables = captured.filter { it.isImmutableCapture && it !in delegated }.associateWith { symbol ->
                 PlaceholderVariableEmbedding(
                     ScopedName(ParameterScope, PretypeName("captured_${symbol.name.asString()}_${symbol.source?.startOffset}")),
                     program.embedType(symbol.resolvedReturnType), isUnique = false,
@@ -234,7 +260,7 @@ class CaptureScope(
                     program.embedType(symbol.resolvedReturnType), isUnique = false,
                 )
             }
-            return CaptureScope(declaration, variables, receivers, sinks, recordsSites)
+            return CaptureScope(declaration, variables, receivers, delegates, sinks, recordsSites)
         }
 
         private fun receiversOf(declaration: FirDeclaration, program: ProgramConversionContext): Map<FirBasedSymbol<*>, VariableEmbedding> =

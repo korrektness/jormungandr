@@ -93,7 +93,7 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousConstructionPlan?
                     if (method.symbol.pairsAsMember().any { (it.promise as FirNamedFunctionSymbol).specificationOwner() != null }) {
                         return@anonymousSuperclass null
                     }
-                    if (method.capturedLocals().any { !it.isStableObjectCapture || it.isUnique() }) return@anonymousSuperclass null
+                    if (method.capturedLocals().any { it.unsupportedObjectCapture() != null }) return@anonymousSuperclass null
                 }
             }
         }

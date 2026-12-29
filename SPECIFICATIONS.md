@@ -683,7 +683,11 @@ An `as` or `as?` cast, or a smart cast, is unsupported when the target type is a
 `MutableMap`, `MutableIterator` or `MutableMap.MutableEntry` and the operand type is not a subtype of any of them.
 For example, `list as MutableList<Int>` for a `List<Int>` is unsupported: the value may be a view of a collection
 that another path owns, as the result of `subList` is. This restriction does not apply to an `is` test alone.
-An object literal that adds only overriding methods and private helper methods may also use a primary or secondary constructor of an abstract class. Its result has the literal's non-null nominal type; the caller gets no facts about its fields or the results of its overrides from construction. This fragment excludes methods with explicit specifications, `@Pure` helpers and captures of mutable or delegated locals, callable reference aliases or owned roots.
+An object literal that adds only overriding methods and private helper methods may also use a primary or secondary
+constructor of an abstract class. Its result has the literal's non-null nominal type; the caller gets no facts about
+its fields or the results of its overrides from construction. This fragment excludes methods with explicit specifications,
+`@Pure` helpers and [unsupported captures](#inner-classes-and-anonymous-objects). Object literals with property declarations
+are outside this construction fragment.
 An object literal that implements one source interface and adds only such methods also has its own nominal type.
 Its interface hierarchy must be available as source and must carry no observer family, interface laws or inherited
 implementation obligations. The verifier models the result directly because the literal has no initialization beyond `Any()`.
@@ -1109,7 +1113,7 @@ them by opening its owned predicate.
 ### Local functions and classes
 
 A local function, and each member and constructor of a local class, is verified
-as a declaration of its own. A parameter or `val` of an enclosing function that
+as a declaration of its own. Capturing a delegated local is unsupported. A parameter or non-delegated `val` of an enclosing function that
 it captures is known inside by its type and by the facts that hold where the
 local function or class is declared: the enclosing preconditions and the path
 conditions there whose free variables are captured `val`s or parameters and
@@ -1171,9 +1175,17 @@ A contract or `@Pure` member that reads an enclosing instance is reported as
 
 An anonymous object method can read a captured parameter or ordinary local `val` as
 one shared value of its declared type and of the types Kotlin smart-casts it to at the
-object's creation. The body also knows the types Kotlin smart-casts paths of member `val`s below a capture to there. It assumes no other path condition of the creator. Captured local `var`s, delegated locals and callable reference aliases are
-unsupported, as are contracts and `@Pure` methods that read captures. Checking a
-method body does not establish that the object expression itself can be verified.
+object's creation. The body also knows the types Kotlin smart-casts paths of member `val`s below a capture to there.
+It assumes no other path condition of the creator.
+
+A captured `val x by p` is supported when `p` is a shared value parameter and no `provideDelegate` call intervenes.
+The method captures the delegate, not the result: each read calls `getValue` with its ordinary contract, effects and
+possible exceptions. Other delegated local captures, local `var`s, callable reference aliases, and owned or borrowed
+captures are unsupported. Contracts and `@Pure` methods cannot read captures.
+
+A final delegated member of an anonymous object, such as `private val logger by lazy { ... }`, is not a lexical capture.
+Its reads use the ordinary delegated-member rules. Checking a method body does not establish that the object's property
+declarations or its construction can be verified.
 
 ### Interface laws
 

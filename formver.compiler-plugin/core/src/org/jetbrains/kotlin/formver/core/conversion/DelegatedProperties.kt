@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
@@ -32,6 +33,17 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.functionCallArguments
+import org.jetbrains.kotlin.formver.core.isBorrowed
+import org.jetbrains.kotlin.formver.core.isUnique
+
+/** Whether a lexical `val` stores a shared parameter directly as its delegate, without `provideDelegate`. */
+context(checker: CheckerContext)
+internal fun FirPropertySymbol.hasSharedDelegateCapture(): Boolean {
+    if (!isLexicalLocal || !isVal) return false
+    val reference = delegate as? FirPropertyAccessExpression ?: return false
+    val parameter = reference.calleeReference.symbol as? FirValueParameterSymbol ?: return false
+    return !parameter.isUnique() && !parameter.isBorrowed()
+}
 
 /**
  * The delegate of a delegated property. A local delegate is the local variable [declareLocalDelegate] declares. Any
@@ -42,7 +54,7 @@ internal fun StmtConversionContext.delegateAccess(
     access: FirPropertyAccessExpression,
     symbol: FirDelegateFieldSymbol,
 ): PropertyAccessEmbedding {
-    if (symbol.correspondingPropertySymbol.isLocal) return resolveLocal(symbol)
+    if (symbol.correspondingPropertySymbol.isLexicalLocal) return capturedAccess(symbol) ?: resolveLocal(symbol)
     val receiver = evaluateOperands(listOfNotNull(access.dispatchReceiver?.let { operand(it, null) }))
     return object : PropertyAccessEmbedding {
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding =
@@ -68,7 +80,7 @@ internal fun StmtConversionContext.callDelegate(
 ): ExpEmbedding? {
     val symbol = access.calleeReference.symbol as? FirPropertySymbol ?: return null
     if (!symbol.hasDelegate || symbol.needsAccessorArguments) return null
-    if (!symbol.isLocal && !symbol.isFinal) return null
+    if (!symbol.isLexicalLocal && !symbol.isFinal) return null
     val accessor = if (assignment == null) symbol.getterSymbol else symbol.setterSymbol
     val call = delegateCall(accessor)
     val parameter = accessor?.valueParameterSymbols?.singleOrNull()
@@ -96,7 +108,7 @@ private fun StmtConversionContext.delegateArguments(
     call.functionCallArguments.map { argument ->
         val argumentSymbol = (argument as? FirPropertyAccessExpression)?.calleeReference?.symbol
         when {
-            argument is FirThisReceiverExpression && symbol.isLocal -> throw UnsupportedFeatureException(
+            argument is FirThisReceiverExpression && symbol.isLexicalLocal -> throw UnsupportedFeatureException(
                 access.source, "a local delegated property whose accessor is a member of an enclosing class"
             )
             argument is FirThisReceiverExpression && !isReceiverOf(argument, symbol) -> unconstrainedValue(embedType(argument))
@@ -104,7 +116,7 @@ private fun StmtConversionContext.delegateArguments(
                 argument.source, "A delegated property accessor reads a receiver its access does not have."
             )
             argumentSymbol == parameter && written != null -> written
-            argumentSymbol is FirDelegateFieldSymbol && !symbol.isLocal -> unconstrainedValue(embedType(argument))
+            argumentSymbol is FirDelegateFieldSymbol && !symbol.isLexicalLocal -> unconstrainedValue(embedType(argument))
             else -> convert(argument)
         }
     }

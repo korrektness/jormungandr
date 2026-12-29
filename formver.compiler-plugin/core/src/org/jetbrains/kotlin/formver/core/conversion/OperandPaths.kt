@@ -38,7 +38,8 @@ internal fun StmtConversionContext.operandPaths(expression: FirExpression, paths
 /** The path of the encoding that [steps] lead to from [root], or `null` when it is no path of owned objects. */
 private fun StmtConversionContext.ownedPathFrom(root: ExpEmbedding, steps: List<FirBasedSymbol<*>>): OwnedPath? =
     steps.fold(root.ownedPath() ?: return null) { parent, step ->
-        parent + ((step as? FirPropertySymbol)?.let { embedProperty(it) }?.ownedStep ?: return null)
+        val property = (step as? FirPropertySymbol)?.takeUnless { it.hasDelegate } ?: return null
+        parent + (embedProperty(property).ownedStep ?: return null)
     }
 
 private fun StmtConversionContext.rootValue(root: FirBasedSymbol<*>): ExpEmbedding? {

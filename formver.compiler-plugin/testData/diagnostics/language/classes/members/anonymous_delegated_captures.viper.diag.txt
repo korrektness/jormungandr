@@ -1,0 +1,3 @@
+/anonymous_delegated_captures.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/anonymous_delegated_captures.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
