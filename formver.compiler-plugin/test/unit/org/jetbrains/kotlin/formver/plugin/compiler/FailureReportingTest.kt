@@ -5,8 +5,6 @@ import org.jetbrains.kotlin.formver.common.OwnerMarkRule
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.diagnostics.Severity
-import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithParameters1
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.viper.ast.unwrapOr
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
@@ -29,12 +27,13 @@ class FailureReportingTest {
     private val info = `NoInfo$`.`MODULE$`
     private val trafos = `NoTrafos$`.`MODULE$`
 
-    private fun failure(role: SourceRole? = null): VerificationError {
-        val metadata = with(SimpleNameResolver()) { role.asInfo.toSilver() }
-        val condition = FalseLit(pos, metadata, trafos)
-        val node = Assert(condition, pos, metadata, trafos)
-        return VerificationError(errors.AssertFailed(node, reasons.AssertionFalse(condition), false))
-    }
+    private fun metadata(role: SourceRole?): Info = with(SimpleNameResolver()) { role.asInfo.toSilver() }
+
+    private fun assertFailed(condition: Exp, statementInfo: Info = info): VerificationError =
+        VerificationError(errors.AssertFailed(Assert(condition, pos, statementInfo, trafos), reasons.AssertionFalse(condition), false))
+
+    private fun failure(role: SourceRole? = null): VerificationError =
+        metadata(role).let { assertFailed(FalseLit(pos, it, trafos), it) }
 
     @Test
     fun `backend failures without a source role are structured errors with both reason IDs`() {
@@ -44,7 +43,6 @@ class FailureReportingTest {
         assertEquals(KotlinCondition.Unclassified, problem.condition)
         assertEquals(backend.result.id(), problem.backend!!.errorId)
         assertEquals(backend.result.reason().id(), problem.backend!!.reasonId)
-        assertEquals(Severity.ERROR, problem.kind.factory.severity)
         assertNull(problem.primary)
         assertNull(problem.counterexample)
         assertTrue(problem.related.isEmpty())
@@ -76,11 +74,6 @@ class FailureReportingTest {
             FailureKind.VIPER_VERIFICATION_ERROR, FailureKind.VERIFICATION_CONDITION_NOT_ESTABLISHED,
             FailureKind.INTEGER_OVERFLOW, FailureKind.DIVISION_BY_ZERO,
         ), problems.map { it.kind }.toSet())
-        problems.forEach {
-            assertEquals(Severity.ERROR, it.kind.factory.severity)
-            assertSame(it.kind.factory, it.kind.factory)
-            assertNotNull(FailureToFirRenderer.MAP[it.kind.factory])
-        }
         assertEquals(KotlinCondition.ReturnValue.TRUE, (problems[0].condition as KotlinCondition.Returns).effect)
         assertEquals(KotlinCondition.Bound.NEGATIVE, (problems[3].condition as KotlinCondition.Index).bound)
     }
@@ -88,23 +81,16 @@ class FailureReportingTest {
     @Test
     fun `arithmetic definedness takes precedence over the containing clause`() {
         val condition = KotlinCondition.IntegerOverflow("+", "Int", "-2147483648", "2147483647")
-        val metadata = with(SimpleNameResolver()) { SourceRole.Arithmetic(condition).asInfo.toSilver() }
-        val clause = with(SimpleNameResolver()) { SourceRole.Proof(KotlinCondition.ProofClause.POSTCONDITION).asInfo.toSilver() }
-        val proposition = FalseLit(pos, metadata, trafos)
-        val node = Assert(proposition, pos, clause, trafos)
-        val problem = VerificationError(errors.AssertFailed(node, reasons.AssertionFalse(proposition), false)).toFailure(null)
+        val proposition = FalseLit(pos, metadata(SourceRole.Arithmetic(condition)), trafos)
+        val problem = assertFailed(proposition, metadata(SourceRole.Proof(KotlinCondition.ProofClause.POSTCONDITION))).toFailure(null)
         assertEquals(FailureKind.INTEGER_OVERFLOW, problem.kind)
         assertEquals(condition, problem.condition)
     }
 
     @Test
     fun `statement provenance survives a transformed proposition without metadata`() {
-        val metadata = with(SimpleNameResolver()) {
-            SourceRole.Proof(KotlinCondition.ProofClause.REFUTATION).asInfo.toSilver()
-        }
-        val proposition = FalseLit(pos, info, trafos)
-        val node = Assert(proposition, pos, metadata, trafos)
-        val problem = VerificationError(errors.AssertFailed(node, reasons.AssertionFalse(proposition), false)).toFailure(null)
+        val refutation = metadata(SourceRole.Proof(KotlinCondition.ProofClause.REFUTATION))
+        val problem = assertFailed(FalseLit(pos, info, trafos), refutation).toFailure(null)
         assertEquals(FailureKind.VERIFICATION_CONDITION_NOT_ESTABLISHED, problem.kind)
         assertEquals(KotlinCondition.Proof(KotlinCondition.ProofClause.REFUTATION), problem.condition)
         assertNotNull(problem.backend)
@@ -120,8 +106,7 @@ class FailureReportingTest {
                 ).toSilver()
             }
             assertIs<FalseLit>(expression)
-            val backend = VerificationError(errors.AssertFailed(Assert(expression, pos, info, trafos),
-                reasons.AssertionFalse(expression), false))
+            val backend = assertFailed(expression)
             val reasonNode = backend.unverifiableProposition
             assertSame(expression, reasonNode.node)
             assertEquals(SourceRole.Proof(clause), reasonNode.getInfoOrNull<SourceRole>())
@@ -132,9 +117,8 @@ class FailureReportingTest {
     @Test
     fun `termination reasons retain declaration metadata without treating it as a proof clause`() {
         val role = SourceRole.Arithmetic(KotlinCondition.DivisionByZero("/"))
-        val metadata = with(SimpleNameResolver()) { role.asInfo.toSilver() }
         val function = Function("recursive", seqOf<LocalVarDecl>(), `Bool$`.`MODULE$`,
-            seqOf<Exp>(), seqOf<Exp>(), scala.Option.empty(), pos, metadata, trafos)
+            seqOf<Exp>(), seqOf<Exp>(), scala.Option.empty(), pos, metadata(role), trafos)
         val call = FuncApp("recursive", seqOf<Exp>(), pos, info, `Bool$`.`MODULE$`, trafos)
         val backend = VerificationError(FunctionTerminationError(call, TupleDecreasesFalse(function), false))
 
@@ -170,11 +154,8 @@ class FailureReportingTest {
 
     @Test
     fun `expression annotations do not hide the violated obligation`() {
-        val incidental = with(SimpleNameResolver()) { SourceRole.Condition.Constant(false).asInfo.toSilver() }
-        val obligation = with(SimpleNameResolver()) { SourceRole.ReturnsEffect.Bool(true).asInfo.toSilver() }
-        val proposition = FalseLit(pos, obligation, trafos)
-        val node = Assert(proposition, pos, incidental, trafos)
-        val problem = VerificationError(errors.AssertFailed(node, reasons.AssertionFalse(proposition), false)).toFailure(null)
+        val proposition = FalseLit(pos, metadata(SourceRole.ReturnsEffect.Bool(true)), trafos)
+        val problem = assertFailed(proposition, metadata(SourceRole.Condition.Constant(false))).toFailure(null)
         assertEquals(FailureKind.UNEXPECTED_RETURNED_VALUE, problem.kind)
         assertEquals(KotlinCondition.Returns(KotlinCondition.ReturnValue.TRUE), problem.condition)
     }
@@ -182,14 +163,11 @@ class FailureReportingTest {
     @Test
     fun `observer permission failures remain specific inside annotated proof clauses`() {
         val source = diagnosticSource(10)
-        val observerPosition = Position.Wrapped(source)
-        val backend = with(SimpleNameResolver()) {
-            val observer = SourceRole.ObserverAccess(observerPosition).asInfo.toSilver()
-            val predicate = PredicateAccess(seqOf<Exp>(), "observer", pos, observer, trafos)
-            val proof = SourceRole.Proof(KotlinCondition.ProofClause.POSTCONDITION).asInfo.toSilver()
-            val node = Assert(TrueLit(pos, info, trafos), pos, proof, trafos)
-            VerificationError(errors.AssertFailed(node, reasons.InsufficientPermission(predicate), false))
-        }
+        val observer = metadata(SourceRole.ObserverAccess(Position.Wrapped(source)))
+        val predicate = PredicateAccess(seqOf<Exp>(), "observer", pos, observer, trafos)
+        val proof = metadata(SourceRole.Proof(KotlinCondition.ProofClause.POSTCONDITION))
+        val node = Assert(TrueLit(pos, info, trafos), pos, proof, trafos)
+        val backend = VerificationError(errors.AssertFailed(node, reasons.InsufficientPermission(predicate), false))
         val problem = backend.toFailure(source)
         assertEquals(FailureKind.OWNERSHIP_NOT_ESTABLISHED, problem.kind)
         assertIs<KotlinCondition.Ownership>(problem.condition)
@@ -197,9 +175,8 @@ class FailureReportingTest {
     }
 
     private fun callFailure(): VerificationError {
-        val metadata = with(SimpleNameResolver()) { SourceRole.Arithmetic(KotlinCondition.DivisionByZero("/")).asInfo.toSilver() }
         val condition = FalseLit(pos, info, trafos)
-        val call = FuncApp("callee", seqOf<Exp>(condition), pos, metadata, `Bool$`.`MODULE$`, trafos)
+        val call = FuncApp("callee", seqOf<Exp>(condition), pos, metadata(SourceRole.Arithmetic(KotlinCondition.DivisionByZero("/"))), `Bool$`.`MODULE$`, trafos)
         return VerificationError(errors.PreconditionInAppFalse(call, reasons.AssertionFalse(condition), false))
     }
 
@@ -232,15 +209,10 @@ class FailureReportingTest {
         val assumption = failure(SourceRole.ThrowsAssumption)
         assertFalse(reports.add(assumption, assumption.toFailure(diagnosticSource(30))))
         assertTrue(reports.add(failure(SourceRole.Proof(KotlinCondition.ProofClause.REFUTATION)), source))
-        val proposition = TrueLit(pos, info, trafos)
-        val different = VerificationError(errors.AssertFailed(Assert(proposition, pos, info, trafos),
-            reasons.AssertionFalse(proposition), false))
-        assertTrue(reports.add(different, source))
+        assertTrue(reports.add(assertFailed(TrueLit(pos, info, trafos)), source))
         fun atExpression(offset: Int): VerificationError {
             val position = with(SimpleNameResolver()) { Position.Wrapped(diagnosticSource(offset)).toSilver() }
-            val condition = FalseLit(position, info, trafos)
-            return VerificationError(errors.AssertFailed(Assert(condition, pos, info, trafos),
-                reasons.AssertionFalse(condition), false))
+            return assertFailed(FalseLit(position, info, trafos))
         }
         assertTrue(reports.add(atExpression(30), source))
         assertTrue(reports.add(atExpression(40), source))
@@ -259,9 +231,6 @@ class FailureReportingTest {
         assertTrue(both.startsWith(friendly))
         assertTrue(both.contains(problem.backend!!.detail))
         assertEquals(both, FailureToFirRenderer.message(problem.copy(errorStyle = ErrorStyle.BOTH)))
-        val reports = ReportedVerifierErrors()
-        assertTrue(reports.add(problem))
-        assertFalse(reports.add(problem.copy(errorStyle = ErrorStyle.BOTH)))
     }
 
     @Test
@@ -271,19 +240,12 @@ class FailureReportingTest {
             ErrorStyle.entries.forEach { style ->
                 assertTrue(FailureToFirRenderer.message(problem, style).contains(reason.name))
             }
-            assertEquals(Severity.WARNING, problem.kind.factory.severity)
-            assertNull(problem.counterexample)
         }
     }
 
     @Test
-    fun `exception adapters retain machine reasons and preserve attributed failures`() {
-        val unsupported = UnsupportedFeatureException(null, "test construct")
-        val propagated = assertFailsWith<UnsupportedFeatureException> {
-            attributingFailuresTo(null) { throw unsupported }
-        }
-        assertSame(unsupported, propagated)
-        assertEquals(UnsupportedReason.KOTLIN_CONSTRUCT, propagated.reason)
+    fun `exceptions without an explicit reason carry the default machine reason`() {
+        assertEquals(UnsupportedReason.KOTLIN_CONSTRUCT, UnsupportedFeatureException(null, "test construct").reason)
         val cause = IllegalStateException("test invariant")
         val internal = assertFailsWith<SnaktInternalException> {
             attributingFailuresTo(null) { throw cause }
@@ -301,17 +263,9 @@ class FailureReportingTest {
             val exception = assertFailsWith<UnsupportedFeatureException> {
                 attributingFailuresTo(diagnosticSource(20)) { throw original }
             }
-            val problem = Failure(FailureKind.UNSUPPORTED_FEATURE, exception.source,
-                KotlinCondition.Translation(exception.reason.name, exception.message))
-            val diagnostic = assertIs<KtDiagnosticWithParameters1<*>>(
-                FailureToFirRenderer.diagnostic(problem, LanguageVersionSettingsImpl.DEFAULT))
             assertSame(original, exception)
-            assertSame(source, diagnostic.element)
-            assertSame(problem, diagnostic.a)
-            assertSame(FailureKind.UNSUPPORTED_FEATURE.factory, diagnostic.factory)
-            assertEquals(reason.name, (problem.condition as KotlinCondition.Translation).reason)
-            assertEquals(Severity.WARNING, diagnostic.severity)
-            assertNull(problem.counterexample)
+            assertFirDiagnostic(Failure(FailureKind.UNSUPPORTED_FEATURE, exception.source,
+                KotlinCondition.Translation(exception.reason.name, exception.message)))
         }
     }
 
@@ -333,56 +287,41 @@ class FailureReportingTest {
         )
         assertEquals(FailureKind.entries.filter { it.category == FailureCategory.SPECIFICATION }.toSet(),
             problems.map { it.kind }.toSet())
-        problems.forEach { problem ->
-            val diagnostic = assertIs<KtDiagnosticWithParameters1<*>>(
-                FailureToFirRenderer.diagnostic(problem, LanguageVersionSettingsImpl.DEFAULT))
-            assertSame(problem, diagnostic.a)
-            assertSame(problem.kind.factory, diagnostic.factory)
-            val severity = if (problem.kind == FailureKind.EXTERNAL_SPEC_OF_VERIFIED_DECLARATION) Severity.WARNING else Severity.ERROR
-            assertEquals(severity, diagnostic.severity)
-            assertSame(source, diagnostic.element)
-            assertTrue(FailureToFirRenderer.message(problem).isNotBlank())
-        }
+        problems.forEach(::assertFirDiagnostic)
     }
 
     @Test
-    fun `tool failures and untracked writes retain payloads and registry severity in FIR`() {
+    fun `tool failures and untracked writes reach the common FIR adapter`() {
         val source = diagnosticSource(10)
         val problems = FailureKind.entries.filter { it.category == FailureCategory.TOOL }.map { kind ->
             Failure(kind, source, KotlinCondition.Tool("TEST_REASON", "test evidence"))
         } + Failure(FailureKind.UNTRACKED_WRITE, source, KotlinCondition.UntrackedWrite)
-        problems.forEach { problem ->
-            val diagnostic = assertIs<KtDiagnosticWithParameters1<*>>(
-                FailureToFirRenderer.diagnostic(problem, LanguageVersionSettingsImpl.DEFAULT))
-            assertSame(problem, diagnostic.a)
-            assertSame(problem.kind.factory, diagnostic.factory)
-            assertEquals(problem.kind.severity, diagnostic.severity)
-            assertSame(source, diagnostic.element)
-            assertNull(problem.counterexample)
-            assertTrue(FailureToFirRenderer.message(problem).isNotBlank())
-        }
+        problems.forEach(::assertFirDiagnostic)
     }
 
     @Test
-    fun `registry keeps translation coverage separate from proof failures`() {
-        assertTrue(FailureKind.entries.filter { it.category == FailureCategory.PROOF }
-            .all { it.severity == Severity.ERROR })
-        assertEquals(Severity.WARNING, FailureKind.UNTRACKED_WRITE.severity)
-        assertEquals(Severity.WARNING, FailureKind.UNSUPPORTED_FEATURE.severity)
-        assertEquals(Severity.ERROR, FailureKind.INTERNAL_ERROR.severity)
+    fun `every failure kind has its own rendered diagnostic with a fixed severity`() {
+        val warnings = setOf(
+            FailureKind.EXTERNAL_SPEC_OF_VERIFIED_DECLARATION, FailureKind.UNTRACKED_WRITE, FailureKind.UNCHECKED_LIBRARY_CALL,
+            FailureKind.OPAQUE_CALL, FailureKind.UNSUPPORTED_FEATURE, FailureKind.VERIFICATION_SKIPPED,
+        )
+        FailureKind.entries.forEach { kind ->
+            assertEquals(kind.name, kind.factory.name)
+            assertEquals(if (kind in warnings) Severity.WARNING else Severity.ERROR, kind.factory.severity, kind.name)
+            assertNotNull(FailureToFirRenderer.MAP[kind.factory], kind.name)
+        }
         assertEquals(FailureCategory.TRANSLATION, FailureKind.VERIFICATION_SKIPPED.category)
         assertEquals(FailureCategory.TOOL, FailureKind.INVALID_VIPER_PROGRAM.category)
-        assertEquals(FailureKind.entries.size, FailureKind.entries.map { it.factory.name }.toSet().size)
     }
 
     @Test
     fun `counterexample coordinates handle the first line and reset after a newline`() {
         val problem = failure().toFailure(null)
         val value = CounterexampleValue.Integer(7.toBigInteger())
-        val text = "abc\ndef"
+        val file = diagnosticFile("abc\ndef")
         val rendered = FailureToFirRenderer.message(problem.copy(counterexample = Counterexample(listOf(
-            CounterexampleBinding("firstLine", value, diagnosticSource(2, text)),
-            CounterexampleBinding("nextLine", value, diagnosticSource(4, text)),
+            CounterexampleBinding("firstLine", value, diagnosticSource(2, file)),
+            CounterexampleBinding("nextLine", value, diagnosticSource(4, file)),
         ))))
         val coordinates = Regex("""\((\d+):(\d+)\)$""", RegexOption.MULTILINE).findAll(rendered)
             .map { match -> match.groupValues[1].toInt() to match.groupValues[2].toInt() }.toList()
@@ -394,6 +333,7 @@ class FailureReportingTest {
         val problem = failure().toFailure(null)
         val reports = ReportedVerifierErrors()
         assertTrue(reports.add(problem))
+        assertFalse(reports.add(problem.copy(errorStyle = ErrorStyle.BOTH)))
         assertFalse(reports.add(problem.copy(backend = problem.backend!!.copy(detail = "different backend detail"))))
         assertFalse(reports.add(problem.copy(counterexample = Counterexample(listOf(
             CounterexampleBinding("x", CounterexampleValue.Integer(7.toBigInteger())),

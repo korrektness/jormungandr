@@ -26,6 +26,17 @@ class FileVerificationSinkTest {
     private fun program() = Program(emptySeq(), emptySeq(), emptySeq(), emptySeq(), emptySeq(), emptySeq(),
         `NoPosition$`.`MODULE$`, `NoInfo$`.`MODULE$`, `NoTrafos$`.`MODULE$`)
 
+    private fun request(program: Program = program(), counterexamples: Boolean = false) =
+        VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), counterexamples))
+
+    private fun backend(onClose: () -> Unit = {}, onVerify: (Program) -> Unit = {}) = object : FileVerificationBackend {
+        override fun verify(program: Program): Verdict {
+            onVerify(program)
+            return Verdict.Verified
+        }
+        override fun close() = onClose()
+    }
+
     @Test
     fun `worker reuses matching backend and replays failures and siblings on caller`() {
         val programs = List(4) { program() }
@@ -36,17 +47,11 @@ class FileVerificationSinkTest {
         val sink = FileVerificationSink(1) { request ->
             val mode = request.backend.counterexamples
             created += mode
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    if (program === programs[1]) throw failure
-                    return Verdict.Verified
-                }
-                override fun close() { closed += mode }
-            }
+            backend(onClose = { closed += mode }) { program -> if (program === programs[1]) throw failure }
         }
         val replayed = mutableListOf<VerificationResult>()
         programs.forEachIndexed { index, program ->
-            sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), index == 2))) { result ->
+            sink.submit(request(program, counterexamples = index == 2)) { result ->
                 assertSame(caller, Thread.currentThread())
                 replayed += result()
             }
@@ -66,23 +71,19 @@ class FileVerificationSinkTest {
         val secondDone = CountDownLatch(1)
         val closed = AtomicInteger()
         val sink = FileVerificationSink(2) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    if (program === programs[0]) {
-                        firstStarted.countDown()
-                        secondDone.await()
-                    } else {
-                        firstStarted.await()
-                        secondDone.countDown()
-                    }
-                    return Verdict.Verified
+            backend(onClose = { closed.incrementAndGet() }) { program ->
+                if (program === programs[0]) {
+                    firstStarted.countDown()
+                    secondDone.await()
+                } else {
+                    firstStarted.await()
+                    secondDone.countDown()
                 }
-                override fun close() { closed.incrementAndGet() }
             }
         }
         val replayed = mutableListOf<Int>()
         programs.forEachIndexed { index, program ->
-            sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), false))) {
+            sink.submit(request(program)) {
                 assertEquals(2, closed.get())
                 replayed += index
                 assertNull(it().failure)
@@ -97,17 +98,11 @@ class FileVerificationSinkTest {
         val programs = List(3) { program() }
         val verified = mutableListOf<Program>()
         val sink = FileVerificationSink(1, programLimit = 2) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    verified += program
-                    return Verdict.Verified
-                }
-                override fun close() = Unit
-            }
+            backend { program -> verified += program }
         }
         val replayed = mutableListOf<Int>()
         programs.forEachIndexed { index, program ->
-            sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), false))) { result ->
+            sink.submit(request(program)) { result ->
                 assertNull(result().failure)
                 replayed += index
             }
@@ -122,17 +117,14 @@ class FileVerificationSinkTest {
 
     private fun submitCollectable(sink: FileVerificationSink, replayed: MutableList<VerificationResult>): WeakReference<Program> {
         val program = program()
-        sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), false))) { replayed += it() }
+        sink.submit(request(program)) { replayed += it() }
         return WeakReference(program)
     }
 
     @Test
     fun `a verified program is collectable before flush`() {
         val sink = FileVerificationSink(1, programLimit = 1) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program) = Verdict.Verified
-                override fun close() = Unit
-            }
+            backend()
         }
         val replayed = mutableListOf<VerificationResult>()
         val program = submitCollectable(sink, replayed)
@@ -148,17 +140,11 @@ class FileVerificationSinkTest {
         val overflow = StackOverflowError()
         val attempts = AtomicInteger()
         val sink = FileVerificationSink(1, programLimit = 1) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    if (attempts.incrementAndGet() == 2) throw overflow
-                    return Verdict.Verified
-                }
-                override fun close() = Unit
-            }
+            backend { if (attempts.incrementAndGet() == 2) throw overflow }
         }
         val replayed = mutableListOf<Pair<Int, Throwable?>>()
         repeat(3) { index ->
-            sink.submit(VerificationRequest(program(), BackendOptions("z3", 0, null, emptyList(), false))) { replayed += index to it().failure }
+            sink.submit(request()) { replayed += index to it().failure }
         }
         assertSame(overflow, assertFailsWith<StackOverflowError> { sink.flush() })
         assertEquals(2, attempts.get())
@@ -170,8 +156,7 @@ class FileVerificationSinkTest {
         val sink = FileVerificationSink(1, programLimit = 1) { error("no backend starts after an interruption") }
         Thread.currentThread().interrupt()
         try {
-            val request = VerificationRequest(program(), BackendOptions("z3", 0, null, emptyList(), false))
-            sink.submit(request) { error("no result to replay") }
+            sink.submit(request()) { error("no result to replay") }
             assertTrue(Thread.currentThread().isInterrupted)
             assertFailsWith<InterruptedException> { sink.flush() }
             assertTrue(Thread.currentThread().isInterrupted)
@@ -184,14 +169,11 @@ class FileVerificationSinkTest {
     fun `replay assertion does not discard later siblings or replace the batch failure`() {
         for (teardown in listOf(null, IllegalStateException())) {
             val sink = FileVerificationSink(1) {
-                object : FileVerificationBackend {
-                    override fun verify(program: Program) = Verdict.Verified
-                    override fun close() { teardown?.let { throw it } }
-                }
+                backend(onClose = { teardown?.let { throw it } })
             }
             val error = AssertionError()
             val replayed = mutableListOf<VerificationResult>()
-            val request = VerificationRequest(program(), BackendOptions("z3", 0, null, emptyList(), false))
+            val request = request()
             sink.submit(request) { throw error }
             sink.submit(request) { replayed += it() }
             val thrown = assertFailsWith<Throwable> { sink.flush() }
@@ -205,12 +187,9 @@ class FileVerificationSinkTest {
     fun `each replay interruption is attached without replacing teardown failure`() {
         val teardown = IllegalStateException()
         val sink = FileVerificationSink(1) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program) = Verdict.Verified
-                override fun close() { throw teardown }
-            }
+            backend(onClose = { throw teardown })
         }
-        val request = VerificationRequest(program(), BackendOptions("z3", 0, null, emptyList(), false))
+        val request = request()
         repeat(2) {
             sink.submit(request) {
                 assertFalse(Thread.currentThread().isInterrupted)
@@ -241,24 +220,20 @@ class FileVerificationSinkTest {
         val siblingStarted = CountDownLatch(1)
         val overflowClosed = CountDownLatch(1)
         val sink = FileVerificationSink(2) { request ->
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    if (program === programs[0]) {
-                        siblingStarted.await()
-                        throw overflow
-                    }
-                    siblingStarted.countDown()
-                    overflowClosed.await()
-                    return Verdict.Verified
+            backend(onClose = {
+                if (request.program === programs[0]) overflowClosed.countDown() else throw teardown
+            }) { program ->
+                if (program === programs[0]) {
+                    siblingStarted.await()
+                    throw overflow
                 }
-                override fun close() {
-                    if (request.program === programs[0]) overflowClosed.countDown() else throw teardown
-                }
+                siblingStarted.countDown()
+                overflowClosed.await()
             }
         }
         val replayed = mutableListOf<Throwable?>()
         programs.forEach { program ->
-            sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), false))) {
+            sink.submit(request(program)) {
                 replayed += it().failure
                 it().verdictOrThrow()
             }
@@ -273,15 +248,12 @@ class FileVerificationSinkTest {
         val teardown = IllegalStateException()
         val closed = mutableListOf<Boolean>()
         val sink = FileVerificationSink(1) { request ->
-            object : FileVerificationBackend {
-                override fun verify(program: Program) = Verdict.Verified
-                override fun close() {
-                    closed += request.backend.counterexamples
-                    if (!request.backend.counterexamples) throw teardown
-                }
-            }
+            backend(onClose = {
+                closed += request.backend.counterexamples
+                if (!request.backend.counterexamples) throw teardown
+            })
         }
-        val request = VerificationRequest(program(), BackendOptions("z3", 0, null, emptyList(), false))
+        val request = request()
         val replayed = mutableListOf<Pair<Boolean, Throwable?>>()
         for (mode in listOf(false, true)) {
             sink.submit(request.copy(backend = request.backend.copy(counterexamples = mode))) { replayed += mode to it().failure }
@@ -296,20 +268,16 @@ class FileVerificationSinkTest {
         val programs = List(3) { program() }
         val cleanups = mutableListOf<Boolean>()
         val sink = FileVerificationSink(1) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    if (program === programs[1]) {
-                        Thread.currentThread().interrupt()
-                        CountDownLatch(1).await()
-                    }
-                    return Verdict.Verified
+            backend(onClose = { cleanups += Thread.currentThread().isInterrupted }) { program ->
+                if (program === programs[1]) {
+                    Thread.currentThread().interrupt()
+                    CountDownLatch(1).await()
                 }
-                override fun close() { cleanups += Thread.currentThread().isInterrupted }
             }
         }
         val replayed = mutableListOf<Pair<Int, Throwable?>>()
         programs.forEachIndexed { index, program ->
-            sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), false))) {
+            sink.submit(request(program)) {
                 val result = it()
                 replayed += index to result.failure
                 result.verdictOrThrow()
@@ -328,13 +296,10 @@ class FileVerificationSinkTest {
         val failure = IllegalStateException("construction")
         val sink = FileVerificationSink(1) {
             if (attempts.incrementAndGet() == 1) throw failure
-            object : FileVerificationBackend {
-                override fun verify(program: Program) = Verdict.Verified
-                override fun close() { closed.incrementAndGet() }
-            }
+            backend(onClose = { closed.incrementAndGet() })
         }
         val results = mutableListOf<VerificationResult>()
-        val request = VerificationRequest(program(), BackendOptions("z3", 0, null, emptyList(), false))
+        val request = request()
         repeat(2) { sink.submit(request) { results += it() } }
         sink.flush()
         assertEquals(listOf(failure, null), results.map { it.failure })
@@ -368,25 +333,21 @@ class FileVerificationSinkTest {
         val overflow = StackOverflowError()
         val cleaned = AtomicInteger()
         val sink = FileVerificationSink(1) {
-            object : FileVerificationBackend {
-                override fun verify(program: Program): Verdict {
-                    if (program === programs[1]) {
-                        started.countDown()
-                        finishVerification.await()
-                        throw overflow
-                    }
-                    return Verdict.Verified
-                }
-                override fun close() {
-                    closing.countDown()
-                    release.await()
-                    cleaned.incrementAndGet()
+            backend(onClose = {
+                closing.countDown()
+                release.await()
+                cleaned.incrementAndGet()
+            }) { program ->
+                if (program === programs[1]) {
+                    started.countDown()
+                    finishVerification.await()
+                    throw overflow
                 }
             }
         }
         val replayed = mutableListOf<Throwable?>()
         programs.forEach { program ->
-            sink.submit(VerificationRequest(program, BackendOptions("z3", 0, null, emptyList(), false))) {
+            sink.submit(request(program)) {
                 assertEquals(1, cleaned.get())
                 assertFalse(Thread.currentThread().isInterrupted)
                 replayed += it().failure
