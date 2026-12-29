@@ -1,0 +1,19 @@
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/constructor_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

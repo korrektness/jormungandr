@@ -1,0 +1,5 @@
+/loop_termination_measures.kt: error: MISSING_TERMINATION_MEASURE
+
+/loop_termination_measures.kt: error: INVALID_TERMINATION_MEASURE
+
+/loop_termination_measures.kt: error: INVALID_TERMINATION_MEASURE

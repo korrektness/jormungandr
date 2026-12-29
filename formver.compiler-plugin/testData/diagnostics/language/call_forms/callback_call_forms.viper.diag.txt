@@ -1,0 +1,19 @@
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/callback_call_forms.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

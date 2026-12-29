@@ -30,7 +30,7 @@ three things part of every result:
   `ownership/annotations/opt_outs.kt`). A program is verified when
   every declaration in it is: a client of a class whose own law fails still
   verifies, because it relies on the constructor's promise
-  (`language/soundness/construction.kt::constructImpossible`).
+  (`language/soundness/construction_proof_facts.kt::constructImpossible`).
 - **Library contracts.** `conversion/StdLibConverter.kt` gives Kotlin library
   functions and properties contracts by declaration and signature, and external specifications give library
   declarations contracts, observers and laws (see "External specifications"
@@ -167,13 +167,13 @@ probe, so the marked contexts are of these kinds:
 
 - The body always throws, itself or through a call:
   `language/control_flow/exception_sites.kt::errorCrash`,
-  `language/classes/class_law_transitive_hierarchy.kt::SecondaryMiddle`.
+  `language/classes/laws/class_law_transitive_hierarchy.kt::SecondaryMiddle`.
 - The body never terminates, including a lemma that recursion rejects:
   `language/termination/callees.kt::loopInLambda`,
   `specifications/lemmas/lemma_rejections.kt::unmeasuredPing`.
 - A value of type `Nothing` is assumed: `language/invariants/havoc.kt::A,havocNothing`.
 - A class law cannot hold (see "Reading a result"):
-  `language/soundness/construction.kt::constructImpossible`.
+  `language/soundness/construction_proof_facts.kt::constructImpossible`.
 - The fixture states a contradictory contract:
   `language/soundness/file_batch.kt::usesContradiction`,
   `specifications/external/spec_partial_vacuity.kt::partiallyVacuous`.
@@ -270,7 +270,7 @@ source callee is relied on to be verified: its own program checks its measure,
 and the trust report lists it when it is skipped or `@NeverVerify`.
 
 Test: `language/termination/recursive_functions.kt::stuck,unbounded,pong,ding`,
-`language/termination/loops.kt::stalls,skips,missingVariant`,
+`language/termination/loop_termination_measures.kt::stalls,skips,missingVariant`,
 `language/termination/callees.kt::caller,callsOpen,callsFunctionObject`.
 
 ### Lemmas and erased calls
@@ -361,11 +361,11 @@ After a call that borrows an owned object through a shared path, the caller assu
 callee proves the laws above. No verified code can write a field that any other law reads through a shared path: such a
 write is rejected, and a law may read a `var` of an owned child only when the `var` carries `@LawBound`.
 
-Tests: `language/classes/shared_write_laws.kt`,
+Tests: `language/classes/laws/shared_write_laws.kt`,
 `language/shared_state/shared_laws.kt`, whose `storesBroken` stores an owned object in a library list,
 `language/shared_state/shared_laws_classes.kt`,
 `language/shared_state/shared_pure_trees_contracts.kt::tooStrong,changed,broken,brokenAtCall,brokenAtLoop,brokenElement,Leaking,Early,castCell`,
-`language/classes/library_superclass_laws.kt::get,set,removeAt,reset,breakBeforeLibraryCall,breakBeforeEquals,fillInStackTrace`.
+`language/classes/laws/library_superclass_laws.kt::get,set,removeAt,reset,breakBeforeLibraryCall,breakBeforeEquals,fillInStackTrace`.
 
 ### Held arrays
 
@@ -432,8 +432,8 @@ capture (see "Lambda values"). A function object stored in an object during
 its construction cannot capture that object either: such a construction makes
 its objects shared (SPECIFICATIONS.md, "Annotations").
 
-Tests: `language/soundness/callbacks.kt`,
-`language/classes/law_function_property.kt`.
+Tests: `language/soundness/function_object_effects.kt`,
+`language/classes/laws/law_function_property.kt`.
 
 ### Operands that a later operand moves
 
@@ -559,7 +559,7 @@ Tests: `language/control_flow/exception_sites.kt::midTry,castCatch,sharedGetCatc
 `language/soundness/implicit_throws.kt`,
 `language/soundness/array_store_exceptions.kt`,
 `language/soundness/equality.kt::equalsCatch`,
-`language/classes/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch,inlinedTryWithUniqueParameter,inlinedTryWithUniqueLocalBeforeCall,tryWithUniqueLocalInLambda`.
+`language/classes/ownership/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch,inlinedTryWithUniqueParameter,inlinedTryWithUniqueLocalBeforeCall,tryWithUniqueLocalInLambda`.
 
 ### Conditions for throwing
 
@@ -718,7 +718,7 @@ same builder and the bounds check before the write. It checks the bounds even on
 report does not list these intrinsic operations.
 
 Tests: `stdlib/string_builder/append_slice.kt::sliceOrder,invalidSlice,reversedSlice`,
-`stdlib/string_builder/string_builder.kt::wrongLength,appendSharedForgets`,
+`stdlib/string_builder/string_builder_specs.kt::wrongLength,appendSharedForgets`,
 `language/strings/string_domain.kt::overlongBuilderAppend`.
 
 ### Value ranges
@@ -830,8 +830,8 @@ the observers of the two agree. Nothing proves that the two footprints are the
 same.
 
 Tests: `language/soundness/footprints.kt`,
-`language/classes/zero_law_roundtrip.kt::permanentZeroLaws`,
-`language/classes/observer_domains.kt::outsideWindow`.
+`language/classes/laws/zero_law_roundtrip.kt::permanentZeroLaws`,
+`language/classes/observers/observer_domains.kt::outsideWindow`.
 
 ### Type invariants
 
@@ -876,8 +876,8 @@ nothing that a proof assumes.
 Tests: `language/types/typed_collection_elements.kt` for contract reads,
 nullable results, and bounds; `language/soundness/erased_generics.kt` and
 `language/soundness/erased_iteration.kt`, whose `UNSOUND` cases verify,
-`language/classes/interface_family_downcast.kt::downcast`,
-`language/classes/generic_member_contracts.kt`.
+`language/classes/interfaces/interface_family_downcast.kt::downcast`,
+`language/classes/members/generic_member_contracts.kt`.
 
 ### Casts to mutable views
 
@@ -1006,11 +1006,11 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
 `language/shared_state/shared_properties_exceptions.kt`,
 `language/shared_state/shared_untracked_owner.kt`,
-`language/classes/library_superclass_laws.kt::countModification,modifications`,
+`language/classes/laws/library_superclass_laws.kt::countModification,modifications`,
 `language/shared_state/array_allocation.kt::advances,elementsAcross,initializerWrites`,
 `language/shared_state/changes_clause_compiled_defaults.kt::omitsWithoutClause,omitsOwned,omitsOwnedInLoop,omitsOwnedProperty,omitsConditional,omitsAfterMove,omitsAfterReplacement,omitsAfterCallback,lendsPropertyWithDefault`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
-`language/classes/untracked_write.kt::writeThroughSharedParameter`,
+`language/classes/ownership/untracked_write.kt::writeThroughSharedParameter`,
 `ownership/owned_equality.kt`, `ownership/implicit_calls.kt`.
 
 ### Frames of shared objects
@@ -1299,8 +1299,8 @@ the parts its other arguments lend. The receiver is unused when the callee decla
 it is `super` or bound to a class's `this`; the callee's source must be known and be the code that runs, so it is
 final and overrides nothing. This adds no assumption.
 
-Tests: `language/classes/unique_borrowed_shared.kt::passToBorrowed,passOneObjectTwice`,
-`language/classes/interface_borrowed_upcast.kt::lostField,inlineLostField`,
+Tests: `language/classes/ownership/unique_borrowed_shared.kt::passToBorrowed,passOneObjectTwice`,
+`language/classes/interfaces/interface_borrowed_upcast.kt::lostField,inlineLostField`,
 `language/members/unused_dispatch_receiver.kt::aliased,aliasedInLambda,aliasedInContract,aliasedInDefault,writeOpen`.
 
 ### Non-retaining library calls
@@ -1384,7 +1384,7 @@ Tests: `language/soundness/lawful_search.kt::findsPresent,foundIsNotIdentical,se
 
 A fresh object has exactly the class it was constructed as.
 
-Test: `language/soundness/construction.kt::allocationExactType`.
+Test: `language/soundness/construction_proof_facts.kt::allocationExactType`.
 
 ### Collection builder allocation
 
@@ -1591,9 +1591,9 @@ construction may call on `this` only members that are fixed for every subclass,
 checked through the bodies and default arguments of the members it calls; a subclass override could
 otherwise run before the subclass's fields are assigned.
 
-Tests: `language/soundness/construction.kt::overriddenValInit`,
-`language/classes/construction_writes.kt`,
-`language/classes/library_superclass_laws.kt::Builder,Unproved`,
+Tests: `language/soundness/construction_proof_facts.kt::overriddenValInit`,
+`language/classes/constructors/construction_writes.kt`,
+`language/classes/laws/library_superclass_laws.kt::Builder,Unproved`,
 `language/soundness/law_free_constructors.kt::ExtWrite`,
 `language/soundness/open_dispatch_chain.kt`, `language/soundness/construction_hidden_dispatch.kt`.
 
@@ -1608,7 +1608,7 @@ the copy. The contract does not give these facts for mutable fields,
 The copy contract also has the preconditions of the primary constructor, over the arguments of `copy`, since the class laws
 that a caller assumes of the result are proved from them.
 
-Tests: `language/classes/primary_constructor_preconditions.kt::copiesInvalid,copiesGenericInvalid`.
+Tests: `language/classes/constructors/primary_constructor_preconditions.kt::copiesInvalid,copiesGenericInvalid`.
 
 ### Lambda creation facts
 
@@ -1739,10 +1739,10 @@ an arbitrary object of that type, and asserts the inherited contract about `this
 obligation to implement that interface, so this adds no assumption about source delegates. A library
 delegate is trusted to return values of its Kotlin types, as a library call is.
 
-Tests: `language/classes/override_contracts_negative.kt`,
-`language/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`,
-`language/classes/unwritten_implementations.kt::Component,ReplacedHash,ListAsEmpty`,
-`language/classes/delegated_members.kt::ForwardsPlain,ForwardsFluent,StrongerPrecondition,ForwardsThrowing`.
+Tests: `language/classes/inheritance/override_contracts_negative.kt`,
+`language/classes/inheritance/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`,
+`language/classes/inheritance/unwritten_implementations.kt::Component,ReplacedHash,ListAsEmpty`,
+`language/classes/inheritance/delegated_members.kt::ForwardsPlain,ForwardsFluent,StrongerPrecondition,ForwardsThrowing`.
 
 ### Unreachable points
 
@@ -1756,9 +1756,9 @@ false` follows them too. Ownership bookkeeping marks an explicit `throw` exit
 dead after its checks; a merge takes its state from the edges that reach it. For the supported abnormal arms of
 owned conditional moves, see SPECIFICATIONS.md, "Moves".
 
-Tests: `language/control_flow/throw.kt::throwCaughtSkipsState`,
-`language/negative/try_catch.kt::useException`,
-`language/classes/conditional_owned_storage.kt`.
+Tests: `language/control_flow/throw_control_flow.kt::throwCaughtSkipsState`,
+`language/negative/try_catch_verification_limits.kt::useException`,
+`language/classes/ownership/conditional_owned_storage.kt`.
 
 ### Property reads
 
@@ -1805,7 +1805,7 @@ Tests: `stdlib/array/constant_arrays.kt::pastEnd,wrongElement,elementFromOtherAr
 `language/soundness/accessors.kt::topLevelReadsDiffer`,
 `language/libraries/java_static_calls.kt::staticFieldIsOpaque`,
 `diagnostics/language/properties/delegated_and_java_fields_fail.kt::javaFieldWriteIsNotKept`,
-`diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsKnown,checkAnswer`,
+`diagnostics/language/classes/members/companion_objects.kt::useObject,objectPropertyIsKnown,checkAnswer`,
 `diagnostics/language/pure_functions/immutable_tree_quantified_contracts.kt::leafIsTheObject,nullableLeafMayBeNull,entryIsNotTheOnlyValue`.
 
 ### Iteration sizes

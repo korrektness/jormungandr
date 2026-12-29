@@ -1,3 +1,0 @@
-/list_reverse.kt: error: Escaping value has moved field: 'acc.next'.
-
-/list_reverse.kt: error: 'acc.next' is accessed after it was moved.

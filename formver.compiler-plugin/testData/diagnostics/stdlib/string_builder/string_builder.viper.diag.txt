@@ -1,3 +1,0 @@
-/string_builder.kt: error: Could not establish the assertion.
-
-/string_builder.kt: error: Could not establish the assertion.

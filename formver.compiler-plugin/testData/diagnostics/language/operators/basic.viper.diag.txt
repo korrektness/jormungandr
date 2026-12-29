@@ -1,3 +1,0 @@
-/basic.kt: error: Could not establish a nonzero divisor for /.
-
-/basic.kt: error: Could not establish a nonzero divisor for %.

@@ -1,0 +1,13 @@
+/nullable_value_ownership.kt: error: Escaping value has moved field: 'b.y'.
+
+/nullable_value_ownership.kt: error: Escaping value has moved field: 'a.x'.
+
+/nullable_value_ownership.kt: error: Escaping value has moved field: 'a.x'.
+
+/nullable_value_ownership.kt: error: 'a' is accessed after it was moved.
+
+/nullable_value_ownership.kt: error: 'a' is accessed after it was moved.
+
+/nullable_value_ownership.kt: error: 'b' is accessed after it was moved.
+
+/nullable_value_ownership.kt: error: 'a' is accessed after it was moved.

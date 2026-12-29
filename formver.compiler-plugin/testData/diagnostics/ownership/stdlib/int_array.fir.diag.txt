@@ -1,5 +1,0 @@
-/int_array.kt: error: 'a' is accessed after it was moved.
-
-/int_array.kt: error: 'a' is accessed after it was moved.
-
-/int_array.kt: error: 'a' is accessed after it was moved.

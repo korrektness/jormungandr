@@ -1,0 +1,194 @@
+/owned_linked_list_reversal.kt: info: Generated Viper text for Node:
+field bf_next: Ref
+
+field bf_value: Ref
+
+method con(par_value: Ref, par_next: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_next), nullable(Node()))
+  requires par_next != nullValue() ==> acc(Node_unique(par_next), write)
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) &&
+    acc(v_ret_0.bf_value, write) &&
+    isSubtype(typeOf(v_ret_0.bf_value), intType()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Node())) &&
+    (v_ret_0.bf_next != nullValue() ==>
+    acc(Node_unique(v_ret_0.bf_next), write))
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+  ensures v_ret_0.bf_next == par_next
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+  ensures v_ret_0.bf_next == par_next
+{
+  v_ret_0 := new(bf_value, bf_next)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_value := par_value
+  v_ret_0.bf_next := par_next
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/owned_linked_list_reversal.kt: info: Generated Viper text for length:
+field next: Ref
+
+field value: Ref
+
+function length(n: Ref): Ref
+  requires isSubtype(typeOf(n), nullable(Node()))
+  requires n != nullValue() ==> acc(Node_unique(n), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures n == nullValue() ==> result == intToRef(0)
+  decreases n != nullValue(), Node_unique(n)
+{
+  (n == nullValue() ?
+    intToRef(0) :
+    (unfolding acc(Node_unique(n), write) in
+      (let anon_3_0 ==
+        (n.next) in
+        boundedplusIntInt(intToRef(1), length(anon_3_0)))))
+}
+
+/owned_linked_list_reversal.kt: info: Generated Viper text for reverseWithOld:
+field next: Ref
+
+field value: Ref
+
+function length(n: Ref): Ref
+  requires isSubtype(typeOf(n), nullable(Node()))
+  requires n != nullValue() ==> acc(Node_unique(n), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures n == nullValue() ==> result == intToRef(0)
+  decreases n != nullValue(), Node_unique(n)
+{
+  (n == nullValue() ?
+    intToRef(0) :
+    (unfolding acc(Node_unique(n), write) in
+      (let anon_3_0 ==
+        (n.next) in
+        boundedplusIntInt(intToRef(1), length(anon_3_0)))))
+}
+
+method reverseWithOld(head: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(head), nullable(Node()))
+  requires head != nullValue() ==> acc(Node_unique(head), write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(Node()))
+  ensures v_ret_0 != nullValue() ==> acc(Node_unique(v_ret_0), write)
+  ensures intFromRef(length(v_ret_0)) == old(intFromRef(length(head)))
+{
+  var l4_acc: Ref
+  var cur: Ref
+  var anon_4: Ref
+  l4_acc := nullValue()
+  cur := head
+  label cont
+    invariant l4_acc != nullValue() ==> acc(Node_unique(l4_acc), write)
+    invariant cur != nullValue() ==> acc(Node_unique(cur), write)
+    invariant isSubtype(typeOf(l4_acc), nullable(Node()))
+    invariant isSubtype(typeOf(cur), nullable(Node()))
+    invariant isSubtype(typeOf(head), nullable(Node()))
+    invariant (let anon_builtin ==
+        (plusInts(length(l4_acc), length(cur))) in
+        intFromRef(length(l4_acc)) + intFromRef(length(cur))) ==
+      old(intFromRef(length(head)))
+  anon_4 := notBool(boolToRef(cur == nullValue()))
+  if (boolFromRef(anon_4)) {
+    var nxt: Ref
+    if (cur != nullValue()) {
+      unfold acc(Node_unique(cur), write)
+    }
+    nxt := cur.next
+    cur.next := l4_acc
+    if (cur != nullValue()) {
+      fold acc(Node_unique(cur), write)
+    }
+    l4_acc := cur
+    cur := nxt
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(l4_acc), nullable(Node()))
+  assert isSubtype(typeOf(cur), nullable(Node()))
+  assert isSubtype(typeOf(head), nullable(Node()))
+  assert (let anon_builtin ==
+      (plusInts(length(l4_acc), length(cur))) in
+      intFromRef(length(l4_acc)) + intFromRef(length(cur))) ==
+    old(intFromRef(length(head)))
+  v_ret_0 := l4_acc
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/owned_linked_list_reversal.kt: info: Generated Viper text for reverseWithGhost:
+field next: Ref
+
+field value: Ref
+
+function length(n: Ref): Ref
+  requires isSubtype(typeOf(n), nullable(Node()))
+  requires n != nullValue() ==> acc(Node_unique(n), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures n == nullValue() ==> result == intToRef(0)
+  decreases n != nullValue(), Node_unique(n)
+{
+  (n == nullValue() ?
+    intToRef(0) :
+    (unfolding acc(Node_unique(n), write) in
+      (let anon_3_0 ==
+        (n.next) in
+        boundedplusIntInt(intToRef(1), length(anon_3_0)))))
+}
+
+method reverseWithGhost(head: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(head), nullable(Node()))
+  requires head != nullValue() ==> acc(Node_unique(head), write)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(length(head)) == intFromRef(n)
+  ensures isSubtype(typeOf(v_ret_0), nullable(Node()))
+  ensures v_ret_0 != nullValue() ==> acc(Node_unique(v_ret_0), write)
+  ensures intFromRef(length(v_ret_0)) == intFromRef(n)
+{
+  var l4_acc: Ref
+  var cur: Ref
+  var anon_4: Ref
+  l4_acc := nullValue()
+  cur := head
+  label cont
+    invariant l4_acc != nullValue() ==> acc(Node_unique(l4_acc), write)
+    invariant cur != nullValue() ==> acc(Node_unique(cur), write)
+    invariant isSubtype(typeOf(l4_acc), nullable(Node()))
+    invariant isSubtype(typeOf(cur), nullable(Node()))
+    invariant isSubtype(typeOf(head), nullable(Node()))
+    invariant isSubtype(typeOf(n), intType())
+    invariant (let anon_builtin ==
+        (plusInts(length(l4_acc), length(cur))) in
+        intFromRef(length(l4_acc)) + intFromRef(length(cur))) ==
+      intFromRef(n)
+  anon_4 := notBool(boolToRef(cur == nullValue()))
+  if (boolFromRef(anon_4)) {
+    var nxt: Ref
+    if (cur != nullValue()) {
+      unfold acc(Node_unique(cur), write)
+    }
+    nxt := cur.next
+    cur.next := l4_acc
+    if (cur != nullValue()) {
+      fold acc(Node_unique(cur), write)
+    }
+    l4_acc := cur
+    cur := nxt
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(l4_acc), nullable(Node()))
+  assert isSubtype(typeOf(cur), nullable(Node()))
+  assert isSubtype(typeOf(head), nullable(Node()))
+  assert isSubtype(typeOf(n), intType())
+  assert (let anon_builtin ==
+      (plusInts(length(l4_acc), length(cur))) in
+      intFromRef(length(l4_acc)) + intFromRef(length(cur))) ==
+    intFromRef(n)
+  v_ret_0 := l4_acc
+  goto lbl_ret_0
+  label lbl_ret_0
+}

@@ -1,0 +1,75 @@
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: LOCALITY_MISMATCH
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: UNSUPPORTED_OWNERSHIP
+
+/constructor_call_forms.kt: warning: OPAQUE_CALL
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: UNSUPPORTED_OWNERSHIP
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: LOCALITY_MISMATCH
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: UNSUPPORTED_OWNERSHIP
+
+/constructor_call_forms.kt: warning: OPAQUE_CALL
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/constructor_call_forms.kt: error: INVALID_LOCALITY_CAPTURE
+
+/constructor_call_forms.kt: error: LOCALITY_MISMATCH
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/constructor_call_forms.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/constructor_call_forms.kt: warning: OPAQUE_CALL
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/constructor_call_forms.kt: warning: OPAQUE_CALL
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: INVALID_LOCALITY_CAPTURE
+
+/constructor_call_forms.kt: warning: UNSUPPORTED_FEATURE
+
+/constructor_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/constructor_call_forms.kt: error: UNSUPPORTED_OWNERSHIP

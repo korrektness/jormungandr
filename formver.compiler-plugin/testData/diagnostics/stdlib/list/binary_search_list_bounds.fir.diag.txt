@@ -1,0 +1,19 @@
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.size' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.size' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.get' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.get' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.subList' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.subList' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.size' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.get' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/binary_search_list_bounds.kt: warning: Call to 'kotlin.collections.List.get' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.

@@ -1,0 +1,3 @@
+/string_builder_specs.kt: warning: Verification skipped: function 'readSharedInSpec' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/string_builder_specs.kt: error: Reading a StringBuilder needs a @Unique builder.

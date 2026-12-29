@@ -1,3 +1,0 @@
-/is_type_contract.kt: error: Could not establish `x is Unit` when the function returns.
-
-/is_type_contract.kt: error: Could not establish `x is Int` when the function returns.

@@ -1,0 +1,17 @@
+/try_catch_ownership.kt: error: 'a' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: 'a' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: 'a' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: 'a' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: 'a' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: 'moved.x' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: Escaping value has moved field: 'b.y'.
+
+/try_catch_ownership.kt: error: 'a' is accessed after it was moved.
+
+/try_catch_ownership.kt: error: Borrowed local path is moved at exit: 'a.x'.

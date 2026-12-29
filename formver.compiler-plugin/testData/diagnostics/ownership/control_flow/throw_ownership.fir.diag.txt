@@ -1,0 +1,15 @@
+/throw_ownership.kt: error: Borrowed local path is moved at exit: 'a'.
+
+/throw_ownership.kt: error: Throw locality mismatch: expected 'global', actual 'local'.
+
+/throw_ownership.kt: error: Borrowed local path is moved at exit: 'a'.
+
+/throw_ownership.kt: error: Throw locality mismatch: expected 'global', actual 'local'.
+
+/throw_ownership.kt: error: Borrowed local path is moved at exit: 'a.y'.
+
+/throw_ownership.kt: error: Borrowed local path is moved at exit: 'a.y'.
+
+/throw_ownership.kt: error: Escaping value has moved field: 'a.y'.
+
+/throw_ownership.kt: error: Escaping value has moved field: 'a.y'.

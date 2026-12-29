@@ -1,3 +1,0 @@
-/returns_booleans.kt: error: Could not establish that the function never returns a false value.
-
-/returns_booleans.kt: error: Could not establish that the function never returns a true value.

@@ -1,0 +1,9 @@
+/list_precondition_failures.kt: error: Could not establish the precondition of 'get' at this call.
+
+/list_precondition_failures.kt: error: Could not establish the precondition of 'get' at this call.
+
+/list_precondition_failures.kt: error: Could not establish the precondition of 'get' at this call.
+
+/list_precondition_failures.kt: error: Could not establish the precondition of 'subList' at this call.
+
+/list_precondition_failures.kt: error: Could not establish the precondition of 'subList' at this call.

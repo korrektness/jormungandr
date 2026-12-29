@@ -138,7 +138,7 @@ case means that a claim about a forgotten value fails there.
   laws, is folded if the body still holds it, so its laws must hold there. Every other predicate that the function
   still holds is dropped, which is safe because no other code reaches its object.
 - Rejects: a borrowed path that was moved or has a hole there (`EXIT_UNIQUENESS_INCONSISTENCY`).
-- Cases: `language/classes/unique_partial_moves.kt::refillEach`;
+- Cases: `language/classes/ownership/unique_partial_moves.kt::refillEach`;
   `ownership/annotations/consistency.kt::consume child of borrowed unique and then return` (`EXIT_UNIQUENESS_INCONSISTENCY`).
 
 ### Accesses
@@ -182,7 +182,7 @@ case means that a claim about a forgotten value fails there.
   `@Unique`. The flow analysis still tracks the moves of a property that is annotated `@Unique`.
 - Rejects: a use of an annotated top-level property after a move (`INVALID_MOVED_ACCESS`), and a top-level property
   declared without a type where a unique value is required (`UNIQUENESS_MISMATCH`).
-- Cases: `ownership/inference/top_level_properties.kt::read twice`, which passes the property twice to a parameter that
+- Cases: `ownership/inference/inferred_top_level_properties.kt::read twice`, which passes the property twice to a parameter that
   may keep it; `ownership/inference/top_level_properties_rejected.kt::annotated top-level property is moved` (`INVALID_MOVED_ACCESS`);
   `ownership/inference/top_level_properties_rejected.kt::inferred top-level property passed to an owning parameter`
   (`UNIQUENESS_MISMATCH`).
@@ -207,7 +207,7 @@ case means that a claim about a forgotten value fails there.
   dropped.
 - Rejects: a shared value (`UNIQUENESS_MISMATCH`) and a borrowed one (`LOCALITY_MISMATCH`).
 - Cases: `ownership/values/assign_property.kt::assign unique to unique subproperty`;
-  `language/classes/unique_partial_moves.kt::moveOpenSubtree`;
+  `language/classes/ownership/unique_partial_moves.kt::moveOpenSubtree`;
   `ownership/values/assign_property.kt::assign shared to unique subproperty` (`UNIQUENESS_MISMATCH`).
 
 #### V2. Store to a local or property whose declared type is not `@Unique`
@@ -215,8 +215,8 @@ case means that a claim about a forgotten value fails there.
 - Premises: the value is taken by MayKeep ([M5](#m5-maykeep)).
 - Transition: as M5.
 - Rejects: what MayKeep rejects.
-- Cases: `language/classes/unique_partial_moves.kt::storeRefilled`;
-  `language/classes/unique_partial_moves.kt::storeThroughHole` (`ESCAPE_UNIQUENESS_INCONSISTENCY`).
+- Cases: `language/classes/ownership/unique_partial_moves.kt::storeRefilled`;
+  `language/classes/ownership/unique_partial_moves.kt::storeThroughHole` (`ESCAPE_UNIQUENESS_INCONSISTENCY`).
 
 #### V3. Inferred local
 
@@ -264,8 +264,8 @@ case means that a claim about a forgotten value fails there.
   extension.
 - Cases: `ownership/functions/call.kt::pass unique twice to consumeBoth` (`INVALID_DUPLICATE_UNIQUE_ARGUMENT`);
   `ownership/functions/call.kt::pass unique subproperty and parent to consumeBoth` (`INVALID_OVERLAPPING_UNIQUE_ARGUMENTS`);
-  `language/classes/unique_borrowed_shared.kt::passOneObjectTwice` (`INVALID_DUPLICATE_UNIQUE_ARGUMENT`), next to
-  `language/classes/unique_borrowed_shared.kt::passDistinctObjects`.
+  `language/classes/ownership/unique_borrowed_shared.kt::passOneObjectTwice` (`INVALID_DUPLICATE_UNIQUE_ARGUMENT`), next to
+  `language/classes/ownership/unique_borrowed_shared.kt::passDistinctObjects`.
 
 #### O3. Operand that a later operand moves
 
@@ -314,7 +314,7 @@ case means that a claim about a forgotten value fails there.
   that is not a path forgets the `var` values of every object that it may denote.
 - Rejects: a path with a hole (`ESCAPE_UNIQUENESS_INCONSISTENCY`) and a path that is given away (`INVALID_MOVED_ACCESS`).
 - Cases: `ownership/functions/call.kt::borrow unique`;
-  `language/classes/unique_borrowed_shared.kt::passToBorrowed` (`VERIFICATION_CONDITION_NOT_ESTABLISHED`);
+  `language/classes/ownership/unique_borrowed_shared.kt::passToBorrowed` (`VERIFICATION_CONDITION_NOT_ESTABLISHED`);
   `ownership/functions/call.kt::borrow after consuming unique` (`INVALID_MOVED_ACCESS`);
   `ownership/conditional_write_receiver.kt::passShared` (`VERIFICATION_CONDITION_NOT_ESTABLISHED`).
 
@@ -327,7 +327,7 @@ case means that a claim about a forgotten value fails there.
   them ([S2](#s2-pure-function)).
 - Rejects: an operand that is shared or borrowed (`UNIQUENESS_MISMATCH`), given away (`INVALID_MOVED_ACCESS`) or has a hole
   (`ESCAPE_UNIQUENESS_INCONSISTENCY`).
-- Cases: `language/classes/unique_borrowed_shared.kt::passToUniqueBorrowed`.
+- Cases: `language/classes/ownership/unique_borrowed_shared.kt::passToUniqueBorrowed`.
 
 #### M4. Give
 
@@ -395,7 +395,7 @@ case means that a claim about a forgotten value fails there.
 - Cases: `ownership/control_flow/when_expression.kt::when statement only borrows`;
   `ownership/control_flow/when_expression.kt::when statement consumes in one branch` (`INVALID_MOVED_ACCESS`);
   `ownership/control_flow/when_expression.kt::when consumes different subproperties` (`ESCAPE_UNIQUENESS_INCONSISTENCY`);
-  `ownership/lists/list_reverse.kt::reading a path that a join truncated is a use after move` (`INVALID_MOVED_ACCESS`).
+  `ownership/lists/list_reversal_ownership.kt::reading a path that a join truncated is a use after move` (`INVALID_MOVED_ACCESS`).
 
 #### F2. Loop
 
@@ -405,9 +405,9 @@ case means that a claim about a forgotten value fails there.
 - Rejects: a use, after the loop or in a later iteration, of a path that an iteration gives away
   (`INVALID_MOVED_ACCESS`), and a loop that uses a root which the flow analysis finds unique at the head and the fold
   state does not hold at the entry (`UNSUPPORTED_OWNERSHIP`).
-- Cases: `language/classes/unique_loop_framing.kt::loopKeepsOtherRoot`;
+- Cases: `language/classes/ownership/unique_loop_framing.kt::loopKeepsOtherRoot`;
   `ownership/control_flow/loop.kt::consume unique inside while` (`INVALID_MOVED_ACCESS`);
-  `language/classes/unique_loop_heads.kt::pickThenLoop` (`UNSUPPORTED_OWNERSHIP`).
+  `language/classes/ownership/unique_loop_heads.kt::pickThenLoop` (`UNSUPPORTED_OWNERSHIP`).
 
 #### F3. `throw` and exceptional exits
 
@@ -416,9 +416,9 @@ case means that a claim about a forgotten value fails there.
   before the step, to each enclosing handler and out of the body. The exceptional exit of a call also forgets the
   shared state, as the entry linked under [F4](#f4-try) says.
 - Rejects: a borrowed value (`LOCALITY_MISMATCH`) and a value with a hole (`ESCAPE_UNIQUENESS_INCONSISTENCY`).
-- Cases: `ownership/control_flow/throw.kt::throw unique`;
-  `ownership/control_flow/throw.kt::throw borrowed` (`LOCALITY_MISMATCH`);
-  `ownership/control_flow/throw.kt::throw unique subproperty after moving subpath` (`ESCAPE_UNIQUENESS_INCONSISTENCY`).
+- Cases: `ownership/control_flow/throw_ownership.kt::throw unique`;
+  `ownership/control_flow/throw_ownership.kt::throw borrowed` (`LOCALITY_MISMATCH`);
+  `ownership/control_flow/throw_ownership.kt::throw unique subproperty after moving subpath` (`ESCAPE_UNIQUENESS_INCONSISTENCY`).
 
 #### F4. `try`
 
@@ -431,8 +431,8 @@ case means that a claim about a forgotten value fails there.
   the throwing step may have changed as an owned one.
 - Rejects: a `try` that breaks a premise (`UNSUPPORTED_OWNERSHIP`). An exception therefore travels up until it reaches a
   function that owns nothing outside the `try` block.
-- Cases: `language/classes/unique_try.kt::tryWithUniqueLocal`;
-  `language/classes/unique_try.kt::tryWithUniqueParameter,tryWithUniqueLocalBeforeTry` (`UNSUPPORTED_OWNERSHIP`).
+- Cases: `language/classes/ownership/unique_try.kt::tryWithUniqueLocal`;
+  `language/classes/ownership/unique_try.kt::tryWithUniqueParameter,tryWithUniqueLocalBeforeTry` (`UNSUPPORTED_OWNERSHIP`).
 
 ### Bodies that run in place
 
@@ -503,9 +503,9 @@ number of times.
   reference is one.
 - Transition: the reference evaluates and keeps its receiver where it is created.
 - Rejects: an owned receiver or operand (`UNSUPPORTED_OWNERSHIP`), and a borrowed one (`LOCALITY_MISMATCH`).
-- Cases: `language/call_forms/callbacks.kt::CallableReference.verifies`;
-  `language/call_forms/callbacks.kt::CallableReference.kept` (`UNSUPPORTED_OWNERSHIP`);
-  `language/call_forms/callbacks.kt::CallableReference.borrowed` (`LOCALITY_MISMATCH`).
+- Cases: `language/call_forms/callback_call_forms.kt::CallableReference.verifies`;
+  `language/call_forms/callback_call_forms.kt::CallableReference.kept` (`UNSUPPORTED_OWNERSHIP`);
+  `language/call_forms/callback_call_forms.kt::CallableReference.borrowed` (`LOCALITY_MISMATCH`).
 
 ### Construction
 
@@ -571,7 +571,7 @@ number of times.
 - Rejects: nothing beyond what the modes reject.
 - Cases: `ownership/annotations/opt_outs.kt::caller keeps borrowed argument`;
   `ownership/annotations/opt_outs.kt::caller reuses moved argument` (`INVALID_MOVED_ACCESS`);
-  `language/soundness/callbacks.kt::callbackKeepsOwnership`.
+  `language/soundness/function_object_effects.kt::callbackKeepsOwnership`.
 
 ## Working out a construct
 

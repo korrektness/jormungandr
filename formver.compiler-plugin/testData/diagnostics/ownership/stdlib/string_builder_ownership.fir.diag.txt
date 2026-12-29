@@ -1,0 +1,13 @@
+/string_builder_ownership.kt: error: 'sb' is accessed after it was moved.
+
+/string_builder_ownership.kt: error: 'sb' is accessed after it was moved.
+
+/string_builder_ownership.kt: error: 'sb' is accessed after it was moved.
+
+/string_builder_ownership.kt: error: 'sb' is accessed after it was moved.
+
+/string_builder_ownership.kt: error: 'sb' is accessed after it was moved.
+
+/string_builder_ownership.kt: error: Borrowed local path is moved at exit: 'sb'.
+
+/string_builder_ownership.kt: error: Return locality mismatch: expected 'global', actual 'local'.

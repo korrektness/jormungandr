@@ -1,5 +1,0 @@
-/construction.kt: error: Could not establish the assertion.
-
-/construction.kt: error: Could not establish the assertion.
-
-/construction.kt: error: Could not establish class law 'Impossible.never' for the result.

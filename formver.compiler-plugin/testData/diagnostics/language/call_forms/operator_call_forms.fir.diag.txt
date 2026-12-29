@@ -1,0 +1,89 @@
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operator_call_forms.kt: error: LOCALITY_MISMATCH
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: UNSUPPORTED_OWNERSHIP
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operator_call_forms.kt: error: LOCALITY_MISMATCH
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: UNSUPPORTED_OWNERSHIP
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operator_call_forms.kt: error: LOCALITY_MISMATCH
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operator_call_forms.kt: error: LOCALITY_MISMATCH
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: UNSUPPORTED_OWNERSHIP
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/operator_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: OPAQUE_CALL
+
+/operator_call_forms.kt: warning: UNCHECKED_LIBRARY_CALL

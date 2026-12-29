@@ -1,0 +1,20 @@
+/is_type_contract_negative.kt: info: Generated Viper text for unverifiableTypeCheck:
+method unverifiableTypeCheck(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(intType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures true ==> isSubtype(typeOf(x), unitType())
+{
+  v_ret_0 := boolToRef(isSubtype(typeOf(x), stringType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/is_type_contract_negative.kt: info: Generated Viper text for nullableNotNonNullable:
+method nullableNotNonNullable(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(intType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures true ==> isSubtype(typeOf(x), intType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

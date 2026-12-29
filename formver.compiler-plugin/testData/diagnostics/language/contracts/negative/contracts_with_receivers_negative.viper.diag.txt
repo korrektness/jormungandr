@@ -1,0 +1,5 @@
+/contracts_with_receivers_negative.kt: error: Could not establish `this is Impl1` when the function returns true.
+
+/contracts_with_receivers_negative.kt: error: Could not establish `this is Impl2` when the function returns true.
+
+/contracts_with_receivers_negative.kt: error: Could not establish `this is Impl2` when the function returns true.

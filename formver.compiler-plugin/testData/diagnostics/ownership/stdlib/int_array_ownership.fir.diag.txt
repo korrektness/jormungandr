@@ -1,0 +1,5 @@
+/int_array_ownership.kt: error: 'a' is accessed after it was moved.
+
+/int_array_ownership.kt: error: 'a' is accessed after it was moved.
+
+/int_array_ownership.kt: error: 'a' is accessed after it was moved.

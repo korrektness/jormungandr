@@ -1,1 +1,0 @@
-/list.kt: warning: Call to 'kotlin.collections.List.get' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.

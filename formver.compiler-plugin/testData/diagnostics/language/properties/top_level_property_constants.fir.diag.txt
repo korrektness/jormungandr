@@ -1,0 +1,1 @@
+/top_level_property_constants.kt: warning: Top-level property 'NON_CONST' is not converted.

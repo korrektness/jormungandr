@@ -1,0 +1,5 @@
+/throw_control_flow.kt: error: Could not establish the assertion.
+
+/throw_control_flow.kt: error: Could not establish the assertion.
+
+/throw_control_flow.kt: error: Could not establish the assertion.

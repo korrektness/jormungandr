@@ -1,0 +1,1 @@
+/as_type_contract_negative.kt: error: Could not establish `a !is IntHolder` when the function returns non-null.

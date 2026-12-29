@@ -1,0 +1,1 @@
+/loop_user_invariants.kt: error: Could not establish that an iteration preserves the loop invariant.

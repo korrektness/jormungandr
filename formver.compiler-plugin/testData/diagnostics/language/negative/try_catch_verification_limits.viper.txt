@@ -1,0 +1,328 @@
+/try_catch_verification_limits.kt: info: Generated Viper text for tryCatch:
+method call(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method tryCatch() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var e: Ref
+  var anon_8: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := call(intToRef(0))
+  if (boolFromRef(anon_5)) {
+    var anon_6: Ref
+    var anon_7: Ref
+    if (boolFromRef(anon_7)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_4 := call(intToRef(1))
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  anon_8 := call(intToRef(2))
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/try_catch_verification_limits.kt: info: Generated Viper text for nestedTryCatch:
+method call(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method nestedTryCatch() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var l3_e: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var l4_e: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch_0
+    }
+    inhale false
+  }
+  anon_0 := call(intToRef(0))
+  if (boolFromRef(anon_5)) {
+    var anon_6: Ref
+    var anon_7: Ref
+    var anon_8: Ref
+    if (boolFromRef(anon_7)) {
+      goto catch_0
+    }
+    if (boolFromRef(anon_8)) {
+      goto catch_1
+    }
+    inhale false
+  }
+  anon_4 := call(intToRef(1))
+  goto tryExit_1
+  label catch_1
+  inhale isSubtype(typeOf(l3_e), IllegalArgumentException())
+  if (boolFromRef(anon_10)) {
+    var anon_11: Ref
+    var anon_12: Ref
+    if (boolFromRef(anon_12)) {
+      goto catch_0
+    }
+    inhale false
+  }
+  anon_9 := call(intToRef(2))
+  goto tryExit_1
+  label tryExit_1
+  goto tryExit_0
+  label catch_0
+  inhale isSubtype(typeOf(l4_e), Exception())
+  goto tryExit_0
+  label tryExit_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/try_catch_verification_limits.kt: info: Generated Viper text for tryCatchWithInline:
+method call(x: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method callTwice() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method tryCatchWithInline() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var e: Ref
+  var anon_8: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := call(intToRef(0))
+  if (boolFromRef(anon_5)) {
+    var anon_6: Ref
+    var anon_7: Ref
+    if (boolFromRef(anon_7)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_4 := call(intToRef(1))
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  anon_8 := call(intToRef(2))
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/try_catch_verification_limits.kt: info: Generated Viper text for tryCatchShadowing:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method tryCatchShadowing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_x: Ref
+  var l1_x: Ref
+  var e: Ref
+  var l2_x: Ref
+  l0_x := intToRef(0)
+  l1_x := intToRef(1)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  l2_x := intToRef(2)
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/try_catch_verification_limits.kt: info: Generated Viper text for multipleCatches:
+method call(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method multipleCatches() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var l2_e: Ref
+  var anon_10: Ref
+  var l3_e: Ref
+  var anon_11: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    var anon_4: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch_0
+    }
+    if (boolFromRef(anon_4)) {
+      goto catch_1
+    }
+    inhale false
+  }
+  anon_0 := call(intToRef(0))
+  if (boolFromRef(anon_6)) {
+    var anon_7: Ref
+    var anon_8: Ref
+    var anon_9: Ref
+    if (boolFromRef(anon_8)) {
+      goto catch_0
+    }
+    if (boolFromRef(anon_9)) {
+      goto catch_1
+    }
+    inhale false
+  }
+  anon_5 := call(intToRef(1))
+  goto tryExit
+  label catch_0
+  inhale isSubtype(typeOf(l2_e), IllegalArgumentException())
+  anon_10 := call(intToRef(2))
+  goto tryExit
+  label catch_1
+  inhale isSubtype(typeOf(l3_e), Exception())
+  anon_11 := call(intToRef(3))
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/try_catch_verification_limits.kt: info: Generated Viper text for useException:
+method call(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method ignore(par_e: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_e), Exception())
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method useException() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var l2_e: Ref
+  var anon_4: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := call(intToRef(0))
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(l2_e), Exception())
+  anon_4 := ignore(l2_e)
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -1,0 +1,3 @@
+/list_reversal_ownership.kt: error: Escaping value has moved field: 'acc.next'.
+
+/list_reversal_ownership.kt: error: 'acc.next' is accessed after it was moved.

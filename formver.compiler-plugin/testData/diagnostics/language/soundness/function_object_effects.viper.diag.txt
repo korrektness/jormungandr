@@ -1,0 +1,5 @@
+/function_object_effects.kt: error: Could not establish the assertion.
+
+/function_object_effects.kt: error: Could not establish the assertion.
+
+/function_object_effects.kt: error: Could not establish the assertion.

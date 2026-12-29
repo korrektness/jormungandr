@@ -108,8 +108,13 @@ alongside golden files holding the diagnostic text:
   assumptions of each declaration it lists; verification also checks which
   declarations it lists.
 
-The test runners are generated from the testData tree as part of
-`compileTestKotlin`, so a new file is picked up on the next build.
+GitHub collapses generated `.viper.txt` diffs by default; expand one in the pull
+request to inspect the Viper. Diagnostic and trust diffs remain visible, and the
+golden checks use all of these files.
+
+`compileTestKotlin` runs `generateTests` to discover fixtures in `testData` and
+write runners to `build/generated/test-gen`. Handwritten tiers have separate
+tasks and discovery roots.
 
 The pipeline splits into conversion (uniqueness checking, conversion, purity
 checking, Viper consistency checking) and verification:
@@ -120,12 +125,12 @@ checking, Viper consistency checking) and verification:
 | `agent-scripts/test.sh --verify [pattern]` | `:formver.compiler-plugin:test` | selected fixtures | selected fixtures |
 | `agent-scripts/test.sh --verify-changed [pattern]` | `:formver.compiler-plugin:update` | selected fixtures | where conversion changed |
 
-Without a pattern, selection covers all generated fixtures. These modes check
-goldens; they do not regenerate them. The driver also selects locality fixtures,
-which have no verification stage. `sourceSets.test` contains generated runners
-in `build/generated/test-gen`, which the `generateTests` task writes from
-`testData` before the tests compile; handwritten tiers have separate tasks and
-discovery roots.
+Without a pattern, selection covers all generated fixtures. A pattern matches
+generated test names; even if you pass a path, the driver uses only the basename.
+For example, `agent-scripts/test.sh --verify loop_termination_measures` selects
+the termination fixture. Give new compiler fixtures distinct basenames so they
+can be selected individually. These modes check goldens; they do not regenerate
+them. The driver also selects locality fixtures, which have no verification stage.
 
 For regeneration and its outcome-change safeguard, see
 [Regenerating](agents-dev.md#regenerating).
@@ -142,6 +147,7 @@ Under `formver.compiler-plugin/testData/`:
 | Path | Boundary |
 |:-----|:---------|
 | `diagnostics/language/<feature>/` | Small language/conversion examples |
+| [`diagnostics/language/classes/<subject>/`](../formver.compiler-plugin/testData/diagnostics/language/classes/) | Class fixtures by subject, such as constructors, laws and observers |
 | `diagnostics/ownership/<feature>/` | Ownership checker examples |
 | `diagnostics/specifications/<feature>/` | Specification examples, including `external/` bindings and loading |
 | `diagnostics/stdlib/<API>/` | Small standard-library API examples |

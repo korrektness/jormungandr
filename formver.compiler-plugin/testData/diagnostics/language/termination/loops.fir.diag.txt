@@ -1,5 +1,0 @@
-/loops.kt: error: MISSING_TERMINATION_MEASURE
-
-/loops.kt: error: INVALID_TERMINATION_MEASURE
-
-/loops.kt: error: INVALID_TERMINATION_MEASURE

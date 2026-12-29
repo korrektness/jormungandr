@@ -1,0 +1,19 @@
+/returns_booleans_negative.kt: info: Generated Viper text for incorrectly_returns_false:
+method incorrectly_returns_false() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == true
+{
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_negative.kt: info: Generated Viper text for incorrectly_returns_true:
+method incorrectly_returns_true() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == false
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

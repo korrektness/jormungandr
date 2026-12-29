@@ -1,0 +1,125 @@
+/returns_booleans_positive.kt: info: Generated Viper text for returns_true:
+method returns_true() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures true
+  ensures boolFromRef(v_ret_0) == true
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_positive.kt: info: Generated Viper text for returns_false:
+method returns_false() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures true
+  ensures boolFromRef(v_ret_0) == false
+{
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_positive.kt: info: Generated Viper text for conditional_basic:
+method conditional_basic(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == true ==> true
+  ensures boolFromRef(v_ret_0) == false ==> boolFromRef(b)
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_positive.kt: info: Generated Viper text for binary_logic_expressions:
+method binary_logic_expressions(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == false ==> boolFromRef(b) && false
+  ensures boolFromRef(v_ret_0) == true ==>
+    (true || boolFromRef(a)) && (boolFromRef(b) || true)
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_positive.kt: info: Generated Viper text for logical_not:
+method logical_not(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == true ==>
+    !boolFromRef(b) && boolFromRef(b)
+  ensures boolFromRef(v_ret_0) == false ==>
+    boolFromRef(b) || !boolFromRef(b)
+{
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_positive.kt: info: Generated Viper text for call_fun_with_contracts:
+method binary_logic_expressions(par_a: Ref, b: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(ret_2), boolType())
+  ensures boolFromRef(ret_2) == false ==> boolFromRef(b) && false
+  ensures boolFromRef(ret_2) == true ==>
+    (true || boolFromRef(par_a)) && (boolFromRef(b) || true)
+
+
+method call_fun_with_contracts(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == true
+{
+  var l0_a: Ref
+  l0_a := binary_logic_expressions(b, b)
+  v_ret_0 := l0_a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/returns_booleans_positive.kt: info: Generated Viper text for isNullOrEmpty:
+function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(size(v_this)) == 0)
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method isNullOrEmpty(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(CollectionModel()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == false ==> v_this_extension != nullValue()
+{
+  if (v_this_extension == nullValue()) {
+    v_ret_0 := boolToRef(true)
+  } else {
+    var anon: Ref
+    inhale isSubtype(typeOf(anon), boolType())
+    v_ret_0 := anon
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
