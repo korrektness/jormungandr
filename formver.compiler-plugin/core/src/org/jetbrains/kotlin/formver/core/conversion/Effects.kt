@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isIntrinsicArraySize
 import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.name.CallableId
@@ -137,7 +138,7 @@ private val plainJavaFields: Set<CallableId> =
  *   property whose [storedSealedImplementations] are such properties;
  * - for a `@Pure` property of the program that nothing overrides or delegates;
  * - for a Java field that is final or one of [plainJavaFields], and for the storage of a delegate;
- * - for a library property with a [plainValueEffect] or in one of [storedLibraryClasses];
+ * - for a library property with a [plainValueEffect] or in one of [storedLibraryClasses], and for an [isIntrinsicArraySize];
  * - where [receiverOwned] says that the function owns the receiver, also for [ownedModelProperties] and for a stored
  *   property that is `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object.
  *
@@ -158,7 +159,8 @@ internal fun FirCallableSymbol<*>.accessEffect(session: FirSession, receiverOwne
     }
     val id = unwrapFakeOverrides().callableId
     return when {
-        id?.classId in storedLibraryClasses || receiverOwned && id in ownedModelProperties -> ProvenEffect(Evidence.STORED_ACCESS)
+        id?.classId in storedLibraryClasses || isIntrinsicArraySize(session) || receiverOwned && id in ownedModelProperties ->
+            ProvenEffect(Evidence.STORED_ACCESS)
         else -> plainValueEffect()
     }
 }

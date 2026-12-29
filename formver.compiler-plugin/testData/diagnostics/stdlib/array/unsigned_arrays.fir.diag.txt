@@ -1,1 +1,9 @@
 /unsigned_arrays.kt: warning: Call to 'kotlin.UIntArray' has no model.
+
+/unsigned_arrays.kt: warning: Verification skipped: function 'sizeAfterMove' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
+
+/unsigned_arrays.kt: error: Argument locality mismatch: expected 'global', actual 'local'.
+
+/unsigned_arrays.kt: error: Borrowed local path is moved at exit: 'this'.
+
+/unsigned_arrays.kt: error: 'this' is accessed after it was moved.

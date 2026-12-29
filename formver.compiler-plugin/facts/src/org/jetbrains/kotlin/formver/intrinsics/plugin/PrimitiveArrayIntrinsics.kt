@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
@@ -37,9 +38,20 @@ val primitiveArrayClassIds = setOf(
 
 private val getName = Name.identifier("get")
 private val setName = Name.identifier("set")
+private val sizeName = Name.identifier("size")
 
 /** Whether [this] callable is the `get` of a modelled primitive array class. */
 fun CallableId.isPrimitiveArrayGet(): Boolean = classId in primitiveArrayClassIds && callableName == getName
+
+/** Whether [this] callable is the `size` of a modelled primitive array class. */
+fun CallableId.isPrimitiveArraySize(): Boolean = classId in primitiveArrayClassIds && callableName == sizeName
+
+/**
+ * Whether [this] property is the `size` of a modelled primitive array class without a user's external model. A read of it is intrinsic,
+ * whatever getter the library declares: it moves nothing, runs no code of the program and always gives the same value.
+ */
+fun FirPropertySymbol.isIntrinsicArraySize(session: FirSession): Boolean =
+    callableId?.isPrimitiveArraySize() == true && !hasUserModel(session)
 
 /**
  * Whether [this] call reads or writes an element of a modelled primitive array without a user's external model. Such calls are intrinsic: they move

@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.formver.core.embeddings.properties
 
 
-import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArraySize
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
@@ -59,7 +59,7 @@ object PrimitiveArraySizeProperty :
     ) {
     context(typeResolver: TypeResolver, session: FirSession)
     override fun match(symbol: FirPropertySymbol): Boolean =
-        symbol.callableId?.let { it.classId in primitiveArrayClassIds && it.callableName.asString() == "size" } == true
+        symbol.callableId?.isPrimitiveArraySize() == true
 }
 
 object MultisetSizeProperty :

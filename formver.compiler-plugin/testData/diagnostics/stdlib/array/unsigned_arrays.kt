@@ -71,3 +71,25 @@ fun <!VIPER_TEXT!>initialized<!>(n: Int): UIntArray {
     preconditions { n > 0 }
     return <!OPAQUE_CALL!>UIntArray(n) { <!INTEGER_OVERFLOW!>it.toUInt()<!> }<!>
 }
+
+fun @Unique @Borrowed UIntArray.<!VIPER_TEXT!>swapEnds<!>(fromIndex: Int = 0, toIndex: Int = size) {
+    preconditions { 0 <= fromIndex && fromIndex < toIndex && toIndex <= size }
+    postconditions<Unit> { this@swapEnds[fromIndex] == old(this@swapEnds[toIndex - 1]) }
+    if (size > 1) swap(this, fromIndex, toIndex - 1)
+}
+
+fun <!VIPER_TEXT!>share<!>(arr: UIntArray) {}
+
+fun @Unique @Borrowed UIntArray.<!VERIFICATION_SKIPPED, VIPER_TEXT!>sizeAfterMove<!>(): Int {
+    val before = size
+    share(<!LOCALITY_MISMATCH!>this<!>)
+    <!EXIT_UNIQUENESS_INCONSISTENCY!>return <!INVALID_MOVED_ACCESS!>size<!> - before<!>
+}
+
+<!VIPER_TEXT!>class Counter<!>(var n: Int)
+
+fun <!VIPER_TEXT!>sizeKeepsSharedState<!>(arr: UIntArray, counter: Counter) {
+    counter.n = 1
+    val size = arr.size
+    verify(counter.n == 1, <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>size > 0<!>)
+}

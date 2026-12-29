@@ -189,7 +189,8 @@ case means that a claim about a forgotten value fails there.
 
 #### A5. Property with an accessor
 
-- Premises: the property can be overridden, has a custom getter or setter, or is delegated.
+- Premises: the property can be overridden, has a custom getter or setter, or is delegated. The `size` of a modelled array
+  is not such a property, whatever getter the library declares ([M1](#m1-read)).
 - Transition: the access is a call. It takes its receivers in the modes that the accessor declares, so an accessor that
   does not borrow its receiver gives the receiver away. A `@Pure` getter whose result carries no object only reads its
   receiver ([M1](#m1-read)). A setter takes the value as the property declares, even on a shared receiver. A value
@@ -291,7 +292,8 @@ case means that a claim about a forgotten value fails there.
 
 - Premises: one of these holds.
   - The step is in a specification or in the body of a `@Pure` function.
-  - The operand is the receiver of a read of a property without an accessor, or a spread array.
+  - The operand is the receiver of a read of a property without an accessor or of the `size` of a modelled array, or a
+    spread array.
   - The callee is an element access or a bulk operation of an array, a `StringBuilder` operation, or a loop over a
     collection or an array. The value that `set` or `fill` stores and the initial accumulator of a loop are taken by
     MayKeep instead.
@@ -303,7 +305,9 @@ case means that a claim about a forgotten value fails there.
 - Rejects: a read of a path that is given away (`INVALID_MOVED_ACCESS`).
 - Cases: `ownership/stdlib/generic_array.kt::copyBorrowsBothArrays`;
   `ownership/stdlib/generic_array.kt::fillMovesValue` (`INVALID_MOVED_ACCESS` at a use of the element that `fill` kept);
-  `language/members/unused_dispatch_receiver.kt::writeInt`.
+  `language/members/unused_dispatch_receiver.kt::writeInt`;
+  `stdlib/array/unsigned_arrays.kt::swapEnds`;
+  `stdlib/array/unsigned_arrays.kt::sizeAfterMove` (`INVALID_MOVED_ACCESS`).
 
 #### M2. Lend
 

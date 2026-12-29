@@ -598,3 +598,172 @@ method invoke(it: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/unsigned_arrays.kt: info: Generated Viper text for swapEnds:
+field contents: Seq[Int]
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method swap(arr: Ref, i: Ref, j: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(arr), UIntArray())
+  requires acc(UIntArray_unique(arr), write)
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(j), intType())
+  requires 0 <= intFromRef(i) && intFromRef(i) < arraySize(arr)
+  requires 0 <= intFromRef(j) && intFromRef(j) < arraySize(arr)
+  ensures acc(UIntArray_unique(arr), write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures (unfolding acc(UIntArray_unique(arr), write) in
+      arr.contents[intFromRef(i)] ==
+      old((unfolding acc(UIntArray_unique(arr), write) in
+        arr.contents[intFromRef(j)]))) &&
+    (unfolding acc(UIntArray_unique(arr), write) in
+      arr.contents[intFromRef(j)] ==
+      old((unfolding acc(UIntArray_unique(arr), write) in
+        arr.contents[intFromRef(i)])))
+
+
+method swapEnds(v_this_extension: Ref, fromIndex: Ref, toIndex: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), UIntArray())
+  requires acc(UIntArray_unique(v_this_extension), write)
+  requires isSubtype(typeOf(fromIndex), intType())
+  requires isSubtype(typeOf(toIndex), intType())
+  requires 0 <= intFromRef(fromIndex) &&
+    intFromRef(fromIndex) < intFromRef(toIndex) &&
+    intFromRef(toIndex) <= arraySize(v_this_extension)
+  ensures acc(UIntArray_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(UIntArray_unique(v_this_extension), write) in
+      v_this_extension.contents[intFromRef(fromIndex)] ==
+      old((unfolding acc(UIntArray_unique(v_this_extension), write) in
+        v_this_extension.contents[(let anon_builtin ==
+          (minusInts(toIndex, intToRef(1))) in
+          intFromRef(toIndex) - intFromRef(intToRef(1)))])))
+{
+  if (arraySize(v_this_extension) > 1) {
+    var anon_0: Ref
+    anon_0 := swap(v_this_extension, fromIndex, minusInts(toIndex, intToRef(1)))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+swapEnds.default.toIndex:
+field contents: Seq[Int]
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method Default_toIndex(v_this_extension: Ref, fromIndex: Ref, par_toIndex: Ref)
+  returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), UIntArray())
+  requires acc(UIntArray_unique(v_this_extension), write)
+  requires isSubtype(typeOf(fromIndex), intType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/unsigned_arrays.kt: info: Generated Viper text for share:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method share(arr: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arr), UIntArray())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unsigned_arrays.kt: info: Generated Viper text for sizeAfterMove:
+field contents: Seq[Int]
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method share(arr: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(arr), UIntArray())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method sizeAfterMove(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), UIntArray())
+  requires acc(UIntArray_unique(v_this_extension), write)
+  ensures acc(UIntArray_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var before: Ref
+  var anon: Ref
+  before := intToRef(arraySize(v_this_extension))
+  anon := share(v_this_extension)
+  v_ret_0 := minusInts(intToRef(arraySize(v_this_extension)), before)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/unsigned_arrays.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/unsigned_arrays.kt: info: Generated Viper text for sizeKeepsSharedState:
+field contents: Seq[Int]
+
+field n: Ref
+
+field shared_n: FieldMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sizeKeepsSharedState(arr: Ref, counter: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(arr), UIntArray())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_size: Ref
+  var anon: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, counter, intToRef(1))
+  l0_size := intToRef(arraySize(arr))
+  anon := coerce(sel(sharedRoot().shared_n, counter), intType())
+  assert intFromRef(anon) == 1
+  assert intFromRef(l0_size) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

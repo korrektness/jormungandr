@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArraySet
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isIntrinsicArraySize
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isLoopAccumulator
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayLoop
@@ -192,7 +193,7 @@ internal fun FirQualifiedAccessExpression.accessorModes(
 ): OperandModes {
     val session = context.session
     val takesReceivers = this !in readOnly && stringBuilderIntrinsic(session) == null && property != null &&
-            !(property.isPure(session) && !resolvedType.carriesObject())
+            !property.isIntrinsicArraySize(session) && !(property.isPure(session) && !resolvedType.carriesObject())
     if (!takesReceivers) return allReceiverExpressions.map { it to OperandMode.Read }
     val lent = localOperands(emptyList())
     val gated = toResolvedCallableSymbol()?.let { receiverRequiringModelOwnership(it) }
