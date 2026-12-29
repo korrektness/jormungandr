@@ -442,8 +442,11 @@ private fun StmtConversionContext.builderFacts(
     val predicate = pureLambdaValue(lambda.function, mapOf(parameter to value), lambda.oldState) ?: return emptyList()
     return listOf(ForAllEmbedding(j, listOf(Implies(
         And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)),
-        if (hof == StdlibHof.FilterNotElements) Not(predicate) else predicate,
-    ))))
+        And(
+            source.type.subTypeInvariant().fillHole(value),
+            if (hof == StdlibHof.FilterNotElements) Not(predicate) else predicate,
+        ),
+    )), listOf(IterationSequenceGet(output, j, buildType { nullableAny() }, direct = true))))
 }
 
 private fun StmtConversionContext.convertScopeHof(

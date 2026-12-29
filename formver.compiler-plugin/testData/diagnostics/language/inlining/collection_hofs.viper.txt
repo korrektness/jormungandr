@@ -6538,11 +6538,13 @@ method filteredList(values: Ref, k: Ref) returns (v_ret_0: Ref)
         iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
     invariant |iterationSequenceFromRef(anon_2)| >= 0
     invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-    invariant (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+    invariant (forall anon_builtin_1: Int ::
+        { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
         anon_builtin_1 >= 0 &&
         anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]),
+        intType()) &&
         intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0)
   anon_16 := ltInts(anon_1, iterationSequenceSize(anon_0))
   if (boolFromRef(anon_16)) {
@@ -6577,11 +6579,12 @@ method filteredList(values: Ref, k: Ref) returns (v_ret_0: Ref)
       iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
   assert |iterationSequenceFromRef(anon_2)| >= 0
   assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-  assert (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+  assert (forall anon_builtin_1: Int ::
+      { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
       anon_builtin_1 >= 0 &&
       anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]), intType()) &&
       intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0)
   anon_4 := new()
   inhale acc(ListModel_unique(anon_4), write)
@@ -6766,11 +6769,13 @@ method filterObserverLimits(values: Ref) returns (v_ret_0: Ref)
         iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
     invariant |iterationSequenceFromRef(anon_2)| >= 0
     invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-    invariant (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+    invariant (forall anon_builtin_1: Int ::
+        { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
         anon_builtin_1 >= 0 &&
         anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]),
+        intType()) &&
         intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0)
   anon_16 := ltInts(anon_1, iterationSequenceSize(anon_0))
   if (boolFromRef(anon_16)) {
@@ -6804,11 +6809,12 @@ method filterObserverLimits(values: Ref) returns (v_ret_0: Ref)
       iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
   assert |iterationSequenceFromRef(anon_2)| >= 0
   assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-  assert (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+  assert (forall anon_builtin_1: Int ::
+      { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
       anon_builtin_1 >= 0 &&
       anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]), intType()) &&
       intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0)
   anon_4 := new()
   inhale acc(ListModel_unique(anon_4), write)
@@ -7650,14 +7656,16 @@ method cleanMeasurements(values: Ref, k: Ref) returns (v_ret_0: Ref)
         iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
     invariant |iterationSequenceFromRef(anon_2)| >= 0
     invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-    invariant (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+    invariant (forall anon_builtin_1: Int ::
+        { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
         anon_builtin_1 >= 0 &&
         anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
-        intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0 &&
+        isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]),
+        intType()) &&
+        (intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0 &&
         intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) <
-        2147483647)
+        2147483647))
   anon_26 := ltInts(anon_1, iterationSequenceSize(anon_0))
   if (boolFromRef(anon_26)) {
     var anon_27: Ref
@@ -7694,14 +7702,15 @@ method cleanMeasurements(values: Ref, k: Ref) returns (v_ret_0: Ref)
       iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
   assert |iterationSequenceFromRef(anon_2)| >= 0
   assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-  assert (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+  assert (forall anon_builtin_1: Int ::
+      { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
       anon_builtin_1 >= 0 &&
       anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
-      intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0 &&
+      isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]), intType()) &&
+      (intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0 &&
       intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) <
-      2147483647)
+      2147483647))
   anon_4 := new()
   inhale acc(ListModel_unique(anon_4), write)
   anon_29 := (unfolding acc(ListModel_unique(anon_4), wildcard) in
@@ -8841,3 +8850,1821 @@ method foldInitialValueGrowsReceiver() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/collection_hofs.kt: info: Generated Viper text for Span:
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function g_last(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+method con(par_first: Ref, par_last: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_first), longType())
+  requires isSubtype(typeOf(par_last), longType())
+  ensures isSubtype(typeOf(v_ret_0), Span())
+  ensures longFromRef(g_first(v_ret_0)) == longFromRef(par_first)
+  ensures longFromRef(g_last(v_ret_0)) == longFromRef(par_last)
+  ensures longFromRef(g_first(v_ret_0)) == longFromRef(par_first)
+  ensures longFromRef(g_last(v_ret_0)) == longFromRef(par_last)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Span()
+  anon_0 := par_first
+  inhale longFromRef(g_first(v_ret_0)) == longFromRef(anon_0)
+  anon_1 := par_last
+  inhale longFromRef(g_last(v_ret_0)) == longFromRef(anon_1)
+  fold acc(Span_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Span_unique(v_ret_0), write)
+}
+
+/collection_hofs.kt: info: Generated Viper text for Gauge:
+function g_level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), Gauge())
+  ensures intFromRef(g_level(v_ret_0)) == intFromRef(par_level)
+  ensures intFromRef(g_level(v_ret_0)) == intFromRef(par_level)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Gauge()
+  anon := par_level
+  inhale intFromRef(g_level(v_ret_0)) == intFromRef(anon)
+  fold acc(Gauge_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Gauge_unique(v_ret_0), write)
+}
+
+/collection_hofs.kt: info: Generated Viper text for high:
+function level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method high(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := gtInts(level(this), intToRef(3))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/collection_hofs.kt: info: Generated Viper text for isReversedSpan:
+function first(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function isReversedSpan(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(v_this_extension), Span()) &&
+  (longFromRef(first(v_this_extension)) <
+  longFromRef(last(v_this_extension)) ?
+    -1 :
+    (longFromRef(first(v_this_extension)) >
+    longFromRef(last(v_this_extension)) ?
+      1 :
+      0)) >
+  0)
+}
+
+function last(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+/collection_hofs.kt: info: Generated Viper text for spanFrom:
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function g_last(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+method con(par_first: Ref, par_last: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_first), longType())
+  requires isSubtype(typeOf(par_last), longType())
+  ensures isSubtype(typeOf(ret_1), Span())
+  ensures longFromRef(g_first(ret_1)) == longFromRef(par_first)
+  ensures longFromRef(g_last(ret_1)) == longFromRef(par_last)
+  ensures longFromRef(g_first(ret_1)) == longFromRef(par_first)
+  ensures longFromRef(g_last(ret_1)) == longFromRef(par_last)
+
+
+method spanFrom(par_first: Ref, par_last: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_first), longType())
+  requires isSubtype(typeOf(par_last), longType())
+  ensures isSubtype(typeOf(v_ret_0), Span())
+{
+  v_ret_0 := con(par_first, par_last)
+  inhale typeOf(v_ret_0) == Span()
+  fold acc(Span_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/collection_hofs.kt: info: Generated Viper text for mappedFilterNot:
+function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(v_this)) == 0)
+
+
+function CollectionModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(ListModel_g_size(v_this)) == 0)
+
+
+function ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_5: Int :: anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
+      (anon_builtin_5 >= 0 &&
+      anon_builtin_5 < intFromRef(ListModel_g_size(v_this)) &&
+      equalsRelation(element, f_get(v_this, intToRef(anon_builtin_5)))))
+  ensures (forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
+      anon_builtin_6 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_6 >= 0 &&
+      anon_builtin_6 < intFromRef(ListModel_g_size(v_this)) &&
+      f_get(v_this, intToRef(anon_builtin_6)) == element ==>
+      boolFromRef(result))
+
+
+function f_get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_first(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function g_last(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function immutable_ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  ensures result ==
+    df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this)
+  ensures isSubtype(typeOf(d_Immutable_ListModel_g_size(v_this)), intType())
+  ensures isSubtype(typeOf(d_Immutable_ListModel_f_isEmpty(v_this)), boolType())
+  ensures isSubtype(typeOf(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this)),
+    iterationSequenceType())
+  ensures boolFromRef(d_Immutable_ListModel_f_isEmpty(v_this)) ==
+    (intFromRef(d_Immutable_ListModel_g_size(v_this)) == 0)
+  ensures d_Immutable_ListModel_g_size(v_this) ==
+    d_Immutable_CollectionModel_g_size(v_this)
+  ensures d_Immutable_ListModel_f_isEmpty(v_this) ==
+    d_Immutable_CollectionModel_f_isEmpty(v_this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this) ==
+    df_d_Immutable_CollectionModel_c_IterableModel_f_iterationSequence(v_this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this) ==
+    df_d_Immutable_c_IterableModel_f_iterationSequence(v_this)
+  ensures boolFromRef(boolToRef(|iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this))| ==
+    intFromRef(d_Immutable_ListModel_g_size(v_this)) &&
+    (forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
+      anon_builtin_8 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
+      anon_builtin_8 >= 0 &&
+      anon_builtin_8 <
+      |iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this))| &&
+      anon_builtin_8 < intFromRef(d_Immutable_ListModel_g_size(v_this)) ==>
+      iterationSequenceGet(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this),
+      intToRef(anon_builtin_8)) ==
+      d_Immutable_f_get(v_this, intToRef(anon_builtin_8)))))
+  ensures boolFromRef(geInts(d_Immutable_ListModel_g_size(v_this), intToRef(0)))
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function immutable_ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  ensures result == d_Immutable_ListModel_g_size(v_this)
+  ensures isSubtype(typeOf(d_Immutable_ListModel_g_size(v_this)), intType())
+  ensures isSubtype(typeOf(d_Immutable_ListModel_f_isEmpty(v_this)), boolType())
+  ensures isSubtype(typeOf(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this)),
+    iterationSequenceType())
+  ensures boolFromRef(d_Immutable_ListModel_f_isEmpty(v_this)) ==
+    (intFromRef(d_Immutable_ListModel_g_size(v_this)) == 0)
+  ensures d_Immutable_ListModel_g_size(v_this) ==
+    d_Immutable_CollectionModel_g_size(v_this)
+  ensures d_Immutable_ListModel_f_isEmpty(v_this) ==
+    d_Immutable_CollectionModel_f_isEmpty(v_this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this) ==
+    df_d_Immutable_CollectionModel_c_IterableModel_f_iterationSequence(v_this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this) ==
+    df_d_Immutable_c_IterableModel_f_iterationSequence(v_this)
+  ensures boolFromRef(boolToRef(|iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this))| ==
+    intFromRef(d_Immutable_ListModel_g_size(v_this)) &&
+    (forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
+      anon_builtin_8 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
+      anon_builtin_8 >= 0 &&
+      anon_builtin_8 <
+      |iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this))| &&
+      anon_builtin_8 < intFromRef(d_Immutable_ListModel_g_size(v_this)) ==>
+      iterationSequenceGet(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this),
+      intToRef(anon_builtin_8)) ==
+      d_Immutable_f_get(v_this, intToRef(anon_builtin_8)))))
+  ensures boolFromRef(geInts(d_Immutable_ListModel_g_size(v_this), intToRef(0)))
+  ensures isSubtype(typeOf(result), intType())
+
+
+function indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, f_get(v_this, result))
+  ensures (forall anon_builtin_7: Int ::anon_builtin_7 >= -2147483648 &&
+      anon_builtin_7 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_7 >= 0 &&
+      anon_builtin_7 < intFromRef(result) ==>
+      !equalsRelation(element, f_get(v_this, intToRef(anon_builtin_7))))
+
+
+function isReversedSpan(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(v_this_extension), Span()) &&
+  (longFromRef(g_first(v_this_extension)) <
+  longFromRef(g_last(v_this_extension)) ?
+    -1 :
+    (longFromRef(g_first(v_this_extension)) >
+    longFromRef(g_last(v_this_extension)) ?
+      1 :
+      0)) >
+  0)
+}
+
+method mappedFilterNot(values: Ref, par_last: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), ListModel())
+  requires isSubtype(typeOf(par_last), longType())
+  ensures isSubtype(typeOf(v_ret_0), ListModel())
+  ensures acc(ListModel_unique(v_ret_0), write)
+  ensures (unfolding acc(ListModel_unique(v_ret_0), wildcard) in
+      intFromRef(ListModel_g_size(v_ret_0)) <=
+      intFromRef(immutable_ListModel_g_size(values)))
+  ensures (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      0 <= anon_builtin_0 &&
+      (unfolding acc(ListModel_unique(v_ret_0), wildcard) in
+        anon_builtin_0 < intFromRef(ListModel_g_size(v_ret_0))) ==>
+      (unfolding acc(ListModel_unique(v_ret_0), wildcard) in
+        !boolFromRef(isReversedSpan(typedCollectionElement(f_get(v_ret_0, intToRef(anon_builtin_0)),
+        Span())))))
+{
+  var anon_22: Ref
+  var anon_7: Ref
+  var anon_23: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_24: Ref
+  var anon_6: Ref
+  var anon_25: Ref
+  var anon_8: Ref
+  var anon_26: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_27: Ref
+  var anon_12: Ref
+  var anon_30: Ref
+  anon_0 := values
+  anon_1 := immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0)
+  inhale (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(anon_1)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_1)[anon_builtin_1]), longType()))
+  anon_2 := intToRef(0)
+  anon_3 := iterationSequenceToRef(Seq[Ref]())
+  label cont_0
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(par_last), longType())
+    invariant isSubtype(typeOf(anon_1), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant isSubtype(typeOf(anon_3), iterationSequenceType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+    invariant iterationSequenceFromRef(anon_1) ==
+      iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0))
+    invariant |iterationSequenceFromRef(anon_3)| >= 0
+    invariant |iterationSequenceFromRef(anon_3)| == intFromRef(anon_2)
+  anon_24 := ltInts(anon_2, iterationSequenceSize(anon_1))
+  if (boolFromRef(anon_24)) {
+    var anon_5: Ref
+    var v_ret_6: Ref
+    var anon_4: Ref
+    anon_4 := iterationSequenceGet(anon_1, anon_2)
+    inhale isSubtype(typeOf(anon_4), longType())
+    v_ret_6 := spanFrom(anon_4, par_last)
+    goto lbl_ret_6
+    label lbl_ret_6
+    anon_5 := v_ret_6
+    anon_3 := iterationSequenceAppend(anon_3, iterationSequenceToRef(Seq(anon_5)))
+    anon_2 := plusInts(anon_2, intToRef(1))
+    goto cont_0
+  }
+  label break_0
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(par_last), longType())
+  assert isSubtype(typeOf(anon_1), iterationSequenceType())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert isSubtype(typeOf(anon_3), iterationSequenceType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+  assert iterationSequenceFromRef(anon_1) ==
+    iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0))
+  assert |iterationSequenceFromRef(anon_3)| >= 0
+  assert |iterationSequenceFromRef(anon_3)| == intFromRef(anon_2)
+  anon_6 := new()
+  inhale acc(ListModel_unique(anon_6), write)
+  anon_25 := (unfolding acc(ListModel_unique(anon_6), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_6))
+  inhale iterationSequenceFromRef(anon_25) ==
+    iterationSequenceFromRef(anon_3)
+  anon_23 := anon_6
+  anon_7 := anon_23
+  anon_26 := (unfolding acc(ListModel_unique(anon_7), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_7))
+  anon_8 := anon_26
+  inhale (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 &&
+      anon_builtin_3 < |iterationSequenceFromRef(anon_8)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_8)[anon_builtin_3]), Span()))
+  anon_9 := intToRef(0)
+  anon_10 := iterationSequenceToRef(Seq[Ref]())
+  label cont_1
+    invariant acc(ListModel_unique(anon_7), write)
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(par_last), longType())
+    invariant isSubtype(typeOf(anon_8), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_7), ListModel())
+    invariant isSubtype(typeOf(anon_9), intType())
+    invariant isSubtype(typeOf(anon_10), iterationSequenceType())
+    invariant intFromRef(anon_9) >= 0
+    invariant intFromRef(anon_9) <= |iterationSequenceFromRef(anon_8)|
+    invariant (unfolding acc(ListModel_unique(anon_7), wildcard) in
+        iterationSequenceFromRef(anon_8) ==
+        iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(anon_7)))
+    invariant |iterationSequenceFromRef(anon_10)| >= 0
+    invariant |iterationSequenceFromRef(anon_10)| <= intFromRef(anon_9)
+    invariant (forall anon_builtin_4: Int ::
+        { iterationSequenceFromRef(anon_10)[anon_builtin_4] }
+        -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+        anon_builtin_4 >= 0 &&
+        anon_builtin_4 < |iterationSequenceFromRef(anon_10)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_10)[anon_builtin_4]),
+        Span()) &&
+        !boolFromRef(isReversedSpan(iterationSequenceFromRef(anon_10)[anon_builtin_4])))
+  anon_27 := ltInts(anon_9, iterationSequenceSize(anon_8))
+  if (boolFromRef(anon_27)) {
+    var anon_28: Ref
+    var v_ret_7: Ref
+    var anon_11: Ref
+    anon_11 := iterationSequenceGet(anon_8, anon_9)
+    inhale isSubtype(typeOf(anon_11), Span())
+    v_ret_7 := isReversedSpan(anon_11)
+    goto lbl_ret_7
+    label lbl_ret_7
+    anon_28 := v_ret_7
+    if (boolFromRef(anon_28)) {
+    } else {
+      var anon_29: Ref
+      anon_29 := iterationSequenceGet(anon_8, anon_9)
+      inhale isSubtype(typeOf(anon_29), Span())
+      anon_10 := iterationSequenceAppend(anon_10, iterationSequenceToRef(Seq(anon_29)))
+    }
+    anon_9 := plusInts(anon_9, intToRef(1))
+    goto cont_1
+  }
+  label break_1
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(par_last), longType())
+  assert isSubtype(typeOf(anon_8), iterationSequenceType())
+  assert isSubtype(typeOf(anon_7), ListModel())
+  assert isSubtype(typeOf(anon_9), intType())
+  assert isSubtype(typeOf(anon_10), iterationSequenceType())
+  assert intFromRef(anon_9) >= 0
+  assert intFromRef(anon_9) <= |iterationSequenceFromRef(anon_8)|
+  assert (unfolding acc(ListModel_unique(anon_7), wildcard) in
+      iterationSequenceFromRef(anon_8) ==
+      iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(anon_7)))
+  assert |iterationSequenceFromRef(anon_10)| >= 0
+  assert |iterationSequenceFromRef(anon_10)| <= intFromRef(anon_9)
+  assert (forall anon_builtin_4: Int ::
+      { iterationSequenceFromRef(anon_10)[anon_builtin_4] }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
+      anon_builtin_4 < |iterationSequenceFromRef(anon_10)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_10)[anon_builtin_4]), Span()) &&
+      !boolFromRef(isReversedSpan(iterationSequenceFromRef(anon_10)[anon_builtin_4])))
+  anon_12 := new()
+  inhale acc(ListModel_unique(anon_12), write)
+  anon_30 := (unfolding acc(ListModel_unique(anon_12), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_12))
+  inhale iterationSequenceFromRef(anon_30) ==
+    iterationSequenceFromRef(anon_10)
+  anon_22 := anon_12
+  v_ret_0 := anon_22
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method spanFrom(par_first: Ref, par_last: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(par_first), longType())
+  requires isSubtype(typeOf(par_last), longType())
+  ensures isSubtype(typeOf(ret_5), Span())
+
+
+/collection_hofs.kt: info: Generated Viper text for filterNotKeepsRejected:
+function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(v_this)) == 0)
+
+
+function CollectionModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(ListModel_g_size(v_this)) == 0)
+
+
+function ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(ListModel_g_size(v_this)) &&
+      equalsRelation(element, f_get(v_this, intToRef(anon_builtin_3)))))
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(ListModel_g_size(v_this)) &&
+      f_get(v_this, intToRef(anon_builtin_4)) == element ==>
+      boolFromRef(result))
+
+
+function f_get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function first(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function immutable_ListModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  ensures result ==
+    df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this)
+  ensures isSubtype(typeOf(d_Immutable_ListModel_g_size(v_this)), intType())
+  ensures isSubtype(typeOf(d_Immutable_ListModel_f_isEmpty(v_this)), boolType())
+  ensures isSubtype(typeOf(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this)),
+    iterationSequenceType())
+  ensures boolFromRef(d_Immutable_ListModel_f_isEmpty(v_this)) ==
+    (intFromRef(d_Immutable_ListModel_g_size(v_this)) == 0)
+  ensures d_Immutable_ListModel_g_size(v_this) ==
+    d_Immutable_CollectionModel_g_size(v_this)
+  ensures d_Immutable_ListModel_f_isEmpty(v_this) ==
+    d_Immutable_CollectionModel_f_isEmpty(v_this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this) ==
+    df_d_Immutable_CollectionModel_c_IterableModel_f_iterationSequence(v_this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this) ==
+    df_d_Immutable_c_IterableModel_f_iterationSequence(v_this)
+  ensures boolFromRef(boolToRef(|iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this))| ==
+    intFromRef(d_Immutable_ListModel_g_size(v_this)) &&
+    (forall anon_builtin_6: Int ::anon_builtin_6 >= -2147483648 &&
+      anon_builtin_6 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_6)), intType()) ==>
+      anon_builtin_6 >= 0 &&
+      anon_builtin_6 <
+      |iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this))| &&
+      anon_builtin_6 < intFromRef(d_Immutable_ListModel_g_size(v_this)) ==>
+      iterationSequenceGet(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(v_this),
+      intToRef(anon_builtin_6)) ==
+      d_Immutable_f_get(v_this, intToRef(anon_builtin_6)))))
+  ensures boolFromRef(geInts(d_Immutable_ListModel_g_size(v_this), intToRef(0)))
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), ListModel())
+  requires acc(ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, f_get(v_this, result))
+  ensures (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_5 >= 0 &&
+      anon_builtin_5 < intFromRef(result) ==>
+      !equalsRelation(element, f_get(v_this, intToRef(anon_builtin_5))))
+
+
+function isReversedSpan(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(v_this_extension), Span()) &&
+  (longFromRef(first(v_this_extension)) <
+  longFromRef(last(v_this_extension)) ?
+    -1 :
+    (longFromRef(first(v_this_extension)) >
+    longFromRef(last(v_this_extension)) ?
+      1 :
+      0)) >
+  0)
+}
+
+function last(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+method filterNotKeepsRejected(values: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), ListModel())
+  ensures isSubtype(typeOf(v_ret_0), ListModel())
+  ensures acc(ListModel_unique(v_ret_0), write)
+  ensures (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      0 <= anon_builtin_0 &&
+      (unfolding acc(ListModel_unique(v_ret_0), wildcard) in
+        anon_builtin_0 < intFromRef(ListModel_g_size(v_ret_0))) ==>
+      (unfolding acc(ListModel_unique(v_ret_0), wildcard) in
+        boolFromRef(isReversedSpan(typedCollectionElement(f_get(v_ret_0, intToRef(anon_builtin_0)),
+        Span())))))
+{
+  var anon_15: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_16: Ref
+  var anon_5: Ref
+  var anon_19: Ref
+  anon_0 := values
+  anon_1 := immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0)
+  inhale (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(anon_1)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_1)[anon_builtin_1]), Span()))
+  anon_2 := intToRef(0)
+  anon_3 := iterationSequenceToRef(Seq[Ref]())
+  label cont
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(anon_1), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant isSubtype(typeOf(anon_3), iterationSequenceType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+    invariant iterationSequenceFromRef(anon_1) ==
+      iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0))
+    invariant |iterationSequenceFromRef(anon_3)| >= 0
+    invariant |iterationSequenceFromRef(anon_3)| <= intFromRef(anon_2)
+    invariant (forall anon_builtin_2: Int ::
+        { iterationSequenceFromRef(anon_3)[anon_builtin_2] }
+        -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
+        anon_builtin_2 >= 0 &&
+        anon_builtin_2 < |iterationSequenceFromRef(anon_3)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_2]),
+        Span()) &&
+        !boolFromRef(isReversedSpan(iterationSequenceFromRef(anon_3)[anon_builtin_2])))
+  anon_16 := ltInts(anon_2, iterationSequenceSize(anon_1))
+  if (boolFromRef(anon_16)) {
+    var anon_17: Ref
+    var v_ret_4: Ref
+    var anon_4: Ref
+    anon_4 := iterationSequenceGet(anon_1, anon_2)
+    inhale isSubtype(typeOf(anon_4), Span())
+    v_ret_4 := isReversedSpan(anon_4)
+    goto lbl_ret_4
+    label lbl_ret_4
+    anon_17 := v_ret_4
+    if (boolFromRef(anon_17)) {
+    } else {
+      var anon_18: Ref
+      anon_18 := iterationSequenceGet(anon_1, anon_2)
+      inhale isSubtype(typeOf(anon_18), Span())
+      anon_3 := iterationSequenceAppend(anon_3, iterationSequenceToRef(Seq(anon_18)))
+    }
+    anon_2 := plusInts(anon_2, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(anon_1), iterationSequenceType())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert isSubtype(typeOf(anon_3), iterationSequenceType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+  assert iterationSequenceFromRef(anon_1) ==
+    iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0))
+  assert |iterationSequenceFromRef(anon_3)| >= 0
+  assert |iterationSequenceFromRef(anon_3)| <= intFromRef(anon_2)
+  assert (forall anon_builtin_2: Int ::
+      { iterationSequenceFromRef(anon_3)[anon_builtin_2] }
+      -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(anon_3)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_2]), Span()) &&
+      !boolFromRef(isReversedSpan(iterationSequenceFromRef(anon_3)[anon_builtin_2])))
+  anon_5 := new()
+  inhale acc(ListModel_unique(anon_5), write)
+  anon_19 := (unfolding acc(ListModel_unique(anon_5), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_5))
+  inhale iterationSequenceFromRef(anon_19) ==
+    iterationSequenceFromRef(anon_3)
+  anon_15 := anon_5
+  v_ret_0 := anon_15
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/collection_hofs.kt: info: Generated Viper text for filterNotElementProperties:
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_3)) == element ==>
+      boolFromRef(result))
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_4))))
+
+
+function last(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+method filterNotElementProperties(values: Ref, k: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), ListModel())
+  requires acc(ListModel_unique(values), write)
+  requires isSubtype(typeOf(k), intType())
+  requires (unfolding acc(ListModel_unique(values), wildcard) in
+      intFromRef(ListModel_g_size(values)) > 0)
+  ensures acc(ListModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon_14: Ref
+  var anon_0: Ref
+  var anon_15: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_16: Ref
+  var anon_4: Ref
+  var anon_19: Ref
+  var anon_20: Ref
+  anon_15 := (unfolding acc(ListModel_unique(values), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(values))
+  anon_0 := anon_15
+  inhale (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(anon_0)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_0)[anon_builtin_0]), Span()))
+  anon_1 := intToRef(0)
+  anon_2 := iterationSequenceToRef(Seq[Ref]())
+  label cont
+    invariant acc(ListModel_unique(values), write)
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(k), intType())
+    invariant isSubtype(typeOf(anon_0), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant isSubtype(typeOf(anon_2), iterationSequenceType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |iterationSequenceFromRef(anon_0)|
+    invariant (unfolding acc(ListModel_unique(values), wildcard) in
+        iterationSequenceFromRef(anon_0) ==
+        iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
+    invariant |iterationSequenceFromRef(anon_2)| >= 0
+    invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
+    invariant (forall anon_builtin_1: Int ::
+        { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+        anon_builtin_1 >= 0 &&
+        anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]),
+        Span()) &&
+        !((longFromRef(first(iterationSequenceFromRef(anon_2)[anon_builtin_1])) <
+        longFromRef(last(iterationSequenceFromRef(anon_2)[anon_builtin_1])) ?
+          -1 :
+          (longFromRef(first(iterationSequenceFromRef(anon_2)[anon_builtin_1])) >
+          longFromRef(last(iterationSequenceFromRef(anon_2)[anon_builtin_1])) ?
+            1 :
+            0)) >
+        0))
+  anon_16 := ltInts(anon_1, iterationSequenceSize(anon_0))
+  if (boolFromRef(anon_16)) {
+    var anon_17: Ref
+    var v_ret_3: Ref
+    var anon_3: Ref
+    anon_3 := iterationSequenceGet(anon_0, anon_1)
+    inhale isSubtype(typeOf(anon_3), Span())
+    v_ret_3 := gtInts(compareToLongLong(first(anon_3), last(anon_3)), intToRef(0))
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_17 := v_ret_3
+    if (boolFromRef(anon_17)) {
+    } else {
+      var anon_18: Ref
+      anon_18 := iterationSequenceGet(anon_0, anon_1)
+      inhale isSubtype(typeOf(anon_18), Span())
+      anon_2 := iterationSequenceAppend(anon_2, iterationSequenceToRef(Seq(anon_18)))
+    }
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(k), intType())
+  assert isSubtype(typeOf(anon_0), iterationSequenceType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert isSubtype(typeOf(anon_2), iterationSequenceType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |iterationSequenceFromRef(anon_0)|
+  assert (unfolding acc(ListModel_unique(values), wildcard) in
+      iterationSequenceFromRef(anon_0) ==
+      iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
+  assert |iterationSequenceFromRef(anon_2)| >= 0
+  assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
+  assert (forall anon_builtin_1: Int ::
+      { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]), Span()) &&
+      !((longFromRef(first(iterationSequenceFromRef(anon_2)[anon_builtin_1])) <
+      longFromRef(last(iterationSequenceFromRef(anon_2)[anon_builtin_1])) ?
+        -1 :
+        (longFromRef(first(iterationSequenceFromRef(anon_2)[anon_builtin_1])) >
+        longFromRef(last(iterationSequenceFromRef(anon_2)[anon_builtin_1])) ?
+          1 :
+          0)) >
+      0))
+  anon_4 := new()
+  inhale acc(ListModel_unique(anon_4), write)
+  anon_19 := (unfolding acc(ListModel_unique(anon_4), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_4))
+  inhale iterationSequenceFromRef(anon_19) ==
+    iterationSequenceFromRef(anon_2)
+  anon_14 := anon_4
+  l0_result := anon_14
+  if (0 <= intFromRef(k)) {
+    var anon_21: Ref
+    anon_21 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        ListModel_g_size(l0_result))
+    anon_20 := ltInts(k, anon_21)
+  } else {
+    anon_20 := boolToRef(false)}
+  if (boolFromRef(anon_20)) {
+    var anon_22: Ref
+    var anon_23: Ref
+    var anon_24: Ref
+    var anon_25: Ref
+    var anon_26: Ref
+    var anon_27: Ref
+    var anon_28: Ref
+    var anon_29: Ref
+    refute false
+    anon_23 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        get(l0_result, k))
+    anon_22 := anon_23
+    inhale isSubtype(typeOf(anon_22), Span())
+    anon_25 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        get(l0_result, k))
+    anon_24 := anon_25
+    inhale isSubtype(typeOf(anon_24), Span())
+    assert (longFromRef(first(anon_22)) < longFromRef(last(anon_24)) ?
+        -1 :
+        (longFromRef(first(anon_22)) > longFromRef(last(anon_24)) ? 1 : 0)) <=
+      0
+    anon_27 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        get(l0_result, k))
+    anon_26 := anon_27
+    inhale isSubtype(typeOf(anon_26), Span())
+    anon_29 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        get(l0_result, k))
+    anon_28 := anon_29
+    inhale isSubtype(typeOf(anon_28), Span())
+    assert (longFromRef(first(anon_26)) < longFromRef(last(anon_28)) ?
+        -1 :
+        (longFromRef(first(anon_26)) > longFromRef(last(anon_28)) ? 1 : 0)) <
+      0
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/collection_hofs.kt: info: Generated Viper text for filterNotWritingPredicate:
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_3)) == element ==>
+      boolFromRef(result))
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_4))))
+
+
+function last(this: Ref): Ref
+  requires isSubtype(typeOf(this), Span())
+  ensures isSubtype(typeOf(result), longType())
+
+
+method filterNotWritingPredicate(values: Ref, k: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), ListModel())
+  requires acc(ListModel_unique(values), write)
+  requires isSubtype(typeOf(k), intType())
+  ensures acc(ListModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var limit: Ref
+  var l0_result: Ref
+  var anon_14: Ref
+  var anon_0: Ref
+  var anon_15: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_16: Ref
+  var anon_4: Ref
+  var anon_19: Ref
+  var anon_20: Ref
+  limit := longToRef(0)
+  anon_15 := (unfolding acc(ListModel_unique(values), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(values))
+  anon_0 := anon_15
+  inhale (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(anon_0)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_0)[anon_builtin_0]), Span()))
+  anon_1 := intToRef(0)
+  anon_2 := iterationSequenceToRef(Seq[Ref]())
+  label cont
+    invariant acc(ListModel_unique(values), write)
+    invariant isSubtype(typeOf(limit), longType())
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(k), intType())
+    invariant isSubtype(typeOf(anon_0), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant isSubtype(typeOf(anon_2), iterationSequenceType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |iterationSequenceFromRef(anon_0)|
+    invariant (unfolding acc(ListModel_unique(values), wildcard) in
+        iterationSequenceFromRef(anon_0) ==
+        iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
+    invariant |iterationSequenceFromRef(anon_2)| >= 0
+    invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
+  anon_16 := ltInts(anon_1, iterationSequenceSize(anon_0))
+  if (boolFromRef(anon_16)) {
+    var anon_17: Ref
+    var v_ret_2: Ref
+    var anon_3: Ref
+    anon_3 := iterationSequenceGet(anon_0, anon_1)
+    inhale isSubtype(typeOf(anon_3), Span())
+    limit := first(anon_3)
+    v_ret_2 := gtInts(compareToLongLong(last(anon_3), limit), intToRef(0))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_17 := v_ret_2
+    if (boolFromRef(anon_17)) {
+    } else {
+      var anon_18: Ref
+      anon_18 := iterationSequenceGet(anon_0, anon_1)
+      inhale isSubtype(typeOf(anon_18), Span())
+      anon_2 := iterationSequenceAppend(anon_2, iterationSequenceToRef(Seq(anon_18)))
+    }
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(limit), longType())
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(k), intType())
+  assert isSubtype(typeOf(anon_0), iterationSequenceType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert isSubtype(typeOf(anon_2), iterationSequenceType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |iterationSequenceFromRef(anon_0)|
+  assert (unfolding acc(ListModel_unique(values), wildcard) in
+      iterationSequenceFromRef(anon_0) ==
+      iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
+  assert |iterationSequenceFromRef(anon_2)| >= 0
+  assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
+  anon_4 := new()
+  inhale acc(ListModel_unique(anon_4), write)
+  anon_19 := (unfolding acc(ListModel_unique(anon_4), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_4))
+  inhale iterationSequenceFromRef(anon_19) ==
+    iterationSequenceFromRef(anon_2)
+  anon_14 := anon_4
+  l0_result := anon_14
+  if (0 <= intFromRef(k)) {
+    var anon_21: Ref
+    anon_21 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        ListModel_g_size(l0_result))
+    anon_20 := ltInts(k, anon_21)
+  } else {
+    anon_20 := boolToRef(false)}
+  if (boolFromRef(anon_20)) {
+    var anon_22: Ref
+    var anon_23: Ref
+    anon_23 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        get(l0_result, k))
+    anon_22 := anon_23
+    inhale isSubtype(typeOf(anon_22), Span())
+    assert (longFromRef(last(anon_22)) < longFromRef(limit) ?
+        -1 :
+        (longFromRef(last(anon_22)) > longFromRef(limit) ? 1 : 0)) <=
+      0
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/collection_hofs.kt: info: Generated Viper text for filterNotOpenPredicate:
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_3)) == element ==>
+      boolFromRef(result))
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_4))))
+
+
+function level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method filterNotOpenPredicate(values: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), ListModel())
+  requires acc(ListModel_unique(values), write)
+  requires isSubtype(typeOf(k), intType())
+  ensures acc(ListModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon_14: Ref
+  var anon_0: Ref
+  var anon_15: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_16: Ref
+  var anon_4: Ref
+  var anon_19: Ref
+  var anon_20: Ref
+  anon_15 := (unfolding acc(ListModel_unique(values), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(values))
+  anon_0 := anon_15
+  inhale (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(anon_0)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_0)[anon_builtin_0]), Gauge()))
+  anon_1 := intToRef(0)
+  anon_2 := iterationSequenceToRef(Seq[Ref]())
+  label cont
+    invariant acc(ListModel_unique(values), write)
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(k), intType())
+    invariant isSubtype(typeOf(anon_0), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant isSubtype(typeOf(anon_2), iterationSequenceType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |iterationSequenceFromRef(anon_0)|
+    invariant (unfolding acc(ListModel_unique(values), wildcard) in
+        iterationSequenceFromRef(anon_0) ==
+        iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
+    invariant |iterationSequenceFromRef(anon_2)| >= 0
+    invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
+  anon_16 := ltInts(anon_1, iterationSequenceSize(anon_0))
+  if (boolFromRef(anon_16)) {
+    var anon_17: Ref
+    var v_ret_3: Ref
+    var anon_3: Ref
+    anon_3 := iterationSequenceGet(anon_0, anon_1)
+    inhale isSubtype(typeOf(anon_3), Gauge())
+    v_ret_3 := high(anon_3)
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_17 := v_ret_3
+    if (boolFromRef(anon_17)) {
+    } else {
+      var anon_18: Ref
+      anon_18 := iterationSequenceGet(anon_0, anon_1)
+      inhale isSubtype(typeOf(anon_18), Gauge())
+      anon_2 := iterationSequenceAppend(anon_2, iterationSequenceToRef(Seq(anon_18)))
+    }
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(k), intType())
+  assert isSubtype(typeOf(anon_0), iterationSequenceType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert isSubtype(typeOf(anon_2), iterationSequenceType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |iterationSequenceFromRef(anon_0)|
+  assert (unfolding acc(ListModel_unique(values), wildcard) in
+      iterationSequenceFromRef(anon_0) ==
+      iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
+  assert |iterationSequenceFromRef(anon_2)| >= 0
+  assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
+  anon_4 := new()
+  inhale acc(ListModel_unique(anon_4), write)
+  anon_19 := (unfolding acc(ListModel_unique(anon_4), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_4))
+  inhale iterationSequenceFromRef(anon_19) ==
+    iterationSequenceFromRef(anon_2)
+  anon_14 := anon_4
+  l0_result := anon_14
+  if (0 <= intFromRef(k)) {
+    var anon_21: Ref
+    anon_21 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        ListModel_g_size(l0_result))
+    anon_20 := ltInts(k, anon_21)
+  } else {
+    anon_20 := boolToRef(false)}
+  if (boolFromRef(anon_20)) {
+    var anon_22: Ref
+    var anon_23: Ref
+    anon_23 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        get(l0_result, k))
+    anon_22 := anon_23
+    inhale isSubtype(typeOf(anon_22), Gauge())
+    assert intFromRef(level(anon_22)) <= 3
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method high(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(ret_2), boolType())
+
+
+/collection_hofs.kt: info: Generated Viper text for Tally:
+field bf_count: Ref
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Tally())
+  ensures isSubtype(typeOf(v_ret_0), Tally()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Tally()
+  v_ret_0.bf_count := par_count
+  fold acc(Tally_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tally_unique(v_ret_0), write)
+}
+
+/collection_hofs.kt: info: Generated Viper text for Holder:
+field count: Ref
+
+function g_tally(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), Tally())
+
+
+method con(par_tally: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_tally), Tally())
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures g_tally(v_ret_0) == par_tally
+  ensures g_tally(v_ret_0) == par_tally
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder()
+  anon := par_tally
+  inhale g_tally(v_ret_0) == anon
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/collection_hofs.kt: info: Generated Viper text for raise:
+field count: Ref
+
+method raise(tally: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tally), Tally())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/collection_hofs.kt: info: Generated Viper text for filterNotSharedState:
+field count: Ref
+
+field shared_count: FieldMap
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, f_get(this, intToRef(anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(ListModel_g_size(this)) &&
+      f_get(this, intToRef(anon_builtin_3)) == element ==>
+      boolFromRef(result))
+
+
+function f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_tally(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), Tally())
+
+
+function immutable_ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  ensures result ==
+    df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this)
+  ensures isSubtype(typeOf(d_Immutable_ListModel_g_size(this)), intType())
+  ensures isSubtype(typeOf(d_Immutable_ListModel_f_isEmpty(this)), boolType())
+  ensures isSubtype(typeOf(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this)),
+    iterationSequenceType())
+  ensures boolFromRef(d_Immutable_ListModel_f_isEmpty(this)) ==
+    (intFromRef(d_Immutable_ListModel_g_size(this)) == 0)
+  ensures d_Immutable_ListModel_g_size(this) ==
+    d_Immutable_CollectionModel_g_size(this)
+  ensures d_Immutable_ListModel_f_isEmpty(this) ==
+    d_Immutable_CollectionModel_f_isEmpty(this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this) ==
+    df_d_Immutable_CollectionModel_c_IterableModel_f_iterationSequence(this)
+  ensures df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this) ==
+    df_d_Immutable_c_IterableModel_f_iterationSequence(this)
+  ensures boolFromRef(boolToRef(|iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this))| ==
+    intFromRef(d_Immutable_ListModel_g_size(this)) &&
+    (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 <
+      |iterationSequenceFromRef(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this))| &&
+      anon_builtin_5 < intFromRef(d_Immutable_ListModel_g_size(this)) ==>
+      iterationSequenceGet(df_d_Immutable_ListModel_c_IterableModel_f_iterationSequence(this),
+      intToRef(anon_builtin_5)) ==
+      d_Immutable_f_get(this, intToRef(anon_builtin_5)))))
+  ensures boolFromRef(geInts(d_Immutable_ListModel_g_size(this), intToRef(0)))
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, f_get(this, result))
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(result) ==>
+      !equalsRelation(element, f_get(this, intToRef(anon_builtin_4))))
+
+
+method filterNotSharedState(values: Ref, other: Ref, k: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(values), ListModel())
+  requires isSubtype(typeOf(other), Tally())
+  requires isSubtype(typeOf(k), intType())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon_15: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_16: Ref
+  var anon_5: Ref
+  var anon_20: Ref
+  var anon_21: Ref
+  anon_0 := values
+  anon_1 := immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0)
+  inhale (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(anon_1)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_1)[anon_builtin_0]), Holder()))
+  anon_2 := intToRef(0)
+  anon_3 := iterationSequenceToRef(Seq[Ref]())
+  label cont
+    invariant acc(sharedRoot().shared_count, write)
+    invariant isSubtype(typeOf(values), ListModel())
+    invariant isSubtype(typeOf(other), Tally())
+    invariant isSubtype(typeOf(k), intType())
+    invariant isSubtype(typeOf(anon_1), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant isSubtype(typeOf(anon_3), iterationSequenceType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+    invariant iterationSequenceFromRef(anon_1) ==
+      iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0))
+    invariant |iterationSequenceFromRef(anon_3)| >= 0
+    invariant |iterationSequenceFromRef(anon_3)| <= intFromRef(anon_2)
+    invariant (forall anon_builtin_1: Int ::
+        { iterationSequenceFromRef(anon_3)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+        anon_builtin_1 >= 0 &&
+        anon_builtin_1 < |iterationSequenceFromRef(anon_3)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_1]),
+        Holder()) &&
+        !(intFromRef(coerce(sel(sharedRoot().shared_count, g_tally(iterationSequenceFromRef(anon_3)[anon_builtin_1])),
+        intType())) >
+        0))
+  anon_16 := ltInts(anon_2, iterationSequenceSize(anon_1))
+  if (boolFromRef(anon_16)) {
+    var anon_17: Ref
+    var v_ret_2: Ref
+    var anon_4: Ref
+    var anon_18: Ref
+    anon_4 := iterationSequenceGet(anon_1, anon_2)
+    inhale isSubtype(typeOf(anon_4), Holder())
+    anon_18 := coerce(sel(sharedRoot().shared_count, g_tally(anon_4)), intType())
+    v_ret_2 := gtInts(anon_18, intToRef(0))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_17 := v_ret_2
+    if (boolFromRef(anon_17)) {
+    } else {
+      var anon_19: Ref
+      anon_19 := iterationSequenceGet(anon_1, anon_2)
+      inhale isSubtype(typeOf(anon_19), Holder())
+      anon_3 := iterationSequenceAppend(anon_3, iterationSequenceToRef(Seq(anon_19)))
+    }
+    anon_2 := plusInts(anon_2, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(values), ListModel())
+  assert isSubtype(typeOf(other), Tally())
+  assert isSubtype(typeOf(k), intType())
+  assert isSubtype(typeOf(anon_1), iterationSequenceType())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert isSubtype(typeOf(anon_3), iterationSequenceType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+  assert iterationSequenceFromRef(anon_1) ==
+    iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_0))
+  assert |iterationSequenceFromRef(anon_3)| >= 0
+  assert |iterationSequenceFromRef(anon_3)| <= intFromRef(anon_2)
+  assert (forall anon_builtin_1: Int ::
+      { iterationSequenceFromRef(anon_3)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(anon_3)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_3)[anon_builtin_1]), Holder()) &&
+      !(intFromRef(coerce(sel(sharedRoot().shared_count, g_tally(iterationSequenceFromRef(anon_3)[anon_builtin_1])),
+      intType())) >
+      0))
+  anon_5 := new()
+  inhale acc(ListModel_unique(anon_5), write)
+  anon_20 := (unfolding acc(ListModel_unique(anon_5), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_5))
+  inhale iterationSequenceFromRef(anon_20) ==
+    iterationSequenceFromRef(anon_3)
+  anon_15 := anon_5
+  l0_result := anon_15
+  if (0 <= intFromRef(k)) {
+    var anon_22: Ref
+    anon_22 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        ListModel_g_size(l0_result))
+    anon_21 := ltInts(k, anon_22)
+  } else {
+    anon_21 := boolToRef(false)}
+  if (boolFromRef(anon_21)) {
+    var anon_23: Ref
+    var anon_24: Ref
+    var anon_25: Ref
+    var anon_26: Ref
+    var anon_27: Ref
+    var anon_28: Ref
+    var anon_29: Ref
+    anon_24 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        f_get(l0_result, k))
+    anon_23 := anon_24
+    inhale isSubtype(typeOf(anon_23), Holder())
+    anon_25 := coerce(sel(sharedRoot().shared_count, g_tally(anon_23)), intType())
+    assert intFromRef(anon_25) <= 0
+    anon_26 := raise(other)
+    anon_28 := (unfolding acc(ListModel_unique(l0_result), wildcard) in
+        f_get(l0_result, k))
+    anon_27 := anon_28
+    inhale isSubtype(typeOf(anon_27), Holder())
+    anon_29 := coerce(sel(sharedRoot().shared_count, g_tally(anon_27)), intType())
+    assert intFromRef(anon_29) <= 0
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method raise(par_tally: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(par_tally), Tally())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(ret_3), unitType())

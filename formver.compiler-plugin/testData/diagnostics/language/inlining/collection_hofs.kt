@@ -270,3 +270,67 @@ fun <!VERIFICATION_SKIPPED!>foldInitialValueReassignsReceiver<!>() {
     var values: @Unique MutableList<Int> = mutableListOf()
     <!UNSUPPORTED_OWNERSHIP!>values<!>.fold(run { values = mutableListOf(); 0 }) { total, _ -> total }
 }
+
+data <!VIPER_TEXT!>class Span<!>(val first: Long, val last: Long)
+
+open <!VIPER_TEXT!>class Gauge<!>(val level: Int) {
+    open fun <!VIPER_TEXT!>high<!>(): Boolean = level > 3
+}
+
+@Pure
+fun Any?.<!VIPER_TEXT!>isReversedSpan<!>(): Boolean = this is Span && first > last
+
+fun <!VIPER_TEXT!>spanFrom<!>(first: Long, last: Long): Span = Span(first, last)
+
+fun <!VIPER_TEXT!>mappedFilterNot<!>(values: @Immutable List<Long>, last: Long): @Unique List<Span> {
+    postconditions<List<Span>> { result ->
+        result.size <= values.size
+        forAll<Int> { j -> (0 <= j && j < result.size) implies !result[j].isReversedSpan() }
+    }
+    return values.map { spanFrom(it, last) }.filterNot { it.isReversedSpan() }
+}
+
+fun <!VIPER_TEXT!>filterNotKeepsRejected<!>(values: @Immutable List<Span>): @Unique List<Span> {
+    postconditions<List<Span>> { result ->
+        forAll<Int> { j -> (0 <= j && j < result.size) implies result[j].isReversedSpan() }
+    }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return values.filterNot { it.isReversedSpan() }<!>
+}
+
+fun <!VIPER_TEXT!>filterNotElementProperties<!>(values: @Unique @Borrowed List<Span>, k: Int) {
+    preconditions { values.size > 0 }
+    val result: @Unique List<Span> = values.filterNot { it.first > it.last }
+    if (0 <= k && k < result.size) {
+        refute(false)
+        verify(result[k].first <= result[k].last)
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result[k].first < result[k].last<!>)
+    }
+}
+
+fun <!VIPER_TEXT!>filterNotWritingPredicate<!>(values: @Unique @Borrowed List<Span>, k: Int) {
+    var limit = 0L
+    val result: @Unique List<Span> = values.filterNot { limit = it.first; it.last > limit }
+    if (0 <= k && k < result.size) verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result[k].last <= limit<!>)
+}
+
+fun <!VIPER_TEXT!>filterNotOpenPredicate<!>(values: @Unique @Borrowed List<Gauge>, k: Int) {
+    val result: @Unique List<Gauge> = values.filterNot { it.high() }
+    if (0 <= k && k < result.size) verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result[k].level <= 3<!>)
+}
+
+<!VIPER_TEXT!>class Tally<!>(var count: Int)
+
+<!VIPER_TEXT!>class Holder<!>(val tally: Tally)
+
+fun <!VIPER_TEXT!>raise<!>(tally: Tally) {
+    tally.count = 9
+}
+
+fun <!VIPER_TEXT!>filterNotSharedState<!>(values: @Immutable List<Holder>, other: Tally, k: Int) {
+    val result: @Unique List<Holder> = values.filterNot { it.tally.count > 0 }
+    if (0 <= k && k < result.size) {
+        verify(result[k].tally.count <= 0)
+        raise(other)
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result[k].tally.count <= 0<!>)
+    }
+}

@@ -144,11 +144,13 @@ method rejected(values: Ref, k: Ref) returns (v_ret_0: Ref)
         iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
     invariant |iterationSequenceFromRef(anon_2)| >= 0
     invariant |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-    invariant (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+    invariant (forall anon_builtin_1: Int ::
+        { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
         anon_builtin_1 >= 0 &&
         anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]),
+        intType()) &&
         !(intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0))
   anon_16 := ltInts(anon_1, iterationSequenceSize(anon_0))
   if (boolFromRef(anon_16)) {
@@ -184,11 +186,12 @@ method rejected(values: Ref, k: Ref) returns (v_ret_0: Ref)
       iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(values)))
   assert |iterationSequenceFromRef(anon_2)| >= 0
   assert |iterationSequenceFromRef(anon_2)| <= intFromRef(anon_1)
-  assert (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+  assert (forall anon_builtin_1: Int ::
+      { iterationSequenceFromRef(anon_2)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
       anon_builtin_1 >= 0 &&
       anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_2)[anon_builtin_1]), intType()) &&
       !(intFromRef(iterationSequenceFromRef(anon_2)[anon_builtin_1]) > 0))
   anon_4 := new()
   inhale acc(ListModel_unique(anon_4), write)
@@ -1712,11 +1715,13 @@ method doubled(values: Ref, k: Ref) returns (v_ret_0: Ref)
       iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_7))
     invariant |iterationSequenceFromRef(anon_10)| >= 0
     invariant |iterationSequenceFromRef(anon_10)| <= intFromRef(anon_9)
-    invariant (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-        anon_builtin_3 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+    invariant (forall anon_builtin_3: Int ::
+        { iterationSequenceFromRef(anon_10)[anon_builtin_3] }
+        -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
         anon_builtin_3 >= 0 &&
         anon_builtin_3 < |iterationSequenceFromRef(anon_10)| ==>
+        isSubtype(typeOf(iterationSequenceFromRef(anon_10)[anon_builtin_3]),
+        intType()) &&
         intFromRef(iterationSequenceFromRef(anon_10)[anon_builtin_3]) > 10)
   anon_30 := ltInts(anon_9, iterationSequenceSize(anon_8))
   if (boolFromRef(anon_30)) {
@@ -1751,11 +1756,12 @@ method doubled(values: Ref, k: Ref) returns (v_ret_0: Ref)
     iterationSequenceFromRef(immutable_ListModel_c_IterableModel_f_iterationSequence(anon_7))
   assert |iterationSequenceFromRef(anon_10)| >= 0
   assert |iterationSequenceFromRef(anon_10)| <= intFromRef(anon_9)
-  assert (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-      anon_builtin_3 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+  assert (forall anon_builtin_3: Int ::
+      { iterationSequenceFromRef(anon_10)[anon_builtin_3] }
+      -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
       anon_builtin_3 >= 0 &&
       anon_builtin_3 < |iterationSequenceFromRef(anon_10)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_10)[anon_builtin_3]), intType()) &&
       intFromRef(iterationSequenceFromRef(anon_10)[anon_builtin_3]) > 10)
   anon_12 := new()
   inhale acc(ListModel_unique(anon_12), write)

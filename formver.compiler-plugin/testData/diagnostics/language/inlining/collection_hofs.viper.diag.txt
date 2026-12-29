@@ -25,3 +25,13 @@
 /collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
