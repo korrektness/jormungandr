@@ -46,7 +46,8 @@ outside one, the call evaluates its arguments, and a specification-only function
 ## The build that verifies
 
 Make the Kotlin version a property, and apply Jormungandr only when verifying. The plugin version and the repository that
-holds it go in `settings.gradle.kts`; the [README](../README.md) describes how to publish Jormungandr to the local repository:
+holds it go in `settings.gradle.kts`. First publish Jormungandr to the local repository as
+[Getting started](../README.md#getting-started) describes, which installs its Silicon fork before publishing:
 
 ```kotlin
 pluginManagement {
@@ -91,7 +92,8 @@ The CI job compiles the JVM target with the Kotlin version named in
 ./gradlew compileKotlinJvm -Pverify -PkotlinVersion=2.5.0
 ```
 
-The job needs Z3 and a larger compiler stack; see the [README](../README.md). A failed proof fails the compilation. The
+The job needs [Z3](../README.md#z3) and a larger compiler stack and metaspace, as in
+[Getting started](../README.md#3-verify-a-function). A failed proof fails the compilation. The
 line that starts with `SnaKt verified` gives the number of verified declarations and names the
 [trust report](soundness.md#the-trust-report), which lists what the proofs assume.
 

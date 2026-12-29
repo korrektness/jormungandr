@@ -20,7 +20,9 @@ Jormungandr is a fork of [SnaKt](https://github.com/JetBrains/SnaKt); see
 [Differences from SnaKt](#differences-from-snakt). It keeps SnaKt's plugin ID, package names and artifact names, and its
 messages and contributor documentation still use the name SnaKt.
 
+- [Getting started](#getting-started): build the plugin and verify your first function.
 - [Writing specifications](SPECIFICATIONS.md): contracts, ownership and supported Kotlin constructs.
+- [Verified projects](docs/verified-projects.md): proofs about code from existing Kotlin projects.
 - [Adopting Jormungandr in an existing project](docs/adoption.md): verifying code that ships with another Kotlin version
   or for other targets than the JVM.
 - [Configuration reference](docs/configuration.md): Gradle settings, compiler options and conversion-only runs.
@@ -28,6 +30,114 @@ messages and contributor documentation still use the name SnaKt.
 - [Architecture](docs/architecture.md): the path from Kotlin source to a proof, and the files that own each stage.
 - [Development](docs/developing.md): tests and repository checks.
 - [AGENTS.md](AGENTS.md): the entry point for coding agents.
+
+## Getting started
+
+These steps build the plugin from source, prove one function and then break it. No part of the plugin is in a central
+repository, so you publish it to your local Maven repository.
+
+### 1. Install the prerequisites
+
+- Git, JDK 21 and [sbt](https://www.scala-sbt.org/).
+- Z3 4.16.0, from its [release page](https://github.com/Z3Prover/z3/releases/tag/z3-4.16.0). Set `Z3_EXE` to the
+  absolute path of its `bin/z3`, or put `z3` on `PATH`; see [Z3](#z3).
+
+### 2. Install the Silicon fork, then publish the plugin
+
+The plugin builds against a fork of the Silicon verifier that is not in any remote repository. Install it **first**,
+because publishing the plugin fails without it:
+
+```sh
+git clone https://github.com/korrektness/jormungandr.git
+cd jormungandr
+git clone --recursive https://github.com/jesyspa/silicon.git ../silicon
+git -C ../silicon checkout "$(sed -n 's/^silicon = ".*_fork-\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+git -C ../silicon submodule update --init --recursive
+agent-scripts/install-silicon.sh ../silicon
+./gradlew publishToMavenLocal
+```
+
+The `sed` command reads the Silicon commit from [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+[Publishing Silicon](docs/publish-silicon.md#installing-a-fork-build) explains how to reinstall a version.
+
+### 3. Verify a function
+
+Create a directory `hello-jormungandr` next to the `jormungandr` checkout, with these three files.
+
+`settings.gradle.kts` lets Gradle find the plugin in the local Maven repository:
+
+```kotlin
+pluginManagement {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = "hello-jormungandr"
+```
+
+`build.gradle.kts` applies it. The local repository appears again, because the compiler plugin and the annotations
+library are dependencies of the project:
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.kotlin.formver") version "0.1.0-SNAPSHOT"
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+kotlin {
+    kotlinDaemonJvmArgs = listOf("-Xss30m", "-XX:MaxMetaspaceSize=1g")
+}
+```
+
+The verifier needs the larger stack and metaspace: with the default metaspace, the Kotlin daemon runs out of memory
+after roughly a dozen compilations.
+
+The third file, src/main/kotlin/Max.kt, holds a function and its specification:
+
+```kotlin
+import org.jetbrains.kotlin.formver.plugin.*
+
+fun max(a: Int, b: Int): Int {
+    postconditions<Int> { result -> result >= a && result >= b }
+    return if (a >= b) a else b
+}
+```
+
+Compile it with the Gradle wrapper of the checkout, from the `jormungandr` directory:
+
+```sh
+./gradlew -p ../hello-jormungandr compileKotlin
+```
+
+The build succeeds and reports the proof:
+
+```text
+SnaKt verified 1 declaration; none relies on trusted assumptions. Details: <path to trust-report.txt>
+```
+
+### 4. Break it
+
+In Max.kt, change `else b` to `else a`, so that the function returns `a` even when `b` is larger, and compile again.
+The code is still valid Kotlin, but the build fails:
+
+```text
+e: .../Max.kt:5:5 Could not establish the postcondition on this return.
+```
+
+Restore `else b` and the build passes again.
+
+To apply the plugin to your own project, make the same changes to its build files. If it ships with another Kotlin
+version or for other targets than the JVM, see [Adopting Jormungandr in an existing project](docs/adoption.md). The
+[`separate-verification`](formver.gradle-plugin/testData/consumer/separate-verification) test project is a complete
+example of that setup.
 
 ## What it supports
 
@@ -89,81 +199,10 @@ To move code from SnaKt to Jormungandr:
 Both projects publish the same plugin ID, artifact names and version, `0.1.0-SNAPSHOT`, so publishing one to the local Maven
 repository overwrites the other.
 
-## Structure
+## Using the plugin
 
-This repository consists of three published parts:
-
-- `formver.compiler-plugin`: a K2 compiler plugin that performs formal verification.
-  It is published twice: the plain artifact runs against `kotlinc`, while
-  `formver.compiler-plugin-embeddable` runs against `kotlin-compiler-embeddable`,
-  the compiler Gradle builds with.
-- `formver.gradle-plugin`: a Gradle plugin that loads the compiler plugin.
-- `formver.annotations`: definitions that are used for adding specifications
-  to your code.
-
-Additionally, `formver.common` contains some code shared between these parts.
-
-At present, we do not distribute any part of the plugin through a central repository.
-If you would like to use the plugin, clone it and use the `publishToMavenLocal`
-task to put it in your local repository.
-
-## Running the plugin
-
-Once you've published to your local Maven repository, you can use the Gradle
-plugin to enable verification of your project.
-The [`separate-verification`](formver.gradle-plugin/testData/consumer/separate-verification) test project is a complete
-example.
-
-### Setup
-
-In your `settings.gradle.kts`, configure your Gradle plugin repositories to allow local plugins:
-
-```kotlin
-pluginManagement {
-    repositories {
-        mavenCentral()
-        mavenLocal()
-    }
-}
-```
-
-Then in `build.gradle.kts`, enable the plugin. Make sure that you also enable the Maven
-local repository here: it's necessary to find the compiler plugin for the plugin.
-
-```kotlin
-plugins {
-    kotlin("jvm") version "2.5.0"
-    id("org.jetbrains.kotlin.formver") version "0.1.0-SNAPSHOT"
-}
-
-repositories {
-    mavenCentral()
-    mavenLocal()
-}
-```
-
-The compiler plugin is packaged as a shaded jar: a single jar containing the plugin and
-its runtime dependencies, including Silicon and Scala (~40 MB). This lets the compiler
-load the plugin without a separate dependency classpath. The Kotlin compiler itself is
-not bundled; it is supplied by `kotlinc` or Gradle.
-
-Increase the stack size and metaspace of the Kotlin Daemon to accommodate the plugin:
-without a larger metaspace the daemon dies with `OutOfMemoryError: Metaspace` after
-roughly a dozen compiles.
-
-```kotlin
-kotlin {
-    // Set stack size to 30mb and raise the metaspace limit
-    kotlinDaemonJvmArgs = listOf("-Xss30m", "-XX:MaxMetaspaceSize=1g")
-}
-```
-
-To verify a project that ships with another Kotlin version or for other targets than
-the JVM, see [Adopting Jormungandr in an existing project](docs/adoption.md).
-
-### Plugin configuration
-
-Plugin options can be enabled using the `formver` configuration block:
+The Gradle plugin adds the dependency on `formver.annotations`, which holds the definitions you write specifications
+with. Set options in the `formver` block:
 
 ```kotlin
 formver {
@@ -171,22 +210,18 @@ formver {
 }
 ```
 
-See the [configuration reference](docs/configuration.md) for every option,
-selection of checks and diagnostic visibility.
+See the [configuration reference](docs/configuration.md) for every option, selection of checks and diagnostic
+visibility.
 
-### Annotations
-
-The plugin provides a number of annotations to add specifications to your code.
-Applying the Gradle plugin automatically adds a dependency on `formver.annotations`.
+The compiler plugin is a shaded jar of about 40 MB that holds the plugin and its runtime dependencies, including
+Silicon and Scala, so it needs no dependency classpath. It does not include the Kotlin compiler.
 
 ### Running from the command line
 
-Use a `kotlinc` version matching the build's Kotlin version in
-[`gradle/libs.versions.toml`](gradle/libs.versions.toml).
-[Install Silicon](docs/publish-silicon.md#installing-a-fork-build), then build the shaded compiler
-plugin with `./gradlew :formver.compiler-plugin:shadowJar` and the annotation
-library with `./gradlew :formver.annotations:jar`. Load the compiler plugin with
-`-Xplugin` and put the annotation library on the source classpath:
+Use a `kotlinc` of the Kotlin version in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). After
+[installing the Silicon fork](#2-install-the-silicon-fork-then-publish-the-plugin), build the shaded compiler plugin
+with `./gradlew :formver.compiler-plugin:shadowJar` and the annotation library with `./gradlew :formver.annotations:jar`.
+Load the compiler plugin with `-Xplugin` and put the annotation library on the source classpath:
 
 ```sh
 kotlinc -Xplugin=path-to-plugin.jar \
@@ -199,19 +234,21 @@ The [configuration reference](docs/configuration.md) maps Gradle settings to
 
 ### Z3
 
-The plugin verifies with the SMT solver Z3, version 4.16.0, which it runs as an
-external binary. It finds the binary through the `Z3_EXE` environment
-variable: either an absolute path, or a command name looked up on `PATH`.
-When `Z3_EXE` is unset, it looks up `z3` on `PATH`.
+The plugin runs Z3 4.16.0 as an external binary. It reads the `Z3_EXE` environment variable, which holds an absolute
+path or a command name to look up on `PATH`. When `Z3_EXE` is unset, it looks up `z3` on `PATH`. Without a usable
+binary, compilation fails with `SOLVER_UNAVAILABLE`.
 
-The build's verification test tasks provide Z3 themselves. They use `Z3_EXE`
-when it is an absolute path to a file. Otherwise they download the official
-4.16.0 release for Linux, macOS or Windows (x64 or arm64), check its SHA-256,
-and cache it under the Gradle user home in `formver/z3`.
+The repository's own verification tests provide Z3 themselves: they use `Z3_EXE` when it is an absolute path to a file,
+and otherwise download the 4.16.0 release for Linux, macOS or Windows (x64 or arm64), check its SHA-256 and cache it
+under the Gradle user home in `formver/z3`.
 
-To use the plugin outside the tests, download v4.16.0 from the
-[Releases page](https://github.com/Z3Prover/z3/releases/tag/z3-4.16.0) and put
-its `bin/z3` on `PATH` or point `Z3_EXE` at it.
+## Modules
+
+- `formver.compiler-plugin`: the K2 compiler plugin that verifies. The plain artifact runs against `kotlinc`;
+  `formver.compiler-plugin-embeddable` runs against `kotlin-compiler-embeddable`, the compiler Gradle builds with.
+- `formver.gradle-plugin`: the Gradle plugin that loads the compiler plugin.
+- `formver.annotations`: the definitions you write specifications with.
+- `formver.common`: code these parts share.
 
 ## Contributing
 
