@@ -53,6 +53,49 @@ internal fun LinearizationContext.assertInBounds(array: Exp, index: Exp, arraySy
     }
 }
 
+internal fun LinearizationVisitor.arrayElementRead(
+    read: ExpEmbedding,
+    receiver: ExpEmbedding,
+    indexExpression: ExpEmbedding,
+    receiverOwned: Boolean,
+    arraySymbol: FirBasedSymbol<*>?,
+    column: ElementColumn,
+): Linearizable = object : DirectResultLinearizable(read, this) {
+    override fun toViperUnusedResult(ctx: LinearizationContext) {
+        val value = toViper(ctx)
+        if (ctx is PureExpLinearizer) ctx.evaluateUnused(value)
+    }
+
+    override fun toViper(ctx: LinearizationContext): Exp {
+        val array = snapshotBefore(receiver.accept(this@arrayElementRead).toViper(ctx), listOf(indexExpression), ctx)
+        val index = indexExpression.accept(this@arrayElementRead).toViperBuiltinType(ctx)
+        if (column.held) {
+            val heldRead = ctx.addSharedLawElementRead(array, column, index, read.type) ?: ctx.picturedElement(read, array, index)
+            if (heldRead != null) return heldRead
+        }
+        val path = ctx.ownedReceiverPath(receiver, receiverOwned)
+        val primitive = column.arrayClass
+        if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF)
+            ctx.assertInBounds(array, index, arraySymbol, generic = primitive == null)
+        if (!receiverOwned) {
+            val sharedRead = ctx.readSharedElement(receiver, array, column, index, read.type, listOf(receiver, indexExpression))
+            if (sharedRead != null) return sharedRead
+        }
+        val pos = ctx.source.asPosition
+        return if (primitive == null) {
+            ctx.addOwnedRead(
+                GenericArrayEmbedding.uniquePredicateAccess(array, pos),
+                GenericArrayEmbedding.element(array, index, pos), read.type, path, valueIsReference = true,
+            )
+        } else {
+            ctx.addOwnedRead(
+                primitive.uniquePredicateAccess(array, pos),
+                PrimitiveArrayEmbedding.element(array, index, pos), read.type, path, valueIsReference = false,
+            )
+        }
+    }
+}
+
 /**
  * The contents of the array [value] that [source] evaluated to and no held path names, in the form of an owned array:
  * the shared elements when these have a column and the array is not [owned], and otherwise unknown.

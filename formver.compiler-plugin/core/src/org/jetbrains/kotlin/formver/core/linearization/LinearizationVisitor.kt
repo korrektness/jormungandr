@@ -1360,25 +1360,8 @@ data class LinearizationVisitor(
             GenericArrayEmbedding.allNull(e.array.linearize().toViper(ctx), ctx.source.asPosition)
     }
 
-    override fun visitGenericArrayGet(e: GenericArrayGet): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            val value = toViper(ctx)
-            if (ctx is PureExpLinearizer) ctx.evaluateUnused(value)
-        }
-
-        override fun toViper(ctx: LinearizationContext): Exp {
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index), ctx)
-            val index = e.index.linearize().toViperBuiltinType(ctx)
-            val column = ElementColumn(null, e.held)
-            if (e.held) (ctx.addSharedLawElementRead(array, column, index, e.type) ?: ctx.picturedElement(e, array, index))?.let { return it }
-            val path = ctx.ownedReceiverPath(e.array, e.receiverOwned)
-            if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF)
-                ctx.assertInBounds(array, index, e.arraySymbol, generic = true)
-            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type, listOf(e.array, e.index))?.let { return it }
-            return ctx.addOwnedRead(GenericArrayEmbedding.uniquePredicateAccess(array, ctx.source.asPosition),
-                GenericArrayEmbedding.element(array, index, ctx.source.asPosition), e.type, path, valueIsReference = true)
-        }
-    }
+    override fun visitGenericArrayGet(e: GenericArrayGet): Linearizable =
+        arrayElementRead(e, e.array, e.index, e.receiverOwned, e.arraySymbol, ElementColumn(null, e.held))
 
     override fun visitArrayIndexOf(e: ArrayIndexOf): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
@@ -1421,24 +1404,8 @@ data class LinearizationVisitor(
             e.kind.allZero(e.array.linearize().toViper(ctx), ctx.source.asPosition)
     }
 
-    override fun visitPrimitiveArrayGet(e: PrimitiveArrayGet): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            val value = toViper(ctx)
-            if (ctx is PureExpLinearizer) ctx.evaluateUnused(value)
-        }
-
-        override fun toViper(ctx: LinearizationContext): Exp {
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index), ctx)
-            val index = e.index.linearize().toViperBuiltinType(ctx)
-            val column = ElementColumn(e.kind, e.held)
-            if (e.held) (ctx.addSharedLawElementRead(array, column, index, e.type) ?: ctx.picturedElement(e, array, index))?.let { return it }
-            val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned)
-            if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF) ctx.assertInBounds(array, index, e.arraySymbol)
-            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type, listOf(e.array, e.index))?.let { return it }
-            val pos = ctx.source.asPosition
-            return ctx.addOwnedRead(e.kind.uniquePredicateAccess(array, pos), PrimitiveArrayEmbedding.element(array, index, pos), e.type, arrayPath)
-        }
-    }
+    override fun visitPrimitiveArrayGet(e: PrimitiveArrayGet): Linearizable =
+        arrayElementRead(e, e.array, e.index, e.receiverOwned, e.arraySymbol, ElementColumn(e.kind, e.held))
 
     override fun visitUnconstrainedOwnedValue(e: UnconstrainedOwnedValue): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
