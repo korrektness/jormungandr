@@ -1,0 +1,23 @@
+/cross_file.kt: info: Generated Viper text for wrong:
+function wrong(): Ref
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 1
+{
+  intToRef(0)
+}
+
+/cross_file.kt: info: Generated Viper text for postcondition:
+function wrong(): Ref
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 1
+{
+  intToRef(0)
+}
+
+method postcondition() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := wrong()
+  goto lbl_ret_0
+  label lbl_ret_0
+}

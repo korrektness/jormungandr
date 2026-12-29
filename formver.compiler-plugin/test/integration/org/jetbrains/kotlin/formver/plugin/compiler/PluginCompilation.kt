@@ -16,9 +16,9 @@ import java.nio.file.Paths
 private fun location(type: Class<*>) = Paths.get(type.protectionDomain.codeSource.location.toURI()).toString()
 
 /**
- * A compiler process that loads the plugin jar and runs [z3], or has no usable Z3 without it. The tests of a run share the latter.
+ * A compiler process that loads the plugin jar and has no usable Z3. The tests of a run share it.
  */
-internal class PluginCompiler(private val z3: String? = null) : ExtensionContext.Store.CloseableResource {
+internal class PluginCompiler : ExtensionContext.Store.CloseableResource {
     private val scratch = Files.createTempDirectory("plugin-compiler").toFile()
     private val process = start()
     private val requests = DataOutputStream(process.outputStream.buffered())
@@ -34,17 +34,15 @@ internal class PluginCompiler(private val z3: String? = null) : ExtensionContext
             PluginCompilerProcess::class.java.name,
         ).redirectError(ProcessBuilder.Redirect.INHERIT)
         builder.environment()["XDG_CACHE_HOME"] = scratch.resolve("compiler-cache").absolutePath
-        builder.environment()["Z3_EXE"] = z3 ?: scratch.resolve("missing-z3").absolutePath
+        builder.environment()["Z3_EXE"] = scratch.resolve("missing-z3").absolutePath
         return builder.start()
     }
 
     /** Compiles [files] to [destination] with the plugin [options]. Returns the compiler's exit code and output. */
     @Synchronized
-    fun compile(
-        files: List<File>, destination: File, options: List<String>, classpath: List<String>, lightTree: Boolean = false,
-    ): Pair<Int, String> {
+    fun compile(files: List<File>, destination: File, options: List<String>, classpath: List<String>): Pair<Int, String> {
         val arguments = listOf(
-            "-no-stdlib", "-no-reflect", "-Xreport-all-warnings", "-Xuse-fir-lt=$lightTree",
+            "-no-stdlib", "-no-reflect", "-Xreport-all-warnings", "-Xuse-fir-lt=false",
             "-classpath", (listOf(location(KotlinVersion::class.java)) + classpath).joinToString(File.pathSeparator),
             "-d", destination.path,
             "-Xplugin=" + System.getProperty("formver.pluginJar"),

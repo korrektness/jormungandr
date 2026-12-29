@@ -47,7 +47,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             else -> obligationMessage(failure)
         }
         val origin = failure.foreignOrigin?.let {
-            "\nThis comes from code in another file, checked for this declaration: ${quoted(it) ?: "<no source text>"}"
+            "\nThis comes from code in another file, checked for this declaration: ${quoted(it, failure.primary) ?: "<no source text>"}"
         }.orEmpty()
         val backend = failure.backend
         val styled = when (style) {
@@ -65,22 +65,9 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 "old" -> "old(${it.path})"
                 else -> "old[$label](${it.path})"
             }
-            val location = it.source?.let(::counterexampleLocation)?.let { location -> " ($location)" }.orEmpty()
+            val location = it.source?.let { source -> counterexampleLocation(source, failure.primary) }?.let { location -> " ($location)" }.orEmpty()
             "  $path = ${counterexampleValue(it.value)}$location"
         }
-    }
-
-    private fun counterexampleLocation(source: org.jetbrains.kotlin.KtSourceElement): String? {
-        val text = when (source) {
-            is org.jetbrains.kotlin.KtPsiSourceElement -> source.psi.containingFile.text
-            is org.jetbrains.kotlin.KtLightSourceElement -> source.treeStructure.toString(source.treeStructure.root).toString()
-            else -> return null
-        }
-        val before = text.take(source.startOffset)
-        val line = before.count { it == '\n' }.toLong() + 1
-        val column = before.length.toLong() - before.lastIndexOf('\n').toLong()
-        val file = (source as? org.jetbrains.kotlin.KtPsiSourceElement)?.psi?.containingFile?.name
-        return "${file?.let { "$it:" }.orEmpty()}$line:$column"
     }
 
     private fun counterexampleValue(value: CounterexampleValue): String = when (value) {
@@ -271,7 +258,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             is KotlinCondition.DivisionByZero -> "Could not establish a nonzero divisor for ${operator(condition.operation)}."
             is KotlinCondition.CastFailure -> "Could not establish that the cast operand has runtime type ${condition.target}."
             is KotlinCondition.NullAssertion -> "Could not establish that the operand of !! is non-null."
-            is KotlinCondition.Proof -> proofMessage(condition)
+            is KotlinCondition.Proof -> proofMessage(condition, failure.primary)
             is KotlinCondition.ExceptionEscape -> exceptionEscapeMessage(condition)
             is PurityCondition -> purityMessage(condition)
             is ConversionOwnershipCondition -> conversionOwnershipMessage(condition)
@@ -326,7 +313,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         return "Could not establish that '${condition.index}' of 'String.${condition.member}' $bound."
     }
 
-    private fun proofMessage(condition: KotlinCondition.Proof): String {
+    private fun proofMessage(condition: KotlinCondition.Proof, primary: org.jetbrains.kotlin.KtSourceElement?): String {
         val message = when (condition.clause) {
             KotlinCondition.ProofClause.ASSERTION -> "Could not establish the assertion."
             KotlinCondition.ProofClause.REFUTATION -> "Could not refute the condition."
@@ -362,16 +349,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.THROWS_ONLY_IF ->
                 "Could not establish the 'throwsOnlyIf' condition${condition.declaration?.let { " of '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }.orEmpty()} where an exception may leave it here."
         }
-        val clause = condition.clauseSource?.let(::quoted) ?: return message
+        val clause = condition.clauseSource?.let { quoted(it, primary) } ?: return message
         return "$message\nFailing clause: $clause"
-    }
-
-    /** The text of [source], clipped and quoted, with its location; null when it has no text. */
-    private fun quoted(source: org.jetbrains.kotlin.KtSourceElement): String? {
-        val text = source.text?.toString()?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val shown = if (text.length > MAX_CLAUSE_LENGTH) text.take(MAX_CLAUSE_LENGTH) + "..." else text
-        val location = counterexampleLocation(source)?.let { " ($it)" }.orEmpty()
-        return "`$shown`$location"
     }
 
     private fun translationMessage(kind: FailureKind, condition: KotlinCondition.Translation): String = when (kind) {
@@ -485,7 +464,6 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
     }
 
     private const val MAX_SITE_SNIPPET_LENGTH = 40
-    private const val MAX_CLAUSE_LENGTH = 80
 
     private fun siteSnippet(site: KtSourceElement?): String? {
         val text = site?.text?.lineSequence()?.firstOrNull()?.trim() ?: return null
