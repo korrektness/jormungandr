@@ -98,24 +98,11 @@ val TypeEmbedding.injection
 
 /** Whether a value of [this] type, nullable or not, may carry an object. */
 val TypeEmbedding.carriesObject: Boolean
-    get() = pretype != UnitTypeEmbedding && copy(flags = flags.copy(nullable = false)).injectionOrNull == null
+    get() = pretype !is ValueTypeEmbedding
 
+/**
+ * The injection of the values of [this] type into `Ref`. It is `null` for a type that carries an object, but also for
+ * a nullable type and `Unit`, so its absence does not mean that a value carries an object; [carriesObject] answers that.
+ */
 val TypeEmbedding.injectionOrNull: Injection?
-    get() =
-        if (flags.nullable) null
-        else when (this.pretype) {
-            StringTypeEmbedding -> RuntimeTypeDomain.stringInjection
-            MultisetTypeEmbedding -> RuntimeTypeDomain.multisetInjection
-            IterationSequenceTypeEmbedding -> RuntimeTypeDomain.iterationSequenceInjection
-            CharTypeEmbedding -> RuntimeTypeDomain.charInjection
-            IntTypeEmbedding -> RuntimeTypeDomain.intInjection
-            LongTypeEmbedding -> RuntimeTypeDomain.longInjection
-            ShortTypeEmbedding -> RuntimeTypeDomain.shortInjection
-            ByteTypeEmbedding -> RuntimeTypeDomain.byteInjection
-            BooleanTypeEmbedding -> RuntimeTypeDomain.boolInjection
-            UByteTypeEmbedding -> RuntimeTypeDomain.ubyteInjection
-            UShortTypeEmbedding -> RuntimeTypeDomain.ushortInjection
-            UIntTypeEmbedding -> RuntimeTypeDomain.uintInjection
-            ULongTypeEmbedding -> RuntimeTypeDomain.ulongInjection
-            else -> null
-        }
+    get() = if (flags.nullable) null else (pretype as? ValueTypeEmbedding)?.injection

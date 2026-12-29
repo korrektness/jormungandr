@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
+import org.jetbrains.kotlin.formver.uniqueness.plugin.ValueType
 import org.jetbrains.kotlin.formver.uniqueness.plugin.iterationSequenceClassId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.multisetClassId
 
@@ -41,19 +42,7 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
     )
     type is ConeIntersectionType -> embedComponents(type.intersectedTypes.toList(), markedNullable = false)
 
-    type.isString -> {
-        val stringClassSymbol = type.toClassSymbol(converter.session) as FirRegularClassSymbol
-        stringClassSymbol.propertySymbols.forEach {
-            converter.embedProperty(it)
-        }
-        string()
-    }
-
-    type.isUnit -> unit()
-    type.isChar -> char()
-    type.isInt -> int()
-    type.isBoolean -> boolean()
-    integerPretype(type) != null -> existing(integerPretype(type)!!)
+    type.nonNullableValueType() != null -> embedValueType(type, type.nonNullableValueType()!!)
     type.isNothing -> nothing()
     type.canBeNull(converter.session) -> embedNullable(type)
     type.isSomeFunctionType(converter.session) -> function {
@@ -68,18 +57,6 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
     }
 
     type.isAny -> any()
-    type is ConeClassLikeType && type.lookupTag.classId == iterationSequenceClassId -> {
-        converter.typeResolver.markIterationSequenceUsed()
-        iterationSequence()
-    }
-    type is ConeClassLikeType && type.lookupTag.classId == multisetClassId -> {
-        val element = type.typeArguments.single().type
-        if (element !is ConeTypeParameterType && element?.isInt != true) {
-            throw UnsupportedFeatureException(null, "type `${type.renderReadable()}`, a `Multiset` whose element type is not `Int`")
-        }
-        converter.typeResolver.markMultisetUsed()
-        multiset()
-    }
     type is ConeClassLikeType -> when (val classLikeSymbol = type.toClassSymbol(converter.session)) {
         is FirRegularClassSymbol -> existing(converter.embedClass(classLikeSymbol))
         is FirAnonymousObjectSymbol -> if (with(converter) { classLikeSymbol.fir.eligibleSuperclass() } != null) {
@@ -145,13 +122,41 @@ private fun TypeBuilder.embedComponents(components: List<ConeKotlinType>, marked
 private fun unimplementedTypeEmbedding(type: ConeKotlinType): Nothing =
     throw UnsupportedFeatureException(null, "type `${type.renderReadable()}`")
 
-private fun integerPretype(type: ConeKotlinType): PretypeEmbedding? = when {
-    type.isLong -> LongTypeEmbedding
-    type.isShort -> ShortTypeEmbedding
-    type.isByte -> ByteTypeEmbedding
-    type.isUByte -> UByteTypeEmbedding
-    type.isUShort -> UShortTypeEmbedding
-    type.isUInt -> UIntTypeEmbedding
-    type.isULong -> ULongTypeEmbedding
-    else -> null
+private fun ConeKotlinType.nonNullableValueType(): ValueType? =
+    (this as? ConeClassLikeType)?.takeIf { !it.isMarkedNullable }?.let { ValueType.of(it.lookupTag.classId) }
+
+context(converter: ProgramConverter)
+private fun TypeBuilder.embedValueType(type: ConeKotlinType, valueType: ValueType): PretypeBuilder {
+    when (valueType) {
+        ValueType.STRING -> (type.toClassSymbol(converter.session) as FirRegularClassSymbol).propertySymbols.forEach {
+            converter.embedProperty(it)
+        }
+        ValueType.MULTISET -> {
+            val element = type.typeArguments.single().type
+            if (element !is ConeTypeParameterType && element?.isInt != true) {
+                throw UnsupportedFeatureException(null, "type `${type.renderReadable()}`, a `Multiset` whose element type is not `Int`")
+            }
+            converter.typeResolver.markMultisetUsed()
+        }
+        ValueType.ITERATION_SEQUENCE -> converter.typeResolver.markIterationSequenceUsed()
+        else -> Unit
+    }
+    return existing(valueType.embedding())
+}
+
+private fun ValueType.embedding(): ValueTypeEmbedding = when (this) {
+    ValueType.INT -> IntTypeEmbedding
+    ValueType.LONG -> LongTypeEmbedding
+    ValueType.SHORT -> ShortTypeEmbedding
+    ValueType.BYTE -> ByteTypeEmbedding
+    ValueType.UBYTE -> UByteTypeEmbedding
+    ValueType.USHORT -> UShortTypeEmbedding
+    ValueType.UINT -> UIntTypeEmbedding
+    ValueType.ULONG -> ULongTypeEmbedding
+    ValueType.BOOLEAN -> BooleanTypeEmbedding
+    ValueType.CHAR -> CharTypeEmbedding
+    ValueType.STRING -> StringTypeEmbedding
+    ValueType.UNIT -> UnitTypeEmbedding
+    ValueType.MULTISET -> MultisetTypeEmbedding
+    ValueType.ITERATION_SEQUENCE -> IterationSequenceTypeEmbedding
 }

@@ -20,27 +20,35 @@ val multisetClassId = ClassId(FqName("org.jetbrains.kotlin.formver.plugin"), Nam
 
 val iterationSequenceClassId = ClassId(FqName("org.jetbrains.kotlin.formver.plugin"), Name.identifier("IterationSequence"))
 
-private val valueTypeClassIds = setOf(
-    StandardClassIds.Int,
-    StandardClassIds.Long,
-    StandardClassIds.Short,
-    StandardClassIds.Byte,
-    StandardClassIds.UByte,
-    StandardClassIds.UShort,
-    StandardClassIds.UInt,
-    StandardClassIds.ULong,
-    StandardClassIds.Boolean,
-    StandardClassIds.Char,
-    StandardClassIds.String,
-    StandardClassIds.Unit,
-    multisetClassId,
-    iterationSequenceClassId,
-)
+/** The Kotlin types whose values, nullable or not, carry no object. A type not listed here may carry one. */
+enum class ValueType(val classId: ClassId) {
+    INT(StandardClassIds.Int),
+    LONG(StandardClassIds.Long),
+    SHORT(StandardClassIds.Short),
+    BYTE(StandardClassIds.Byte),
+    UBYTE(StandardClassIds.UByte),
+    USHORT(StandardClassIds.UShort),
+    UINT(StandardClassIds.UInt),
+    ULONG(StandardClassIds.ULong),
+    BOOLEAN(StandardClassIds.Boolean),
+    CHAR(StandardClassIds.Char),
+    STRING(StandardClassIds.String),
+    UNIT(StandardClassIds.Unit),
+    MULTISET(multisetClassId),
+    ITERATION_SEQUENCE(iterationSequenceClassId);
+
+    companion object {
+        private val byClassId = entries.associateBy { it.classId }
+
+        /** The value type that [classId] names, or `null` when a value of the class may carry an object. */
+        fun of(classId: ClassId?): ValueType? = byClassId[classId]
+    }
+}
 
 /**
- * Whether a value of [this] type, nullable or not, may carry an object. A value of a value type carries no predicate, so
+ * Whether a value of [this] type, nullable or not, may carry an object. A value of a [ValueType] carries no predicate, so
  * ownership means nothing for it.
  */
 context(context: CheckerContext)
 fun ConeKotlinType.carriesObject(): Boolean =
-    fullyExpandedType().lowerBoundIfFlexible().classId !in valueTypeClassIds
+    ValueType.of(fullyExpandedType().lowerBoundIfFlexible().classId) == null
