@@ -71,3 +71,51 @@
 /callback_call_forms.kt: warning: VERIFICATION_SKIPPED
 
 /callback_call_forms.kt: error: UNIQUENESS_MISMATCH
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/callback_call_forms.kt: error: LOCALITY_MISMATCH
+
+/callback_call_forms.kt: warning: OPAQUE_CALL
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
+/callback_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/callback_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: INVALID_MOVED_ACCESS
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: UNIQUENESS_MISMATCH
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/callback_call_forms.kt: error: LOCALITY_MISMATCH
+
+/callback_call_forms.kt: warning: VERIFICATION_SKIPPED
+
+/callback_call_forms.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/callback_call_forms.kt: error: INVALID_MOVED_ACCESS

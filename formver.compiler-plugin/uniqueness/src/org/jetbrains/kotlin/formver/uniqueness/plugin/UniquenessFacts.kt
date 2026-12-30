@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.formver.facts.GraphStep
 import org.jetbrains.kotlin.formver.facts.initializationGraph
 import org.jetbrains.kotlin.AbstractKtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
@@ -37,10 +38,8 @@ import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirDoWhileLoop
 import org.jetbrains.kotlin.fir.expressions.FirLoop
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousObjectEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
@@ -289,15 +288,15 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     private fun FirDeclaration.buildAnalysis(graph: ControlFlowGraph): FunctionUniquenessAnalysis {
         val flows = graph.resolveUniquenessStateFlows()
 
-        val nodesByElement = graph.uniquenessAnalysisTargetNodes.groupBy { it.fir }
+        val stepsByElement = graph.uniquenessAnalysisSteps.groupBy { it.fir }
         val states = EnclosingStateVisitor()
-        for ((element, nodes) in nodesByElement) {
-            val first = nodes.first()
+        for ((element, steps) in stepsByElement) {
+            val first = steps.first()
             states.before[element] = flows.readInputUniquenessStateOf(first) ?: flows.readOutputUniquenessStateOf(first)
-            states.after[element] = flows.readOutputUniquenessStateOf(nodes.last())
+            states.after[element] = flows.readOutputUniquenessStateOf(steps.last())
         }
-        val accesses = nodesByElement.accessFacts(flows) + (graph.literalConstructorGraphs() + defaultLambdaGraphs()).flatMap { separate ->
-            separate.uniquenessAnalysisTargetNodes.groupBy { it.fir }
+        val accesses = stepsByElement.accessFacts(flows) + (graph.literalConstructorGraphs() + defaultLambdaGraphs()).flatMap { separate ->
+            separate.uniquenessAnalysisSteps.groupBy { it.fir }
                 .accessFacts(separate.resolveUniquenessStateFlows()).toList()
         }
 
@@ -307,8 +306,8 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
 }
 
 context(context: CheckerContext)
-private fun Map<FirElement, List<CFGNode<*>>>.accessFacts(flows: UniquenessStateFlows): Map<FirElement, AnalysisAccessFacts> =
-    mapNotNull { (element, nodes) -> flows.accessFacts(nodes)?.let { element to it } }.toMap()
+private fun Map<FirElement, List<GraphStep>>.accessFacts(flows: UniquenessStateFlows): Map<FirElement, AnalysisAccessFacts> =
+    mapNotNull { (element, steps) -> flows.accessFacts(steps)?.let { element to it } }.toMap()
 
 /**
  * The graphs of the constructors of the object literals that the code of [this] graph creates, those created within their
@@ -338,24 +337,25 @@ internal data class AnalysisAccessFacts(
 )
 
 context(context: CheckerContext)
-private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>): AnalysisAccessFacts? {
+private fun UniquenessStateFlows.accessFacts(steps: List<GraphStep>): AnalysisAccessFacts? {
     var insideCall: UniquenessState? = null
     var input: UniquenessFlowFacts? = null
     var transfer: CallTransfer? = null
-    for (node in nodes) {
-        transfer = transferAt(node) ?: transfer
-        if (node is FunctionCallEnterNode && node.firAsFunctionCallOrNull != null) insideCall = readOutputUniquenessStateOf(node)
-        else if (node !is QualifiedAccessNode) continue
-        input = readInputFactsOf(node) ?: input
+    for (step in steps) {
+        val node = step.node
+        transfer = transferAt(step) ?: transfer
+        if (step.access == null && node is FunctionCallEnterNode && node.firAsFunctionCallOrNull != null) insideCall = readOutputUniquenessStateOf(node)
+        else if (step.access == null) continue
+        input = readInputFactsOf(step) ?: input
     }
     if (listOfNotNull(insideCall, input, transfer).isEmpty()) return null
     return AnalysisAccessFacts(insideCall, input, transfer)
 }
 
-/** What the call, property access or store that [node] enters or makes does with its operands, or `null` for any other node. */
+/** What the call, property access or store that [step] enters or makes does with its operands, or `null` for any other step. */
 context(context: CheckerContext)
-internal fun UniquenessStateFlows.transferAt(node: CFGNode<*>): CallTransfer? =
-    operandDecisions[node]?.modes?.toTransfer(readInputUniquenessStateOf(node) ?: readOutputUniquenessStateOf(node))
+internal fun UniquenessStateFlows.transferAt(step: GraphStep): CallTransfer? =
+    operandDecisions[step]?.modes?.toTransfer(readInputUniquenessStateOf(step) ?: readOutputUniquenessStateOf(step))
 
 private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {
     val before = mutableMapOf<FirElement, UniquenessState>()

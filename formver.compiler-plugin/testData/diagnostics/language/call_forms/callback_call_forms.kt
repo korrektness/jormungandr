@@ -66,3 +66,37 @@ fun interface Action { fun <!VIPER_TEXT!>act<!>(value: Int) }
     fun <!VERIFICATION_SKIPPED!>nullPlatform<!>(ref: AtomicReference<(Int) -> Unit>) { val x = <!OPAQUE_CALL!>ref.get()<!>; <!UNSUPPORTED_FEATURE!>Action(x)<!>; verify(x == null) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>kept<!>() { val a = make(); val action = keep { a.n = it }; action.act(5); consume(<!UNIQUENESS_MISMATCH!>a<!>) }
 }
+
+<!VIPER_TEXT!>class Handlers<!>(var cell: @Unique Cell, val stored: (@Borrowed Cell, Int) -> Unit, val keeping: (Cell, Int) -> Link, val suspended: suspend (Int) -> Int) {
+    val computed: (@Borrowed Cell, Int) -> Unit <!VIPER_TEXT!>get<!>() = stored
+
+    fun <!VIPER_TEXT!>explicitThis<!>(a: @Unique Cell) { preconditions { a.n == 4 }; this.computed(a, 1); verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.n == 4<!>) }
+    fun <!VIPER_TEXT!>implicitThis<!>(a: @Unique Cell, b: @Unique Cell) { preconditions { b.n == 4 }; computed(a, 1); verify(b.n == 4) }
+}
+
+<!VIPER_TEXT!>class HandlersHolder<!>(var handlers: @Unique Handlers)
+
+val @Unique Handlers.taken: (Int) -> Int <!VIPER_TEXT!>get<!>() = { it }
+
+<!VIPER_TEXT!>object FunctionProperty<!> {
+    fun <!VIPER_TEXT!>give<!>(h: @Unique Handlers): Int = 1
+    fun <!VIPER_TEXT!>giveFunction<!>(f: @Unique (Int) -> Int) { }
+    fun <!VIPER_TEXT!>make<!>(from: Handlers): @Unique Handlers = Handlers(Cell(4), from.stored, from.keeping, from.suspended)
+    fun <!VIPER_TEXT!>share<!>(h: Handlers) { }
+
+    fun <!VIPER_TEXT!>verifies<!>(h: @Unique Handlers, a: @Unique Cell) { preconditions { h.cell.n == 4 }; h.stored(a, h.cell.n); verify(h.cell.n == 4) }
+    fun <!VIPER_TEXT!>conditional<!>(c: Boolean, h: Handlers, k: Handlers, a: @Unique Cell, b: @Unique Cell) { preconditions { a.n == 4 }; (if (c) h else k).stored(if (c) a else b, 1); verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.n == 4<!>) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowed<!>(h: Handlers, a: @Borrowed Cell) <!EXIT_UNIQUENESS_INCONSISTENCY!>{ h.keeping(<!LOCALITY_MISMATCH!>a<!>, 1) }<!>
+    fun <!VIPER_TEXT!>moved<!>(h: @Unique Handlers, k: @Unique HandlersHolder, a: @Unique Cell) { preconditions { h.cell.n == 4 }; h.stored(a, run { k.handlers = h; 1 }); verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>k.handlers.cell.n == 5<!>) }
+    fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Handlers>, a: Cell) { val h = <!OPAQUE_CALL!>ref.get()<!>; var thrown = false; try { h.stored(a, 1) } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>kept<!>(h: @Unique Handlers, a: @Unique Cell) { h.computed(a, 1); verify(<!INVALID_MOVED_ACCESS!>h<!>.cell.n == 4) }
+
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptBeforeArgument<!>(h: @Unique Handlers, a: @Unique Cell) { h.computed(a, give(<!INVALID_MOVED_ACCESS!>h<!>)) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptInLoop<!>(c: Boolean, h: @Unique Handlers, a: @Unique Cell) { while (c) { <!ESCAPE_UNIQUENESS_INCONSISTENCY, INVALID_MOVED_ACCESS!>h<!>.<!INVALID_MOVED_ACCESS!>computed<!>(a, 1) } }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>incomplete<!>(h: @Unique Handlers, k: @Unique Holder, a: @Unique Cell) { k.cell = h.cell; <!ESCAPE_UNIQUENESS_INCONSISTENCY!>h<!>.computed(a, 1) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>givenFunction<!>(f: @Unique (Int) -> Int) { giveFunction(f); <!INVALID_MOVED_ACCESS!>f<!>(1) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>sharedReceiver<!>(from: Handlers) { val h = make(from); share(h); <!UNIQUENESS_MISMATCH!>h<!>.taken(1) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>captured<!>(f: @Borrowed (Int) -> Int): () -> Int = <!INVALID_UNIQUENESS_CAPTURE, LOCALITY_MISMATCH, VERIFICATION_SKIPPED!>{ <!EXIT_UNIQUENESS_INCONSISTENCY!><!INVALID_MOVED_ACCESS!>f<!>(1)<!> }<!>
+    suspend fun <!VIPER_TEXT!>suspending<!>(h: @Unique Handlers) { preconditions { h.cell.n == 4 }; h.suspended(1); verify(h.cell.n == 4) }
+    suspend fun <!VIPER_TEXT!>suspendingResult<!>(h: @Unique Handlers) { val r = h.suspended(1); verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>r == 1<!>) }
+}

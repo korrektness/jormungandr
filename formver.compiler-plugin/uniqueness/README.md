@@ -75,6 +75,8 @@ The checker tracks two kinds of uniqueness:
 - **Accessor calls**
   - A property access through a custom or overridable accessor moves its receivers and context arguments, then
     restores borrowed ones. Default field accesses do not call this transfer.
+  - The read of `f` in a call `a.f(x)` of a property's value has no CFG node. `GraphSteps.kt` in the `facts` module gives it
+    a step after its receiver and before the arguments, and the analysis treats it like any other property access.
 
 - **Delegated constructor calls**
   - A call of a superclass constructor, or of another constructor of the same class, moves its arguments by their

@@ -73,7 +73,7 @@ internal object FunctionExitUniquenessConsistencyChecker : FirFunctionChecker( M
 
                 for (inconsistentPath in uniquenessState.enumerateInconsistentPaths(includeRoot = true)) {
                     val path = listOf(symbol) + inconsistentPath
-                    val sites = moveSites[node]?.values?.flatMap { it[path].orEmpty() }.orEmpty()
+                    val sites = moveSites.readOutputMoveSitesOf(node, path)
                     reporter.reportAttributeFailure(
                         node.fir.source ?: declaration.source,
                         EXIT_UNIQUENESS_INCONSISTENCY,

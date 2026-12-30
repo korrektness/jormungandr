@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.NormalPath
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
+import org.jetbrains.kotlin.formver.facts.GraphStep
 import org.jetbrains.kotlin.formver.facts.initializationGraph
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
@@ -49,20 +50,25 @@ internal class GraphUniquenessStatesResolver(session: FirSession) : FirExtension
         context: CheckerContext
     ): UniquenessStateFlows {
         val maxPathLength = context(context) { graph.longestPathLength() }
-        val decisions = mutableMapOf<CFGNode<*>, OperandDecision>()
-        val analyzer = graph.uniquenessStatesAnalyzer(context, maxPathLength) { node, modes -> decisions[node] = modes }
-        val outputs = graph.traverseToFixedPoint(analyzer)
-        return UniquenessStateFlows(outputs, maxPathLength, decisions)
+        val decisions = mutableMapOf<GraphStep, OperandDecision>()
+        val beforeReads = mutableMapOf<CFGNode<*>, PathAwareUniquenessStateFlow>()
+        val analyzer = graph.uniquenessStatesAnalyzer(context, maxPathLength) { step, modes -> decisions[step] = modes }
+        val outputs = graph.traverseToFixedPoint(
+            StepwiseUniquenessAnalyzer(analyzer, graph.implicitReads()) { node, flow -> beforeReads[node] = flow },
+        )
+        return UniquenessStateFlows(outputs, beforeReads, maxPathLength, decisions)
     }
 }
 
 /**
- * The output flows and operand modes at the fixed point, and the path length that joins truncate to.
+ * The output flows and operand modes at the fixed point, and the path length that joins truncate to. The output of a node that a
+ * read without a node runs after (see [GraphStep]) is the flow after that read, and [beforeReads] has the flow before it.
  */
 class UniquenessStateFlows internal constructor(
     private val outputs: Map<CFGNode<*>, PathAwareUniquenessStateFlow>,
+    private val beforeReads: Map<CFGNode<*>, PathAwareUniquenessStateFlow>,
     private val maxPathLength: Int,
-    internal val operandDecisions: Map<CFGNode<*>, OperandDecision>,
+    internal val operandDecisions: Map<GraphStep, OperandDecision>,
 ) {
     operator fun get(node: CFGNode<*>): PathAwareUniquenessStateFlow? = outputs[node]
 
@@ -84,6 +90,18 @@ class UniquenessStateFlows internal constructor(
      */
     fun readOutputUniquenessStateOf(node: CFGNode<*>): UniquenessState =
         outputs[node].joinOverEdgeKinds()
+
+    /** The facts before [step]. */
+    internal fun readInputFactsOf(step: GraphStep): UniquenessFlowFacts? =
+        if (step.implicitRead == null) readInputFactsOf(step.node) else beforeReads[step.node].joinFactsOverEdgeKinds()
+
+    internal fun readInputUniquenessStateOf(step: GraphStep): UniquenessState? = readInputFactsOf(step)?.paths
+
+    /** The state after [step] and before a read that runs after its node. */
+    internal fun readOutputUniquenessStateOf(step: GraphStep): UniquenessState {
+        val beforeRead = if (step.implicitRead == null) beforeReads[step.node] else null
+        return (beforeRead ?: outputs[step.node]).joinOverEdgeKinds()
+    }
 }
 
 /**
@@ -92,8 +110,8 @@ class UniquenessStateFlows internal constructor(
  */
 context(context: CheckerContext)
 private fun ControlFlowGraph.longestPathLength(): Int =
-    uniquenessAnalysisTargetNodes.maxOfOrNull { node ->
-        when (val element = node.fir) {
+    uniquenessAnalysisSteps.maxOfOrNull { step ->
+        when (val element = step.fir) {
             is FirVariableAssignment -> element.lValue.resolveAccessState().height
             is FirExpression -> element.resolveAccessState().height
             else -> 0
@@ -114,7 +132,7 @@ private fun UniquenessState.sharingInferredCaptures(graph: ControlFlowGraph): Un
 private fun ControlFlowGraph.uniquenessStatesAnalyzer(
     context: CheckerContext,
     maxPathLength: Int,
-    recordModes: (CFGNode<*>, OperandDecision) -> Unit,
+    recordModes: (GraphStep, OperandDecision) -> Unit,
 ): GraphUniquenessStatesAnalyzer {
     val declaration = declaration
     val ownState = if (declaration is FirFunction) {
@@ -154,15 +172,17 @@ internal fun UniquenessState.after(earlier: UniquenessState?): UniquenessState =
     earlier?.children.orEmpty().entries.fold(this) { state, (root, entry) -> if (root in state.children) state else state.putChild(root, entry) }
 
 /**
- * The uniqueness state after a node of [this] graph, given the state before it.
+ * The uniqueness state after a step of [this] graph, given the state before it.
  */
 context(context: CheckerContext)
-internal fun ControlFlowGraph.uniquenessTransfer(flows: UniquenessStateFlows): (CFGNode<*>, UniquenessState) -> UniquenessState {
+internal fun ControlFlowGraph.uniquenessTransfer(flows: UniquenessStateFlows): (GraphStep, UniquenessState) -> UniquenessState {
     // A single node joins nothing, so the truncation length is never used.
     val analyzer = uniquenessStatesAnalyzer(context, maxPathLength = Int.MAX_VALUE) { _, _ -> }
-    return { node, state ->
-        val facts = flows.readInputFactsOf(node)?.copy(paths = state) ?: UniquenessFlowFacts(state)
-        node.accept(analyzer, persistentMapOf(NormalPath to persistentMapOf(Unit to facts))).joinOverEdgeKinds()
+    return { step, state ->
+        val facts = flows.readInputFactsOf(step)?.copy(paths = state) ?: UniquenessFlowFacts(state)
+        val flow: PathAwareUniquenessStateFlow = persistentMapOf(NormalPath to persistentMapOf(Unit to facts))
+        val read = step.implicitRead
+        (if (read == null) step.node.accept(analyzer, flow) else analyzer.visitAccess(step, read, flow)).joinOverEdgeKinds()
     }
 }
 

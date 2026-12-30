@@ -3,6 +3,7 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.formver.common.*
+import org.jetbrains.kotlin.formver.facts.GraphStep
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -13,7 +14,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ThrowExceptionNode
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -26,11 +26,12 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.CONTEXT_E
  * owned path without calling a setter stays in that state.
  */
 context(context: CheckerContext)
-private fun UniquenessStateFlows.escapesAt(node: CFGNode<*>): Collection<FirExpression> {
+private fun UniquenessStateFlows.escapesAt(step: GraphStep): Collection<FirExpression> {
+    val node = step.node
     if (node is ThrowExceptionNode) return listOf(node.fir.exception)
     if (node is JumpNode) return listOfNotNull((node.fir as? FirReturnExpression)?.result)
-    val transfer = transferAt(node) ?: return emptyList()
-    val stored = operandDecisions.getValue(node).stored ?: return transfer.taken
+    val transfer = transferAt(step) ?: return emptyList()
+    val stored = operandDecisions.getValue(step).stored ?: return transfer.taken
     return transfer.taken.filter { it != stored }
 }
 
@@ -85,14 +86,14 @@ private fun checkEscapes(graph: ControlFlowGraph) {
     val uniquenessStateFlows = graph.resolveUniquenessStateFlows()
     val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows) }
 
-    for (node in graph.uniquenessAnalysisTargetNodes) {
-        if (node.isDead) continue
+    for (step in graph.uniquenessAnalysisSteps) {
+        if (step.node.isDead) continue
 
         val inputUniquenessState = lazy {
-            uniquenessStateFlows.readInputUniquenessStateOf(node) ?: EmptyUniquenessState
+            uniquenessStateFlows.readInputUniquenessStateOf(step) ?: EmptyUniquenessState
         }
 
-        for (escapingExpression in uniquenessStateFlows.escapesAt(node)) {
+        for (escapingExpression in uniquenessStateFlows.escapesAt(step)) {
             val escapeAccessState = escapingExpression.resolveAccessState()
 
             for (accessPath in escapeAccessState.enumeratePaths()) {
@@ -101,10 +102,10 @@ private fun checkEscapes(graph: ControlFlowGraph) {
                 for (movedPath in uniquenessSubstate.enumerateInconsistentPaths()) {
                     val path = accessPath + movedPath
                     reportEscapeUniquenessInconsistency(
-                        node.fir,
+                        step.fir,
                         escapingExpression,
                         path,
-                        moveLocations(moveSites.readInputMoveSitesOf(node, path).mapNotNull { it.fir.source }),
+                        moveLocations(moveSites.readInputMoveSitesOf(step, path).mapNotNull { it.fir.source }),
                     )
                 }
             }

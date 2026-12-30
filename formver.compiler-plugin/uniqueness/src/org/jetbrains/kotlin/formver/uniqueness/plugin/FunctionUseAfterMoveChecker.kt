@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.formver.facts.GraphStep
 import org.jetbrains.kotlin.formver.facts.initializationGraph
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
@@ -24,36 +25,32 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousFunctionCaptureNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ExitSafeCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
 /**
- * Resolves path accesses and assignment targets at this CFG node.
+ * Resolves path accesses and assignment targets at this step.
  */
-private fun CFGNode<*>.resolveAccess(): FirExpression? =
-    when (this) {
-        is QualifiedAccessNode -> fir
-        is ExitSafeCallNode -> fir
-        is VariableAssignmentNode -> fir.lValue
+private fun GraphStep.resolveAccess(): FirExpression? =
+    access ?: when (val node = node) {
+        is ExitSafeCallNode -> node.fir
+        is VariableAssignmentNode -> node.fir.lValue
         else -> null
     }
 
-private data class NodeAccess(val node: CFGNode<*>, val expression: FirExpression, val source: KtSourceElement?)
+private data class StepAccess(val step: GraphStep, val expression: FirExpression, val source: KtSourceElement?)
 
 /** Implicit context arguments have no access node of their own in the CFG. */
-private fun CFGNode<*>.resolveAccesses(): Sequence<NodeAccess> = sequence {
+private fun GraphStep.resolveAccesses(): Sequence<StepAccess> = sequence {
     val access = resolveAccess()
-    if (access != null) yield(NodeAccess(this@resolveAccesses, access, access.source))
-    val qualified = when (this@resolveAccesses) {
-        is FunctionCallEnterNode -> firAsFunctionCallOrNull
-        else -> access as? FirQualifiedAccessExpression
-    } ?: return@sequence
+    if (access != null) yield(StepAccess(this@resolveAccesses, access, access.source))
+    val qualified = access as? FirQualifiedAccessExpression
+        ?: (node as? FunctionCallEnterNode)?.firAsFunctionCallOrNull ?: return@sequence
     for (argument in qualified.contextArguments) {
         if (argument.source?.kind is KtFakeSourceElementKind.ImplicitContextParameterArgument) {
-            yield(NodeAccess(this@resolveAccesses, argument, qualified.source))
+            yield(StepAccess(this@resolveAccesses, argument, qualified.source))
         }
     }
 }
@@ -67,7 +64,7 @@ private fun UniquenessState?.isMovedAt(path: Path): Boolean =
 private val FirExpression.hasImplicitThisReceiver: Boolean
     get() = ((this as? FirQualifiedAccessExpression)?.dispatchReceiver as? FirThisReceiverExpression)?.isImplicit == true
 
-private data class EarlyAccess(val path: Path, val keptBy: Pair<CFGNode<*>, KtSourceElement?>, val access: KtSourceElement?)
+private data class EarlyAccess(val path: Path, val keptBy: Pair<GraphStep, KtSourceElement?>, val access: KtSourceElement?)
 
 private fun FirElement.qualifiedAccesses(): List<FirQualifiedAccessExpression> = buildList {
     accept(object : FirVisitorVoid() {
@@ -78,16 +75,16 @@ private fun FirElement.qualifiedAccesses(): List<FirQualifiedAccessExpression> =
     })
 }
 
-/** Operands of [node], in the order in which they run, of which a call that runs before the next one may keep each of [kept]. */
-private data class InterleavedOperands(val node: CFGNode<*>, val operands: List<FirExpression>, val kept: List<FirExpression>)
+/** Operands of [step], in the order in which they run, of which a call that runs before the next one may keep each of [kept]. */
+private data class InterleavedOperands(val step: GraphStep, val operands: List<FirExpression>, val kept: List<FirExpression>)
 
 context(context: CheckerContext)
-private fun CFGNode<*>.interleavedOperands(flows: Lazy<UniquenessStateFlows>): InterleavedOperands? = when (this) {
+private fun GraphStep.interleavedOperands(flows: Lazy<UniquenessStateFlows>): InterleavedOperands? = when (val node = node.takeIf { implicitRead == null }) {
     is StringConcatenationCallNode -> {
         val modes = flows.value.operandDecisions.getValue(this).modes
-        InterleavedOperands(this, fir.argumentList.arguments, modes.mapNotNull { (part, mode) -> part.takeIf { mode == OperandMode.MayKeep } })
+        InterleavedOperands(this, node.fir.argumentList.arguments, modes.mapNotNull { (part, mode) -> part.takeIf { mode == OperandMode.MayKeep } })
     }
-    is FunctionCallEnterNode -> firAsFunctionCallOrNull?.keyKeptBeforeDefault()?.let { (key, default) ->
+    is FunctionCallEnterNode -> node.firAsFunctionCallOrNull?.keyKeptBeforeDefault()?.let { (key, default) ->
         InterleavedOperands(this, listOf(key, default), listOfNotNull(key.takeIf { it.wholeInferredLocal() == null }))
     }
     else -> null
@@ -101,20 +98,20 @@ private fun CFGNode<*>.interleavedOperands(flows: Lazy<UniquenessStateFlows>): I
 context(context: CheckerContext)
 private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessStateFlows>): List<EarlyAccess> {
     val readOnly = ReadOnlyContext.of(this, context)
-    val nodes = uniquenessAnalysisTargetNodes.filterNot { it.isDead }.toList()
-    return nodes.filterNot { it.fir in readOnly }.mapNotNull { it.interleavedOperands(flows) }.flatMap { interleaved ->
-        val node = interleaved.node
+    val steps = uniquenessAnalysisSteps.filterNot { it.node.isDead }.toList()
+    return steps.filterNot { it.fir in readOnly }.mapNotNull { it.interleavedOperands(flows) }.flatMap { interleaved ->
+        val step = interleaved.step
         val kept = interleaved.kept
         val parts = interleaved.operands
         parts.withIndex().filter { (_, part) -> kept.any { it === part } }.flatMap { (index, part) ->
             val inPart = part.qualifiedAccesses().toSet<FirElement>()
-            val state = flows.value.readInputUniquenessStateOf(nodes.firstOrNull { it.fir in inPart } ?: node)
+            val state = flows.value.readInputUniquenessStateOf(steps.firstOrNull { it.fir in inPart } ?: step)
             val owned = part.resolveAccessState().enumeratePaths()
                 .filter { state != null && state.uniquenessAlong(it) != Uniqueness.Shared }.toList()
             parts.drop(index + 1).flatMap { it.qualifiedAccesses() }.flatMap { access ->
                 val paths = access.resolveAccessState().enumeratePaths().toList()
                 owned.filter { path -> paths.any { it.size >= path.size && it.subList(0, path.size) == path } }
-                    .map { EarlyAccess(it, node to part.source, access.source) }
+                    .map { EarlyAccess(it, step to part.source, access.source) }
             }
         }
     }
@@ -156,24 +153,24 @@ context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun checkUseAfterMove(declaration: FirDeclaration, graph: ControlFlowGraph) {
     val uniquenessStateFlows = lazy { graph.resolveUniquenessStateFlows() }
     val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows.value) }
-    val reported = mutableSetOf<Pair<Path, Set<CFGNode<*>>>>()
+    val reported = mutableSetOf<Pair<Path, Set<GraphStep>>>()
 
-    val accesses = graph.uniquenessAnalysisTargetNodes
-        .filterNot { it.isDead }
+    val accesses = graph.uniquenessAnalysisSteps
+        .filterNot { it.node.isDead }
         .flatMap { it.resolveAccesses() }
         .sortedBy { it.source?.startOffset }
 
-    for ((node, accessExpression, source) in accesses) {
+    for ((step, accessExpression, source) in accesses) {
         val accessState = accessExpression.resolveAccessState()
-        val uniquenessState = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
+        val uniquenessState = uniquenessStateFlows.value.readInputUniquenessStateOf(step)
 
         for (accessedPath in accessState.enumeratePaths()) {
             val path = accessedPath.takeIf { uniquenessState.isMovedAt(it) }
                 ?: accessedPath.take(1).takeIf { accessExpression.hasImplicitThisReceiver && uniquenessState.isMovedAt(it) }
                 ?: continue
-            val sites = moveSites.readInputMoveSitesOf(node, path)
-            if (node is VariableAssignmentNode && accessExpression === node.fir.lValue &&
-                sites.none { it is AnonymousFunctionCaptureNode }) continue
+            val sites = moveSites.readInputMoveSitesOf(step, path)
+            if (accessExpression === (step.node as? VariableAssignmentNode)?.fir?.lValue &&
+                sites.none { it.node is AnonymousFunctionCaptureNode }) continue
             if (reported.add(path to sites)) {
                 reporter.reportFailure(movedAccessFailure(source, path, sites.mapNotNull { it.fir.source }))
             }
@@ -197,7 +194,7 @@ private fun checkUseAfterMove(declaration: FirDeclaration, graph: ControlFlowGra
             val root = input?.children?.get(symbol) ?: continue
             for (moved in root.enumerateInconsistentPaths(includeRoot = true)) {
                 val path = listOf(symbol) + moved
-                val sites = moveSites.readInputMoveSitesOf(node, path)
+                val sites = moveSites.readInputMoveSitesOf(GraphStep(node), path)
                 if (reported.add(path to sites)) {
                     reporter.reportFailure(movedAccessFailure(node.fir.source, path, sites.mapNotNull { it.fir.source }))
                 }

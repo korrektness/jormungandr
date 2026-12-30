@@ -21,7 +21,7 @@ internal object BorrowedViewEscapeChecker : FirFunctionChecker(MppCheckerKind.Co
         if (declaration is FirAnonymousFunction) return // The enclosing body's walk classifies capture boundaries.
         val graph = declaration.uniquenessAnalysisGraph ?: return
         val flows = graph.resolveUniquenessStateFlows()
-        val states = graph.uniquenessAnalysisTargetNodes.associate { it.fir to flows.readInputUniquenessStateOf(it) }
+        val states = graph.uniquenessAnalysisSteps.associate { it.fir to flows.readInputUniquenessStateOf(it) }
         BorrowedViewUses(declaration, borrowedViews(), ReadOnlyContext.of(graph, context), states)
             .walk(declaration, false, EmptyUniquenessState.initializeParametersOf(declaration))
     }

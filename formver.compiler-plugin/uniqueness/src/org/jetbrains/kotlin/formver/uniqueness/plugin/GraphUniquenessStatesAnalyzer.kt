@@ -8,7 +8,9 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 
+import org.jetbrains.kotlin.formver.facts.GraphStep
 import org.jetbrains.kotlin.formver.facts.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.facts.steps
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.fir.analysis.cfa.util.ControlFlowInfo
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PathAwareControlFlowGraphVisitor
@@ -24,6 +26,8 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
@@ -83,6 +87,15 @@ internal val ControlFlowGraph.uniquenessAnalysisTargetNodes: Sequence<CFGNode<*>
         sequenceOf(node) + subGraphs.asSequence()
             .filter { it.extendsLocalFlow }
             .flatMap { it.uniquenessAnalysisTargetNodes }
+    }
+
+/** The steps of [uniquenessAnalysisTargetNodes]. */
+internal val ControlFlowGraph.uniquenessAnalysisSteps: Sequence<GraphStep>
+    get() = steps.asSequence().flatMap { step ->
+        val subGraphs = (step.node as? CFGNodeWithSubgraphs<*>)?.takeIf { step.implicitRead == null }?.subGraphs.orEmpty()
+        sequenceOf(step) + subGraphs.asSequence()
+            .filter { it.extendsLocalFlow }
+            .flatMap { it.uniquenessAnalysisSteps }
     }
 
 /**
@@ -154,9 +167,9 @@ internal class GraphUniquenessStatesAnalyzer(
     private val context: CheckerContext,
     private val readOnlyContext: ReadOnlyContext,
     private val specifiedLambdas: Set<FirAnonymousFunction>,
-    private val recordDecision: (CFGNode<*>, OperandDecision) -> Unit,
+    private val recordDecision: (GraphStep, OperandDecision) -> Unit,
 ) : PathAwareControlFlowGraphVisitor<Unit, UniquenessFlowFacts>() {
-    private fun recordModes(node: CFGNode<*>, modes: OperandModes) = recordDecision(node, OperandDecision(modes))
+    private fun recordModes(node: CFGNode<*>, modes: OperandModes) = recordDecision(GraphStep(node), OperandDecision(modes))
 
     override fun mergeInfo(
         a: UniquenessStateFlow,
@@ -319,7 +332,7 @@ internal class GraphUniquenessStatesAnalyzer(
             val right = assignment.rValue.resolveAccessState()
             val before = data.joinFactsOverEdgeKinds() ?: UniquenessFlowFacts(initialState)
             val store = assignment.storeModes(readOnlyContext, before, right)
-            recordDecision(node, store.decision)
+            recordDecision(GraphStep(node), store.decision)
             val target = store.target.inferred
             val source = assignment.rValue.wholeInferredLocal()
             val slot = left.enumeratePaths().singleOrNull()?.singleOrNull()
@@ -344,11 +357,15 @@ internal class GraphUniquenessStatesAnalyzer(
     override fun visitQualifiedAccessNode(
         node: QualifiedAccessNode,
         data: PathAwareUniquenessStateFlow
+    ): PathAwareUniquenessStateFlow = visitAccess(GraphStep(node), node.fir, data)
+
+    /** The flow after [step], which reads [access], given the flow before it. */
+    fun visitAccess(
+        step: GraphStep, access: FirQualifiedAccessExpression, data: PathAwareUniquenessStateFlow,
     ): PathAwareUniquenessStateFlow = context(context) {
-        val access = node.fir
         val fact = data.joinFactsOverEdgeKinds()?.classify(access)
         val modes = access.accessorModes(readOnlyContext, fact)
-        recordModes(node, modes)
+        recordDecision(step, OperandDecision(modes))
         data.transformingValues { flow ->
             val facts = flow.facts()
             val paths = facts.paths.passReceiversToAccessor(modes)
@@ -578,3 +595,26 @@ internal class GraphUniquenessStatesAnalyzer(
         }
     }
 }
+
+/** Runs [analyzer] on each node and then on the read of [reads] that runs after it, and gives [recordBeforeRead] the flow between the two. */
+internal class StepwiseUniquenessAnalyzer(
+    private val analyzer: GraphUniquenessStatesAnalyzer,
+    private val reads: Map<CFGNode<*>, FirPropertyAccessExpression>,
+    private val recordBeforeRead: (CFGNode<*>, PathAwareUniquenessStateFlow) -> Unit,
+) : PathAwareControlFlowGraphVisitor<Unit, UniquenessFlowFacts>() {
+    override fun mergeInfo(a: UniquenessStateFlow, b: UniquenessStateFlow, node: CFGNode<*>): UniquenessStateFlow =
+        analyzer.mergeInfo(a, b, node)
+
+    override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean = analyzer.visitSubGraph(node, graph)
+
+    override fun visitNode(node: CFGNode<*>, data: PathAwareUniquenessStateFlow): PathAwareUniquenessStateFlow {
+        val flow = node.accept(analyzer, data)
+        val read = reads[node] ?: return flow
+        recordBeforeRead(node, flow)
+        return analyzer.visitAccess(GraphStep(node, read), read, flow)
+    }
+}
+
+/** The reads of [uniquenessAnalysisSteps] that have no node, each by the node that it runs after. */
+internal fun ControlFlowGraph.implicitReads(): Map<CFGNode<*>, FirPropertyAccessExpression> =
+    uniquenessAnalysisSteps.mapNotNull { step -> step.implicitRead?.let { step.node to it } }.toMap()

@@ -24,12 +24,12 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.DelegatedConstructorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ExitDefaultArgumentsNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.render
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.FactPosition
+import org.jetbrains.kotlin.formver.facts.GraphStep
 import org.jetbrains.kotlin.formver.facts.storedInitializer
 import org.jetbrains.kotlin.formver.type.plugin.reportTypeFactFailure
 
@@ -39,12 +39,12 @@ internal object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheck
     override fun check(declaration: FirDeclaration) {
         val graph = (if (declaration is FirFunction) declaration.uniquenessAnalysisGraph else declaration.memberInitializationGraph) ?: return
         val flows by lazy { graph.resolveUniquenessStateFlows() }
-        for (node in graph.uniquenessAnalysisTargetNodes) {
-            if (node.isDead) continue
-            val required = node.uniqueValues()
+        for (step in graph.uniquenessAnalysisSteps) {
+            if (step.node.isDead) continue
+            val required = step.uniqueValues()
             if (required.isEmpty()) continue
-            val state = flows.readInputFactsOf(node)
-                ?: error("No uniqueness state flows into ${node.render()} of ${declaration.symbol}.")
+            val state = flows.readInputFactsOf(step)
+                ?: error("No uniqueness state flows into ${step.node.render()} of ${declaration.symbol}.")
             for (use in required) use.check(state)
         }
         if (declaration is FirProperty && declaration.symbol.resolveUniqueness() == Uniqueness.Unique) {
@@ -88,6 +88,9 @@ internal object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheck
     }
 
     context(context: CheckerContext)
+    private fun GraphStep.uniqueValues(): List<UniqueUse> = access?.receiverUses() ?: node.uniqueValues()
+
+    context(context: CheckerContext)
     private fun CFGNode<*>.uniqueValues(): List<UniqueUse> = when (this) {
         is FunctionCallEnterNode -> {
             val call = firAsFunctionCallOrNull ?: return emptyList()
@@ -105,7 +108,6 @@ internal object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheck
             .flatMap { (argument, _) ->
                 argument.unwrapAndFlattenArgument(flattenArrays = false).map { UniqueUse(it, FactPosition.ARGUMENT, it.source ?: argument.source) }
             }
-        is QualifiedAccessNode -> fir.receiverUses()
         is VariableAssignmentNode -> {
             val target = fir.assignedExpression
             val receiverUses = (target as? FirQualifiedAccessExpression)?.receiverUses().orEmpty()

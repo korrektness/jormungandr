@@ -11,12 +11,12 @@ import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.formver.facts.steps
 import org.jetbrains.kotlin.formver.facts.unwrapResolvedExpression
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CallableReferenceNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallExitNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
@@ -46,13 +46,14 @@ internal class GraphCapturedSymbolsResolver(session: FirSession) : FirExtensionS
     private fun extractCapturedSymbolsOf(graph: ControlFlowGraph): Set<FirBasedSymbol<*>> {
         val capturedSymbols = mutableSetOf<FirBasedSymbol<*>>()
 
-        for (node in graph.nodes) {
-            when (node) {
-                is QualifiedAccessNode -> {
-                    capturedSymbols.addIfNotNull(node.fir.calleeReference.symbol)
-                    node.fir.collectReceiverSymbolsTo(capturedSymbols)
-                }
-
+        for (step in graph.steps) {
+            val read = step.access
+            if (read != null) {
+                capturedSymbols.addIfNotNull(read.calleeReference.symbol)
+                read.collectReceiverSymbolsTo(capturedSymbols)
+                continue
+            }
+            when (val node = step.node) {
                 is CallableReferenceNode -> {
                     capturedSymbols.addIfNotNull(node.fir.calleeReference.symbol)
                     node.fir.collectReceiverSymbolsTo(capturedSymbols)
