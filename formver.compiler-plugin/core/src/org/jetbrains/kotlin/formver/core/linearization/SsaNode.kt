@@ -58,12 +58,13 @@ class SsaJoinNode(
     private val leftPredecessor: SsaBlockNode,
     private val rightPredecessor: SsaBlockNode,
     private val mostRecentBranchingCondition: Exp,
+    private val reachability: Exp,
     private val ssaConverter: SsaConverter
 ) : SsaNode {
     private val lookupCache: MutableMap<SymbolicName, SymbolicName> = mutableMapOf()
 
     override fun resolveVariableName(name: SymbolicName): SymbolicName =
-        lookupCache[name] ?: resolveNameFromPredecessors(name)
+        lookupCache.getOrPut(name) { resolveNameFromPredecessors(name) }
 
     private fun resolveNameFromPredecessors(name: SymbolicName): SymbolicName {
         if (leftPredecessor.isUnreachable) return rightPredecessor.resolveVariableName(name)
@@ -75,6 +76,7 @@ class SsaJoinNode(
         } else if (leftIncoming is SsaVariableName && rightIncoming is SsaVariableName) {
             val ssaName = ssaConverter.generateFreshSsaName(leftIncoming.baseName)
             ssaConverter.addPhiAssignment( // Resolve to phi assignment
+                reachability,
                 mostRecentBranchingCondition,
                 leftIncoming,
                 rightIncoming,

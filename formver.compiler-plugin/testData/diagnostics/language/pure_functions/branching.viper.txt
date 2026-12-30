@@ -28,27 +28,19 @@ function nestedBranching(a: Ref, b: Ref): Ref
 {
   (let l0_result_0 ==
     (intToRef(0)) in
-    (let l0_result_1 ==
+    (let l0_result_9 ==
       ((boolFromRef(a) ?
-        boundedplusIntInt(intToRef(1), l0_result_0) :
-        null)) in
-      (let l0_result_8 ==
-        ((boolFromRef(b) ?
-          (boolFromRef(a) && boolFromRef(b) ?
+        (let l0_result_1 ==
+          (boundedplusIntInt(intToRef(1), l0_result_0)) in
+          (boolFromRef(b) ?
             boundedplusIntInt(intToRef(2), l0_result_1) :
-            null) :
-          (boolFromRef(a) && !boolFromRef(b) ?
-            boundedplusIntInt(intToRef(3), l0_result_1) :
-            null))) in
-        (let l0_result_9 ==
-          ((boolFromRef(a) ?
-            l0_result_8 :
-            (let l0_result_6 ==
-              ((boolFromRef(b) ?
-                boundedplusIntInt(intToRef(4), l0_result_0) :
-                boundedplusIntInt(intToRef(5), l0_result_0))) in
-              boundedplusIntInt(intToRef(6), l0_result_6)))) in
-          boundedplusIntInt(intToRef(7), l0_result_9)))))
+            boundedplusIntInt(intToRef(3), l0_result_1))) :
+        (let l0_result_6 ==
+          ((boolFromRef(b) ?
+            boundedplusIntInt(intToRef(4), l0_result_0) :
+            boundedplusIntInt(intToRef(5), l0_result_0))) in
+          boundedplusIntInt(intToRef(6), l0_result_6)))) in
+      boundedplusIntInt(intToRef(7), l0_result_9)))
 }
 
 /branching.kt: info: Generated Viper text for whenExpressionSimple:
@@ -182,13 +174,11 @@ function safeNestedDivide(x: Ref, y: Ref, z: Ref): Ref
 {
   (let res_0 ==
     (intToRef(0)) in
-    (let res_2 ==
-      ((!(intFromRef(z) == 0) ?
-        (!(intFromRef(y) == 0) && !(intFromRef(z) == 0) ?
-          boundeddivIntInt(boundeddivIntInt(x, y), z) :
-          null) :
-        res_0)) in
-      (!(intFromRef(y) == 0) ? res_2 : res_0)))
+    (!(intFromRef(y) == 0) ?
+      (!(intFromRef(z) == 0) ?
+        boundeddivIntInt(boundeddivIntInt(x, y), z) :
+        res_0) :
+      res_0))
 }
 
 /branching.kt: info: Generated Viper text for safeInverseDifference:
@@ -230,4 +220,186 @@ function safeInverseDifference(x: Ref, y: Ref): Ref
     (!(intFromRef(x) == intFromRef(y)) ?
       boundeddivIntInt(intToRef(100), boundedminusIntInt(x, y)) :
       res_0))
+}
+
+/branching.kt: info: Generated Viper text for joinReadInSiblingBranches:
+function joinReadInSiblingBranches(a: Ref, b: Ref): Ref
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures boolFromRef(a) ==> intFromRef(result) == 1
+{
+  (let x_0 ==
+    (intToRef(0)) in
+    (let x_2 ==
+      ((boolFromRef(a) ? intToRef(1) : x_0)) in
+      (boolFromRef(b) ? x_2 : x_2)))
+}
+
+/branching.kt: info: Generated Viper text for joinReadInSiblingBranchesFalseClaim:
+function joinReadInSiblingBranchesFalseClaim(a: Ref, b: Ref): Ref
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures !boolFromRef(b) ==> intFromRef(result) == 0
+{
+  (let x_0 ==
+    (intToRef(0)) in
+    (let x_2 ==
+      ((boolFromRef(a) ? intToRef(1) : x_0)) in
+      (boolFromRef(b) ? x_2 : x_2)))
+}
+
+/branching.kt: info: Generated Viper text for longDisjunction:
+function longDisjunction(c: Ref): Ref
+  requires isSubtype(typeOf(c), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (0 <= intFromRef(c) && intFromRef(c) <= 62)
+{
+  boolToRef(intFromRef(c) == 0 || intFromRef(c) == 1 || intFromRef(c) == 2 ||
+  intFromRef(c) == 3 ||
+  intFromRef(c) == 4 ||
+  intFromRef(c) == 5 ||
+  intFromRef(c) == 6 ||
+  intFromRef(c) == 7 ||
+  intFromRef(c) == 8 ||
+  intFromRef(c) == 9 ||
+  intFromRef(c) == 10 ||
+  intFromRef(c) == 11 ||
+  intFromRef(c) == 12 ||
+  intFromRef(c) == 13 ||
+  intFromRef(c) == 14 ||
+  intFromRef(c) == 15 ||
+  intFromRef(c) == 16 ||
+  intFromRef(c) == 17 ||
+  intFromRef(c) == 18 ||
+  intFromRef(c) == 19 ||
+  intFromRef(c) == 20 ||
+  intFromRef(c) == 21 ||
+  intFromRef(c) == 22 ||
+  intFromRef(c) == 23 ||
+  intFromRef(c) == 24 ||
+  intFromRef(c) == 25 ||
+  intFromRef(c) == 26 ||
+  intFromRef(c) == 27 ||
+  intFromRef(c) == 28 ||
+  intFromRef(c) == 29 ||
+  intFromRef(c) == 30 ||
+  intFromRef(c) == 31 ||
+  intFromRef(c) == 32 ||
+  intFromRef(c) == 33 ||
+  intFromRef(c) == 34 ||
+  intFromRef(c) == 35 ||
+  intFromRef(c) == 36 ||
+  intFromRef(c) == 37 ||
+  intFromRef(c) == 38 ||
+  intFromRef(c) == 39 ||
+  intFromRef(c) == 40 ||
+  intFromRef(c) == 41 ||
+  intFromRef(c) == 42 ||
+  intFromRef(c) == 43 ||
+  intFromRef(c) == 44 ||
+  intFromRef(c) == 45 ||
+  intFromRef(c) == 46 ||
+  intFromRef(c) == 47 ||
+  intFromRef(c) == 48 ||
+  intFromRef(c) == 49 ||
+  intFromRef(c) == 50 ||
+  intFromRef(c) == 51 ||
+  intFromRef(c) == 52 ||
+  intFromRef(c) == 53 ||
+  intFromRef(c) == 54 ||
+  intFromRef(c) == 55 ||
+  intFromRef(c) == 56 ||
+  intFromRef(c) == 57 ||
+  intFromRef(c) == 58 ||
+  intFromRef(c) == 59 ||
+  intFromRef(c) == 60 ||
+  intFromRef(c) == 61 ||
+  intFromRef(c) == 62)
+}
+
+/branching.kt: info: Generated Viper text for longDisjunctionRejectsOutside:
+function longDisjunction(c: Ref): Ref
+  requires isSubtype(typeOf(c), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (0 <= intFromRef(c) && intFromRef(c) <= 62)
+{
+  boolToRef(intFromRef(c) == 0 || intFromRef(c) == 1 || intFromRef(c) == 2 ||
+  intFromRef(c) == 3 ||
+  intFromRef(c) == 4 ||
+  intFromRef(c) == 5 ||
+  intFromRef(c) == 6 ||
+  intFromRef(c) == 7 ||
+  intFromRef(c) == 8 ||
+  intFromRef(c) == 9 ||
+  intFromRef(c) == 10 ||
+  intFromRef(c) == 11 ||
+  intFromRef(c) == 12 ||
+  intFromRef(c) == 13 ||
+  intFromRef(c) == 14 ||
+  intFromRef(c) == 15 ||
+  intFromRef(c) == 16 ||
+  intFromRef(c) == 17 ||
+  intFromRef(c) == 18 ||
+  intFromRef(c) == 19 ||
+  intFromRef(c) == 20 ||
+  intFromRef(c) == 21 ||
+  intFromRef(c) == 22 ||
+  intFromRef(c) == 23 ||
+  intFromRef(c) == 24 ||
+  intFromRef(c) == 25 ||
+  intFromRef(c) == 26 ||
+  intFromRef(c) == 27 ||
+  intFromRef(c) == 28 ||
+  intFromRef(c) == 29 ||
+  intFromRef(c) == 30 ||
+  intFromRef(c) == 31 ||
+  intFromRef(c) == 32 ||
+  intFromRef(c) == 33 ||
+  intFromRef(c) == 34 ||
+  intFromRef(c) == 35 ||
+  intFromRef(c) == 36 ||
+  intFromRef(c) == 37 ||
+  intFromRef(c) == 38 ||
+  intFromRef(c) == 39 ||
+  intFromRef(c) == 40 ||
+  intFromRef(c) == 41 ||
+  intFromRef(c) == 42 ||
+  intFromRef(c) == 43 ||
+  intFromRef(c) == 44 ||
+  intFromRef(c) == 45 ||
+  intFromRef(c) == 46 ||
+  intFromRef(c) == 47 ||
+  intFromRef(c) == 48 ||
+  intFromRef(c) == 49 ||
+  intFromRef(c) == 50 ||
+  intFromRef(c) == 51 ||
+  intFromRef(c) == 52 ||
+  intFromRef(c) == 53 ||
+  intFromRef(c) == 54 ||
+  intFromRef(c) == 55 ||
+  intFromRef(c) == 56 ||
+  intFromRef(c) == 57 ||
+  intFromRef(c) == 58 ||
+  intFromRef(c) == 59 ||
+  intFromRef(c) == 60 ||
+  intFromRef(c) == 61 ||
+  intFromRef(c) == 62)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method longDisjunctionRejectsOutside() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(longDisjunction(intToRef(62)))
+  assert boolFromRef(longDisjunction(intToRef(63)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
 }

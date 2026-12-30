@@ -1,7 +1,11 @@
 // FULL_JDK
+// DIAGNOSTIC_KINDS
 
 import org.jetbrains.kotlin.formver.plugin.Pure
+import org.jetbrains.kotlin.formver.plugin.implies
+import org.jetbrains.kotlin.formver.plugin.postconditions
 import org.jetbrains.kotlin.formver.plugin.preconditions
+import org.jetbrains.kotlin.formver.plugin.verify
 
 @Pure
 fun <!VIPER_TEXT!>noAssignmentInBlocks<!>(a: Boolean): Int {
@@ -170,4 +174,40 @@ fun <!VIPER_TEXT!>safeInverseDifference<!>(x: Int, y: Int): Int {
         res = 100 / (x - y)
     }
     return res
+}
+
+@Pure
+fun <!VIPER_TEXT!>joinReadInSiblingBranches<!>(a: Boolean, b: Boolean): Int {
+    postconditions<Int> { result -> a implies (result == 1) }
+    var x = 0
+    if (a) x = 1
+    if (b) return x
+    return x
+}
+
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@Pure
+fun <!VIPER_TEXT!>joinReadInSiblingBranchesFalseClaim<!>(a: Boolean, b: Boolean): Int {
+    postconditions<Int> { result -> !b implies (result == 0) }
+    var x = 0
+    if (a) x = 1
+    if (b) return x
+    return x
+}<!>
+
+@Pure
+fun <!VIPER_TEXT!>longDisjunction<!>(c: Int): Boolean {
+    postconditions<Boolean> { result -> result == (0 <= c && c <= 62) }
+    return c == 0 || c == 1 || c == 2 || c == 3 || c == 4 || c == 5 || c == 6 || c == 7 ||
+        c == 8 || c == 9 || c == 10 || c == 11 || c == 12 || c == 13 || c == 14 || c == 15 ||
+        c == 16 || c == 17 || c == 18 || c == 19 || c == 20 || c == 21 || c == 22 || c == 23 ||
+        c == 24 || c == 25 || c == 26 || c == 27 || c == 28 || c == 29 || c == 30 || c == 31 ||
+        c == 32 || c == 33 || c == 34 || c == 35 || c == 36 || c == 37 || c == 38 || c == 39 ||
+        c == 40 || c == 41 || c == 42 || c == 43 || c == 44 || c == 45 || c == 46 || c == 47 ||
+        c == 48 || c == 49 || c == 50 || c == 51 || c == 52 || c == 53 || c == 54 || c == 55 ||
+        c == 56 || c == 57 || c == 58 || c == 59 || c == 60 || c == 61 || c == 62
+}
+
+fun <!VIPER_TEXT!>longDisjunctionRejectsOutside<!>() {
+    verify(longDisjunction(62))
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>longDisjunction(63)<!>)
 }

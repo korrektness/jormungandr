@@ -50,12 +50,6 @@ class SsaConverter(
         head = elseStart
         elseBlock()
         val elseResultHead = head
-        val joinNode = SsaJoinNode(
-            thenResultHead,
-            elseResultHead,
-            condition,
-            this
-        )
         val thenReach = thenResultHead.fullBranchingCondition
         val elseReach = elseResultHead.fullBranchingCondition
         val joinReach = when {
@@ -66,7 +60,7 @@ class SsaConverter(
 
             else -> Exp.Or(thenReach, elseReach)
         }
-        head = SsaBlockNode(joinNode, joinReach)
+        head = SsaBlockNode(SsaJoinNode(thenResultHead, elseResultHead, condition, joinReach, this), joinReach)
     }
 
     /** Builds the body expression, binding SSA values only where their execution guards permit. */
@@ -197,7 +191,7 @@ class SsaConverter(
     fun accessInvariantsOf(variable: Exp.LocalVar): List<Exp.PredicateAccess> =
         accessInvariants[variable.name].orEmpty()
 
-    fun addPhiAssignment(condition: Exp, left: SsaVariableName, right: SsaVariableName, name: SsaVariableName) {
+    fun addPhiAssignment(guard: Exp, condition: Exp, left: SsaVariableName, right: SsaVariableName, name: SsaVariableName) {
         if (left.baseName != right.baseName) {
             throw SnaktInternalException(
                 source,
@@ -210,7 +204,7 @@ class SsaConverter(
             Exp.LocalVar(right, Type.Ref)
         )
         phiExpression.propagateAccessInvariants(name)
-        addGuardedAssignment(name, phiExpression.withAccessInvariants(name))
+        addGuardedAssignment(name, phiExpression.withAccessInvariants(name), guard)
     }
 
     fun addReturn(returnExp: Exp) {
@@ -222,12 +216,12 @@ class SsaConverter(
     fun resolveVariableName(name: SymbolicName): SymbolicName =
         head.resolveVariableName(name).let { aliases[it] ?: it }
 
-    private fun addGuardedAssignment(name: SsaVariableName, varExp: Exp) {
+    private fun addGuardedAssignment(name: SsaVariableName, varExp: Exp, guard: Exp = head.fullBranchingCondition) {
         val defaultExpression = varExp.type.defaultExpression() ?: throw SnaktInternalException(
             source,
             "Tried to assign a variable without a default expression"
         )
-        ssaAssignments.add(Assignment(name, head.fullBranchingCondition, varExp, defaultExpression))
+        ssaAssignments.add(Assignment(name, guard, varExp, defaultExpression))
     }
 
     private fun Exp.withAccessInvariants(name: SsaVariableName): Exp =
