@@ -50,10 +50,8 @@ snapshots, and the expected outcome differs by port:
 
 The proofs concern specific Kotlin calculations, not insulin delivery or treatment safety.
 
-- **Bolus conversion.** The build compiles the annotated file twice. With the app's original spelling of two provider
-  calls, the verifier reports internal errors, which the run expects. Only the variant that spells them `.invoke()`
-  verifies, so the result relies on the two spellings being equivalent. One bound also relies on an assumed contract for
-  rounding.
+- **Bolus conversion.** The annotated file verifies with the app's original spelling of two provider calls, and also with
+  both spelled `.invoke()`. One bound relies on an assumed contract for rounding.
 - **Omnipod basal programs.** The port of the released code is expected to fail with two integer overflows, described in
   [a public report](https://github.com/nightscout/AndroidAPS/issues/5718). A separate corrected port verifies. The
   correction is in the port only, not in the app.
