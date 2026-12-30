@@ -1,0 +1,760 @@
+/variable_divisor.kt: info: Generated Viper text for quotientOfNonNegative:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method quotientOfNonNegative(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires intFromRef(b) > 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) >=
+    0
+  assert (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) <=
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for quotientOfNegative:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method quotientOfNegative(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) < 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) >=
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for longQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method longQuotient(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), longType())
+  requires isSubtype(typeOf(b), longType())
+  requires (longFromRef(a) < 0 ? -1 : (longFromRef(a) > 0 ? 1 : 0)) >= 0
+  requires (longFromRef(b) < 1 ? -1 : (longFromRef(b) > 1 ? 1 : 0)) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert ((let anon ==
+      (boundeddivLongLong(a, b)) in
+      (longFromRef(a) == -9223372036854775808 && longFromRef(b) == -1 ?
+        boundedLong((longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) :
+        (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))))) <
+    0 ?
+      -1 :
+      ((let anon ==
+        (boundeddivLongLong(a, b)) in
+        (longFromRef(a) == -9223372036854775808 && longFromRef(b) == -1 ?
+          boundedLong((longFromRef(a) < 0 != longFromRef(b) < 0 ?
+            -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+            (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) :
+          (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+            -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+            (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))))) >
+      0 ?
+        1 :
+        0)) >=
+    0
+  assert ((let anon ==
+      (boundeddivLongLong(a, b)) in
+      (longFromRef(a) == -9223372036854775808 && longFromRef(b) == -1 ?
+        boundedLong((longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) :
+        (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))))) <
+    longFromRef(a) ?
+      -1 :
+      ((let anon ==
+        (boundeddivLongLong(a, b)) in
+        (longFromRef(a) == -9223372036854775808 && longFromRef(b) == -1 ?
+          boundedLong((longFromRef(a) < 0 != longFromRef(b) < 0 ?
+            -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+            (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) :
+          (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+            -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+            (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))))) >
+      longFromRef(a) ?
+        1 :
+        0)) <=
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for narrowedShare:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method narrowedShare(parts: Ref, total: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(parts), intType())
+  requires isSubtype(typeOf(total), longType())
+  requires intFromRef(parts) > 0
+  requires (intFromRef(parts) < longFromRef(total) ?
+      -1 :
+      (intFromRef(parts) > longFromRef(total) ? 1 : 0)) <=
+    0
+  requires (longFromRef(total) < 1000000 ?
+      -1 :
+      (longFromRef(total) > 1000000 ? 1 : 0)) <=
+    0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boundedInt((let anon ==
+      (boundeddivLongLong(boundedtimesLongInt(longToRef(1800000000), parts),
+      total)) in
+      (longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) ==
+      -9223372036854775808 &&
+      longFromRef(total) == -1 ?
+        boundedLong((longFromRef(boundedtimesLongInt(longToRef(1800000000),
+        parts)) <
+        0 !=
+        longFromRef(total) < 0 ?
+          -((longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) <
+          0 ?
+            -longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) :
+            longFromRef(boundedtimesLongInt(longToRef(1800000000), parts))) \
+          (longFromRef(total) < 0 ?
+            -longFromRef(total) :
+            longFromRef(total))) :
+          (longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) <
+          0 ?
+            -longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) :
+            longFromRef(boundedtimesLongInt(longToRef(1800000000), parts))) \
+          (longFromRef(total) < 0 ?
+            -longFromRef(total) :
+            longFromRef(total)))) :
+        (longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) < 0 !=
+        longFromRef(total) < 0 ?
+          -((longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) <
+          0 ?
+            -longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) :
+            longFromRef(boundedtimesLongInt(longToRef(1800000000), parts))) \
+          (longFromRef(total) < 0 ?
+            -longFromRef(total) :
+            longFromRef(total))) :
+          (longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) <
+          0 ?
+            -longFromRef(boundedtimesLongInt(longToRef(1800000000), parts)) :
+            longFromRef(boundedtimesLongInt(longToRef(1800000000), parts))) \
+          (longFromRef(total) < 0 ?
+            -longFromRef(total) :
+            longFromRef(total)))))) >
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for checkedInt:
+method checkedInt(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (let anon ==
+      (divInts(a, b)) in
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) >=
+    0
+  ensures (let anon ==
+      (divInts(a, b)) in
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) <=
+    intFromRef(a)
+  ensures (let anon ==
+      (remInts(a, b)) in
+      intFromRef(a) -
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) *
+      intFromRef(b)) <=
+    intFromRef(a)
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for checkedLong:
+method checkedLong(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), longType())
+  requires isSubtype(typeOf(b), longType())
+  requires (longFromRef(a) < 0 ? -1 : (longFromRef(a) > 0 ? 1 : 0)) >= 0
+  requires (longFromRef(b) < 0 ? -1 : (longFromRef(b) > 0 ? 1 : 0)) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures ((let anon ==
+      (divLongLong(a, b)) in
+      (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+        -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+        (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+        (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+        (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) <
+    0 ?
+      -1 :
+      ((let anon ==
+        (divLongLong(a, b)) in
+        (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) >
+      0 ?
+        1 :
+        0)) >=
+    0
+  ensures ((let anon ==
+      (divLongLong(a, b)) in
+      (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+        -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+        (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+        (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+        (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) <
+    longFromRef(a) ?
+      -1 :
+      ((let anon ==
+        (divLongLong(a, b)) in
+        (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) >
+      longFromRef(a) ?
+        1 :
+        0)) <=
+    0
+  ensures ((let anon ==
+      (remLongLong(a, b)) in
+      longFromRef(a) -
+      (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+        -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+        (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+        (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+        (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) *
+      longFromRef(b)) <
+    longFromRef(a) ?
+      -1 :
+      ((let anon ==
+        (remLongLong(a, b)) in
+        longFromRef(a) -
+        (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) *
+        longFromRef(b)) >
+      longFromRef(a) ?
+        1 :
+        0)) <=
+    0
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for floorQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method floorQuotient(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (let anon ==
+      (floorDivIntInt(a, b)) in
+      (intFromRef(b) > 0 ?
+        intFromRef(a) \ intFromRef(b) :
+        -intFromRef(a) \ -intFromRef(b))) >=
+    0
+  ensures (let anon ==
+      (floorDivIntInt(a, b)) in
+      (intFromRef(b) > 0 ?
+        intFromRef(a) \ intFromRef(b) :
+        -intFromRef(a) \ -intFromRef(b))) <=
+    intFromRef(a)
+{
+  assert (let anon ==
+      (boundedfloorDivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b))) :
+        (intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b)))) >=
+    0
+  assert (let anon ==
+      (boundedfloorDivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b))) :
+        (intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b)))) <=
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for floorQuotientOfNegative:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method floorQuotientOfNegative(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) < 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundedfloorDivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b))) :
+        (intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b)))) >=
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for unsignedQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method unsignedQuotient(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), uintType())
+  requires isSubtype(typeOf(b), uintType())
+  requires (uintFromRef(b) < 0 ? -1 : (uintFromRef(b) > 0 ? 1 : 0)) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert ((let anon ==
+      (divUIntUInt(a, b)) in
+      uintFromRef(a) \ uintFromRef(b)) <
+    uintFromRef(a) ?
+      -1 :
+      ((let anon ==
+        (divUIntUInt(a, b)) in
+        uintFromRef(a) \ uintFromRef(b)) >
+      uintFromRef(a) ?
+        1 :
+        0)) <=
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for smallDividend:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method smallDividend(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires intFromRef(a) < intFromRef(b)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (remInts(a, b)) in
+      intFromRef(a) -
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) *
+      intFromRef(b)) ==
+    intFromRef(a)
+  assert (let anon ==
+      (modIntInt(a, b)) in
+      intFromRef(a) -
+      intFromRef(b) *
+      (intFromRef(b) > 0 ?
+        intFromRef(a) \ intFromRef(b) :
+        -intFromRef(a) \ -intFromRef(b))) ==
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for smallUnsignedDividend:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method smallUnsignedDividend(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), uintType())
+  requires isSubtype(typeOf(b), uintType())
+  requires (uintFromRef(a) < uintFromRef(b) ?
+      -1 :
+      (uintFromRef(a) > uintFromRef(b) ? 1 : 0)) <
+    0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (remUIntUInt(a, b)) in
+      uintFromRef(a) % uintFromRef(b)) ==
+    uintFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsSmallerQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsSmallerQuotient(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires intFromRef(b) > 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) <
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsNegativeQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsNegativeQuotient(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), longType())
+  requires isSubtype(typeOf(b), longType())
+  requires (longFromRef(a) < 0 ? -1 : (longFromRef(a) > 0 ? 1 : 0)) >= 0
+  requires (longFromRef(b) < 1 ? -1 : (longFromRef(b) > 1 ? 1 : 0)) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert ((let anon ==
+      (boundeddivLongLong(a, b)) in
+      (longFromRef(a) == -9223372036854775808 && longFromRef(b) == -1 ?
+        boundedLong((longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) :
+        (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+          -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+          (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+          (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))))) <
+    0 ?
+      -1 :
+      ((let anon ==
+        (boundeddivLongLong(a, b)) in
+        (longFromRef(a) == -9223372036854775808 && longFromRef(b) == -1 ?
+          boundedLong((longFromRef(a) < 0 != longFromRef(b) < 0 ?
+            -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+            (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b)))) :
+          (longFromRef(a) < 0 != longFromRef(b) < 0 ?
+            -((longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))) :
+            (longFromRef(a) < 0 ? -longFromRef(a) : longFromRef(a)) \
+            (longFromRef(b) < 0 ? -longFromRef(b) : longFromRef(b))))) >
+      0 ?
+        1 :
+        0)) <
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsPositiveQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsPositiveQuotient(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) > 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) >=
+    1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsUnknownDivisorSign:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsUnknownDivisorSign(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires !(intFromRef(b) == 0)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) >=
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsFloorAsTruncation:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsFloorAsTruncation(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) < 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (boundedfloorDivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b))) :
+        (intFromRef(b) > 0 ?
+          intFromRef(a) \ intFromRef(b) :
+          -intFromRef(a) \ -intFromRef(b)))) ==
+    (let anon ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsUnsignedSmallerQuotient:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsUnsignedSmallerQuotient(a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), uintType())
+  requires isSubtype(typeOf(b), uintType())
+  requires (uintFromRef(b) < 0 ? -1 : (uintFromRef(b) > 0 ? 1 : 0)) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert ((let anon ==
+      (divUIntUInt(a, b)) in
+      uintFromRef(a) \ uintFromRef(b)) <
+    uintFromRef(a) ?
+      -1 :
+      ((let anon ==
+        (divUIntUInt(a, b)) in
+        uintFromRef(a) \ uintFromRef(b)) >
+      uintFromRef(a) ?
+        1 :
+        0)) <
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsRemainderOfLargerDividend:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsRemainderOfLargerDividend(a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) >= 0
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (remInts(a, b)) in
+      intFromRef(a) -
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) *
+      intFromRef(b)) ==
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/variable_divisor.kt: info: Generated Viper text for rejectsModulusOfNegative:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method rejectsModulusOfNegative(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires intFromRef(a) < intFromRef(b)
+  requires intFromRef(b) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (modIntInt(a, b)) in
+      intFromRef(a) -
+      intFromRef(b) *
+      (intFromRef(b) > 0 ?
+        intFromRef(a) \ intFromRef(b) :
+        -intFromRef(a) \ -intFromRef(b))) ==
+    intFromRef(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

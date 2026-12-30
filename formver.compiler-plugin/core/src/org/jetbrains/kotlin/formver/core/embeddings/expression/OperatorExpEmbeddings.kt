@@ -118,6 +118,7 @@ object OperatorExpEmbeddings {
         additionalConditions {
             precondition { nonzero(intInjection.fromRef(args[1]), "/") }
             precondition { overflow(quotient(intInjection.fromRef(args[0]), intInjection.fromRef(args[1])), "/") }
+            quotientBounds(intInjection.fromRef(args[0]), intInjection.fromRef(args[1]), intInjection.fromRef(result))
         }
     }
 
@@ -127,6 +128,7 @@ object OperatorExpEmbeddings {
         viperImplementation { Exp.Sub(args[0], Exp.Mul(quotient(args[0], args[1]), args[1]), pos, info) }
         additionalConditions {
             precondition { nonzero(intInjection.fromRef(args[1]), "%") }
+            smallDividendRemainder(intInjection.fromRef(args[0]), intInjection.fromRef(args[1]), intInjection.fromRef(result))
         }
     }
 

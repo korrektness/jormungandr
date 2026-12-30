@@ -747,6 +747,21 @@ trusted assumption is introduced. The axiom states nothing else about an out-of-
 mathematical result, so the nonzero check stays a precondition in every mode.
 The mode selection rules live in SPECIFICATIONS.md, "Integer arithmetic".
 
+Division by a variable is nonlinear, and Z3 often cannot derive the sign or size of the result from the equation that defines
+it. The Viper functions for division and remainder therefore also state linear facts
+(`IntegerOperators.kt::quotientBounds,smallDividendRemainder`). These functions have no body, so Viper assumes the facts
+without a proof, as it does the defining equation. Each fact follows from that equation for all integers, so none of them
+is a new assumption. Let `b > 0` and let `q` be `a / b` rounded toward zero or down:
+
+- If `a >= 0`, then `0 <= a / b <= a` because `b >= 1`. Both roundings give the floor, so `0 <= q <= a`.
+- If `a < 0`, then `a <= a / b < 0`. Rounding to an adjacent integer does not pass the integers `a` and `0`, so
+  `a <= q <= 0`.
+- If `a >= b`, then `a / b >= 1`, so `q >= 1`.
+- If `0 <= a < b`, then `0 <= a / b < 1`, so `q = 0` and the remainder `a - q * b` is `a`.
+
+A bounded division equals `q` for every positive divisor, because only a division by -1 can leave the type's range. The
+functions state no such fact for a negative divisor.
+
 Unsigned values are mathematical integers, not reinterpreted signed bits. Their wrapping arithmetic and
 `@WrappingNarrowing` conversions reduce the result into the target range modulo 2^8, 2^16, 2^32 or 2^64
 (`IntegerOperators.kt::wrapInto`), which is Kotlin's reinterpretation of the low bits. Division and remainder use
@@ -756,7 +771,8 @@ in programs that use one.
 
 Tests: `language/arithmetic/unsigned_arithmetic.kt`, `stdlib/array/unsigned_arrays.kt`,
 `language/arithmetic/checked_integer.kt::subOverflow,constantOverflow`,
-`language/arithmetic/bounded_arithmetic.kt`, `language/arithmetic/overflow_sensitive.kt`,
+`language/arithmetic/bounded_arithmetic.kt`, `language/arithmetic/variable_divisor.kt`,
+`language/arithmetic/overflow_sensitive.kt`,
 `language/arithmetic/overflow_sensitive_file.kt`, `language/arithmetic/overflow_sensitive_variables.kt`,
 `language/arithmetic/wrapping_arithmetic.kt`, `language/arithmetic/wrapping_long_arithmetic.kt`
 (endpoint products, signed negative products, checked isolation and branch-local

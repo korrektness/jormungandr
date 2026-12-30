@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.core.embeddings.expression
 
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
+import org.jetbrains.kotlin.formver.core.domains.FunctionBuilder
 import org.jetbrains.kotlin.formver.core.domains.IntegerBounds
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -45,6 +46,19 @@ enum class IntegerKind(val lower: BigInteger, val upper: BigInteger) {
         val info = SourceRole.Arithmetic(KotlinCondition.IntegerOverflow(operation, name, lower.toString(), upper.toString())).asInfo
         return Exp.WithInfo(range(value), info)
     }
+}
+
+/** For a positive [b], the sign and size of [quotient], the quotient of [a] and [b] rounded toward zero or down. */
+internal fun FunctionBuilder.quotientBounds(a: Exp, b: Exp, quotient: Exp) {
+    val positive = b gt 0.toExp()
+    postcondition { Exp.Implies(Exp.And(a ge 0.toExp(), positive), Exp.And(quotient ge 0.toExp(), quotient le a)) }
+    postcondition { Exp.Implies(Exp.And(a lt 0.toExp(), positive), Exp.And(quotient le 0.toExp(), quotient ge a)) }
+    postcondition { Exp.Implies(Exp.And(positive, b le a), quotient ge 1.toExp()) }
+}
+
+/** The [remainder] of a non-negative [a] and a larger [b] is [a]. */
+internal fun FunctionBuilder.smallDividendRemainder(a: Exp, b: Exp, remainder: Exp) {
+    postcondition { Exp.Implies(Exp.And(a ge 0.toExp(), a lt b), remainder eq a) }
 }
 
 object IntegerOperators {
@@ -103,6 +117,9 @@ object IntegerOperators {
                         val division = operation == "div" || operation == "rem"
                         if (division) precondition { nonzero(right, operation) }
                         if (!(division && a.unsigned)) precondition { result.checkedRange(binaryValue(operation, left, right), operation) }
+                        val value = result.type.injection.fromRef(this.result)
+                        if (operation == "div") quotientBounds(left, right, value)
+                        if (operation == "rem") smallDividendRemainder(left, right, value)
                     }
                 })
             }
@@ -146,9 +163,11 @@ object IntegerOperators {
                         val left = a.type.injection.fromRef(args[0])
                         val right = b.type.injection.fromRef(args[1])
                         precondition { nonzero(right, operation) }
-                        if (operation == "floorDiv") precondition {
-                            result.checkedRange(flooringValue(operation, left, right), operation)
-                        }
+                        val value = result.type.injection.fromRef(this.result)
+                        if (operation == "floorDiv") {
+                            precondition { result.checkedRange(flooringValue(operation, left, right), operation) }
+                            quotientBounds(left, right, value)
+                        } else smallDividendRemainder(left, right, value)
                     }
                 })
             }
@@ -317,6 +336,9 @@ object IntegerOperators {
             }
             if (division) additionalConditions {
                 precondition { nonzero(op.argument.type.injection.fromRef(args[1]), op.operation) }
+                quotientBounds(
+                    op.receiver.type.injection.fromRef(args[0]), op.argument.type.injection.fromRef(args[1]), op.result.type.injection.fromRef(result),
+                )
             }
         })
         for (operation in listOf("plus", "minus", "times", "div")) {

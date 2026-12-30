@@ -1,0 +1,15 @@
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/variable_divisor.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
